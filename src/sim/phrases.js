@@ -1,5 +1,6 @@
 // Choreography vocabulary for level scripts. Positions are normalised to the playfield (-1..1),
 // so portrait phones and wide monitors get the same dance on a different floor.
+import { sorties } from './sorties.js';
 import { TAU } from '../core/math.js';
 export const PATHS = {
   S: [[-0.7, 1.2], [-0.72, 0.55], [-0.1, 0.25], [0.65, 0], [0.7, -0.5], [0.3, -1.4]],
@@ -117,7 +118,7 @@ export function makePhrases(S) {
     note(id, x = 0) { return S.spawn('crate', { x: x * hw() * 1.1, note: id, noteCrate: 1 }); },
     secret(id, x, type = 'crate') { return S.spawn(type, { x: x * hw() * 1.15, secret: id, hpX: 5, odd: 1 }); },
   };
-  return L;
+  return Object.assign(L, sorties(S, L));
 }
 
 /** Light harassment per army: 1-2 s of fodder, chosen to arrive from an angle the heavies are not covering. */

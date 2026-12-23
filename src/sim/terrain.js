@@ -27,12 +27,12 @@ const S = {
   },
   dunes(x, s, o, r) {
     const u = s * 0.09 + noise2(x * 0.03, s * 0.02, o.seed) * 3.2 + x * 0.03, f = u - Math.floor(u); const crest = f < 0.72 ? f / 0.72 : (1 - f) / 0.28;
-    r.h = crest * 2.6 * (0.5 + 0.5 * noise2(x * 0.02, s * 0.02, o.seed + 2)) + fbm2(x * 0.02, s * 0.02, 2, o.seed + 1) * 2; r.b = smooth(0.3, 0.55, noise2(x * 0.03, s * 0.03, o.seed + 5)); r.c = 0; if (r.b > 0) r.h += r.b * 1.2; r.slopeRock = 1;
+    r.crest = crest; r.h = crest * 2.6 * (0.5 + 0.5 * noise2(x * 0.02, s * 0.02, o.seed + 2)) + fbm2(x * 0.02, s * 0.02, 2, o.seed + 1) * 2; r.b = smooth(0.3, 0.55, noise2(x * 0.03, s * 0.03, o.seed + 5)); r.c = 0; if (r.b > 0) r.h += r.b * 1.2; r.slopeRock = 1;
   },
   flats(x, s, o, r) {
     r.h = fbm2(x * 0.03, s * 0.03, 2, o.seed) * 0.5; r.b = smooth(0.2, 0.5, noise2(x * 0.02, s * 0.02, o.seed + 5)) * 0.8; r.c = 0;
     const g = 46, cs = Math.floor(s / g), px = (hashf(cs, 1, o.seed) - 0.5) * 50, ps = (cs + 0.5) * g, R = 8 + 9 * hashf(cs, 2, o.seed), d = Math.hypot(x - px, s - ps) / R;
-    if (d < 1.7) { r.h += d < 1 ? -4.2 * (1 - d * d) : 0; r.h += Math.exp(-((d - 1.04) ** 2) * 26) * 1.5; r.c = 1 - smooth(0.7, 1.6, d); r.glow = (o.ember || 0) * Math.max(0, 1 - d * 2.2); }
+    if (d < 1.7 && !o.flat) { r.h += d < 1 ? -4.2 * (1 - d * d) : 0; r.h += Math.exp(-((d - 1.04) ** 2) * 26) * 1.5; r.c = 1 - smooth(0.7, 1.6, d); r.glow = (o.ember || 0) * Math.max(0, 1 - d * 2.2); }
   },
   swamp(x, s, o, r) {
     const n = fbm2(x * 0.045, s * 0.045, 4, o.seed), c = Math.abs(x - riverX(s, o)) - 6; r.h = n * 3.4 - 0.4 - (1 - smooth(0, 8, c)) * 2.2; r.b = smooth(0, 0.4, noise2(x * 0.06, s * 0.06, o.seed + 6)); r.c = 0;
