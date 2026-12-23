@@ -169,3 +169,4 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 @media (max-width:460px),(max-height:520px){.rw .cost em{display:none}.rk b{font-size:24px}}
 @media (max-height:700px){.stores small{display:none}}@media (max-height:520px){.card>.stores{margin:0 16px;padding:4px 0 5px;border-top:0}.kits button{min-height:36px}.sr .lbl{display:none}}
 .kits{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))}.kits button{min-width:0;font-size:15px;gap:2px;padding-inline:1px}.kits button img{width:21px;height:21px}
+.con .bossb b{font-size:clamp(16px,calc(var(--cw)*.098),25px);overflow-wrap:break-word}

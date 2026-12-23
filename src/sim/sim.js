@@ -29,7 +29,7 @@ const D2 = (e, k) => e.def.trait === k;
 const TOUGH = 1.12, BIG = 1.4, SOFT = 0.7;
 export class Sim {
   constructor({ level, loadout, difficulty = 'perennial', seed = 1, view, from, tempo, crew = 100 , kit }) { this.crew = crew; this.trailP = []; tempo = this.tempo = tempo || { dmg: 1, hp: 1 };
-    this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
+    this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } if (this.diff.wrath && +level.id[0] < 3) this.diff.wrath = +level.id[0] < 2 ? 0 : this.diff.wrath - 1; this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
     this.hurtBy = {}; this.view = view || { hw: 16, top: 14, bot: -14 }; this.cam = { x: 0, h: 36, y: -12 };
     this.terrain = makeTerrain(level.terrain); this.t = 0; this.scroll = 0; this.speed = level.speed || 6.5; this.speedT = this.speed;
     this.enemies = []; this.pb = []; this.eb = []; this.picks = []; this.ebeams = []; this.lobs = []; this.arcs = []; this.allies = []; this.sq = this.sqT = 0; this.hush = 0; this.balloons = []; this.events = [];
