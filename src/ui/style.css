@@ -143,3 +143,4 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 @media (max-aspect-ratio:1/1){.modal .paper>.row:last-child{gap:9px}.modal .paper>.row:last-child .btn{flex:1 1 40%;padding-inline:8px}}
 @media (max-height:520px){.modal .paper.sc>.row:last-child{margin-inline:-20px;padding-inline:20px;gap:9px}.modal .paper.sc>.row:last-child .btn{flex:1 1 0;padding-inline:6px;white-space:nowrap}}
 @media (max-height:520px){.modal .paper{max-width:740px}.modal .paper.sc>.row:last-child .btn{font-size:18px}}
+.cbs{display:grid;gap:4px}.cb{font:500 16px/1.2 var(--ff);padding-left:18px;position:relative;color:#5a4c30}.cb::before{content:'';position:absolute;left:0;top:4px;width:9px;height:9px;border:2px solid currentColor;transform:rotate(45deg)}.cb b{font-weight:800;color:var(--ink)}.cb span{display:none}.cb.on{color:#2c6a2a}.cb.on::before{background:#2c6a2a}.cb.on span{display:block;color:#5a4c30}

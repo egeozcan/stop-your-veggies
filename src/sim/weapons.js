@@ -13,6 +13,14 @@ export const WEAK = {
   flower: { blade: 1.6, rad: 1.5, frost: 1.2, kinetic: 0.8, shock: 0.75 },
   root:   { rad: 1.6, fire: 1.2, kinetic: 0.8, frost: 0.7 },
 };
+/** two kinds of harm on one plant: the first primes it, the second sets it off */
+export const COMBOS = [
+  { k: 'flashover', name: 'Flashover', a: 'fire', b: 'shock', t: 'Shock a burning plant and it goes off like a grease fire.' },
+  { k: 'meltdown', name: 'Meltdown', a: 'rad', b: 'fire', t: 'Set light to an irradiated plant and it melts down.' },
+  { k: 'conduct', name: 'Conductor', a: 'frost', b: 'shock', t: 'Shock a chilled plant and it passes the current to four more.' },
+  { k: 'crack', name: 'Black Ice', a: 'frost', b: 'blade', t: 'Cut a chilled plant and it splits, frozen or not.' },
+  { k: 'mulch', name: 'Rich Mulch', a: 'rad', b: 'blade', t: 'Finish an irradiated plant with a blade and it drops extra salvage.' },
+];
 export const DMG_NAMES = { kinetic: 'Ballistic', blade: 'Blade', fire: 'Fire', frost: 'Frost', shock: 'Shock', rad: 'Radiation' };
 export const ARMY_NAMES = { veg: 'Vegetable', wood: 'Timber', thorn: 'Thorn', wet: 'Marsh', fungi: 'Fungal', flower: 'Floral', root: 'Root' };
 
@@ -28,7 +36,7 @@ export const FRONT = {
   saw: { name: 'Mulcher Blades', type: 'blade', stat: [4, 4, 4], blurb: 'Lawn-tractor blades that ricochet off the edge of the fight.', rate: (l) => 0.5 - l * 0.02, cost: (l) => 4.6 + l * 1.25,
     fire(S, p, l) { const n = l < 2 ? 1 : l < 4 ? 2 : l < 6 ? 3 : 4; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('saw', p.x + o * 1.1, p.y + 1.3, U - o * (0.34 / n), 24, 6.6 + l * 0.7, { r: 0.8, pierce: 6 + l * 2, tick: 0.085, bounce: 1 + (l >> 2), fall: 0.55, life: 2.2 }); } S.sfx('saw'); } },
   arc: { name: 'Arc Weeder', type: 'shock', stat: [3, 5, 3], blurb: 'Finds its own target, then finds that target\'s friends.', rate: (l) => 0.2 - l * 0.006, cost: (l) => 1.8 + l * 0.5,
-    fire(S, p, l) { S.arc(p.x, p.y + 1.5, 8.5 + l * 2.4, 1 + l, 13 + l * 1.3, U, 1.05); S.sfx('arc'); } },
+    fire(S, p, l) { S.arc(p.x, p.y + 1.5, 9 + l * 2.55, 1 + l, 13 + l * 1.3, U, 1.05); S.sfx('arc'); } },
   lance: { name: 'Drought Lance', type: 'fire', stat: [5, 1, 5], blurb: 'A continuous beam of July. Drinks reactor output like water.', beam: true, cost: (l) => 17 + l * 4.6,
     beamDef: (l) => ({ w: 0.42 + l * 0.1, dps: 118 + l * 38, burn: 3 + l }) },
   rockets: { name: 'Locust Rockets', type: 'kinetic', stat: [4, 4, 3], blurb: 'Small, hungry and biblical. Homes on anything green.', rate: (l) => 0.34 - l * 0.012, cost: (l) => 2.7 + l * 0.65,

@@ -3,7 +3,7 @@ import { GUIDE, BOSSGUIDE } from '../story/guide.js';
 import { h, rich, btn, fmt } from './dom.js';
 import { WHO, INTRO, BRIEF, DEBRIEF, NOTES, RANKS, CHOICE, ENDS, CREDITS, EPILOGUE, CHATTER, GRAFT, NOTE_AT } from '../story/story.js';
 import { WORLDS, LEVELS, LEVEL, isOpen } from '../sim/levels.js';
-import { WEAK, DMG_NAMES, ARMY_NAMES } from '../sim/weapons.js';
+import { WEAK, COMBOS, DMG_NAMES, ARMY_NAMES } from '../sim/weapons.js';
 import { DIFF } from '../sim/sim.js';
 import { ENEMIES } from '../sim/enemies.js';
 import { THROTTLE, NODES, NODE, defOf, unlockCost, levelCost, canUnlock, afford, pay, TIER_CREW, MAXLV, modCost, forkOn, MODS, computeStats as stats } from '../sim/upgrades.js';
@@ -105,7 +105,12 @@ export class Screens {
     const msg = why === 'crew' ? `Needs ${TIER_CREW[n.tier]} freed people in the shop. You have ${s.crew}.` : why === 'req' ? `Build ${n.req.map((r) => defOf(NODE[r]).name).join(' or ')} first.` : why === 'cost' ? 'Not enough materials yet.' : own && lv >= MAXLV ? 'Fully tuned.' : own && n.slot === 'sys' && !n.fork ? 'Installed.' : '';
     const mods = n.slot === 'front' ? this.mods(n, after) : n.fork ? h('div.vs', `Shares a mount with ${defOf(NODE[n.rival]).name}. Only one works at a time.`) : null;
     const re = n.id.startsWith('reactor') ? h('div.thrs', THROTTLE.map(([k, l, t]) => h('button' + ((lo.throttle | 0) === k ? '.on' : ''), { type: 'button', 'aria-pressed': (lo.throttle | 0) === k, onclick: () => { lo.throttle = k; sfx('ui'); after(); } }, h('b', l), ' ', t))) : null;
-    return h('div.det.paper', h('div.ds', h('div.dl', h('h3', d.name + (own && n.kind === 'weapon' && n.slot !== 'special' ? ` · level ${lv}` : '')), h('p', d.blurb), d.stat ? h('div.stat', ['Power', 'Spread', 'Range'].map((l, i) => h('span', l, [1, 2, 3, 4, 5].map((k) => h('i' + (k <= d.stat[i] ? '.f' : '')))))) : null, d.type ? h('div.vs', h('b', DMG_NAMES[d.type] + ':'), armies.length ? ['strong against', armies] : null, bad.length ? ['weak against', bad] : null) : null, d.cd ? h('div.vs', `Recharges in ${d.cd} seconds`) : null, n.fork ? mods : null, re), n.fork ? null : mods), h('div.dr', info, msg ? h('div', { style: 'font:600 16px/1.2 var(--ff);max-width:16em' }, msg) : null, act));
+    return h('div.det.paper', h('div.ds', h('div.dl', h('h3', d.name + (own && n.kind === 'weapon' && n.slot !== 'special' ? ` · level ${lv}` : '')), h('p', d.blurb), d.stat ? h('div.stat', ['Power', 'Spread', 'Range'].map((l, i) => h('span', l, [1, 2, 3, 4, 5].map((k) => h('i' + (k <= d.stat[i] ? '.f' : '')))))) : null, d.type ? h('div.vs', h('b', DMG_NAMES[d.type] + ':'), armies.length ? ['strong against', armies] : null, bad.length ? ['weak against', bad] : null) : null, this.combos(n, d), d.cd ? h('div.vs', `Recharges in ${d.cd} seconds`) : null, n.fork ? mods : null, re), n.fork ? null : mods), h('div.dr', info, msg ? h('div', { style: 'font:600 16px/1.2 var(--ff);max-width:16em' }, msg) : null, act));
+  }
+  /** what this part sets off together with the rest of the plane */
+  combos(n, d) {
+    const lo = this.sv.lo, ty = d.type || { blackout: 'shock', winter: 'frost', burn: 'fire' }[n.id]; if (!ty) return null; const fit = [[FRONT, lo.front], [SIDE, lo.left], [SIDE, lo.right], [REAR, lo.rear], [SPECIAL, lo.special]].filter(([, id]) => id && id !== n.id).map(([t, id]) => [t[id].name, t[id].type || { blackout: 'shock', winter: 'frost', burn: 'fire' }[id]]);
+    const L = COMBOS.filter((c) => c.a === ty || c.b === ty).map((c) => { const o = c.a === ty ? c.b : c.a, f = fit.find((q) => q[1] === o); return [f ? 0 : 1, h('div.cb' + (f ? '.on' : ''), { title: c.t }, h('b', c.name), f ? ` with your ${f[0]}` : ` with ${DMG_NAMES[o].toLowerCase()}`, h('span', c.t))]; }).sort((a, b) => a[0] - b[0]); return L.length ? h('div.cbs', L.map((x) => x[1])) : null;
   }
   /** the two modifications for a nose gun: own both, fit one */
   mods(n, after) {

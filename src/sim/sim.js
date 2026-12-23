@@ -98,8 +98,17 @@ export class Sim {
   }
   zap(d, R, dmg) { const e = this.nearest(d.x, d.y, R); if (!e) return false; this.emit('zap', { x0: d.x, y0: d.y, x1: e.sx, y1: e.sy, c: 2 }); this.hurt(e, dmg * this.st.dmg, 'fire'); e.burn = Math.max(e.burn, 2); e.burnT = 1; }
 
+  /** gear that works together */
+  react(e, type) {
+    const cold = e.frozen > 0 || e.cold > 8, k = type === 'shock' ? (e.burn > 0 ? 'flashover' : cold ? 'conduct' : 0) : type === 'fire' ? (e.rad > 0 ? 'meltdown' : 0) : type === 'blade' ? (cold ? 'crack' : 0) : 0; if (!k) return;
+    e.rx = this.t + (e.boss || e === this.captain ? 1.5 : 1); const D = 13 * Math.sqrt(this.hpMul) * this.hpMul ** 0.4 * this.st.dmg, x = e.sx, y = e.sy; this.emit('combo', { k, x, y, r: e.r }); this.stats.combos = (this.stats.combos || 0) + 1;
+    if (k === 'flashover') { e.burn = 0; this.blast(x, y, 3.4 + e.r * 0.5, D * 1.5, 'fire'); }
+    else if (k === 'meltdown') { e.rad = 0; this.hurt(e, D * 1.7, 'rad'); this.blast(x, y, 2.8 + e.r * 0.5, D * 0.9, 'rad', e); }
+    else if (k === 'conduct') { const seen = new Set([e.id]); let cx = x, cy = y; for (let i = 0; i < 4; i++) { const q = this.nearest(cx, cy, 9, 0, null, seen); if (!q) break; seen.add(q.id); q.rx = this.t + 0.4; this.emit('zap', { x0: cx, y0: cy, x1: q.sx, y1: q.sy, c: 0 }); cx = q.sx; cy = q.sy; this.hurt(q, D, 'shock'); q.stun = Math.max(q.stun || 0, q.boss || q.isPart ? 0 : 0.5); } if (!e.dead) this.hurt(e, D, 'shock'); }
+    else { e.cold = 0; this.hurt(e, D * 1.9, 'frost'); }
+  }
   hurt(e, dmg, type, src) {
-    if (e.dead) return;
+    if (e.dead) return; if (!(e.rx > this.t) && !e.inv) this.react(e, type); if (e.dead) return;
     const w = (WEAK[e.def.army] || {})[type] || 1; dmg *= w;
     if (e.frozen > 0) dmg *= 1.5; if (e.rad > 0) dmg *= 1.12;
     if (e.inv) { if (this.r() < 0.2) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); return; }
@@ -114,6 +123,7 @@ export class Sim {
     if (!e.free || e.isPart) { if (!d.struct) this.stats.kills += e.isPart ? 0 : 1; }
     this.chainT = 2.2 + this.st.chain; const c = ++this.stats.chain; if (c > this.stats.best) this.stats.best = c;
     this.stats.score += Math.round((d.score || 50) * (1 + Math.min(c, 60) / 20)); if (this.st.breeder) p.energy = Math.min(this.st.energyMax, p.energy + 4 + (d.hp || 20) * 0.03);
+    if (type === 'blade' && e.rad > 0 && !d.struct && !e.free) { this.drop('scrap', 1, e.sx, e.sy); if (d.drop) { const q = Object.keys(d.drop).filter((z) => z !== 'scrap'); if (q.length && this.r() < 0.5) this.drop(q[0], 1, e.sx, e.sy); } if (!(this.mu > this.t)) { this.mu = this.t + 0.4; this.emit('combo', { k: 'mulch', x: e.sx, y: e.sy, r: e.r }); } }
     this.emit('kill', { e, type }); if (e.rad > 0) this.blast(e.sx, e.sy, 2.4, 6, 'rad', e);
     if (d.death && e.sy > this.view.bot * 0.75 && !(e.frozen > 0)) { const f = d.death; if (f.p === 'ring') this.ring(f.b, e.sx, e.sy, f.n, f.spd, this.r() * 6); else if (f.p === 'cloud') for (let i = 0; i < f.n; i++) this.bullet(f.b, e.sx, e.sy, this.r() * TAU, f.spd * this.r.range(0.25, 1), { drag: 0.7, life: this.r.range(3, 4.5) }); else for (let i = 0; i < f.n; i++) this.bullet(f.b, e.sx, e.sy, this.r() * TAU, f.spd * this.r.range(0.4, 1), { floaty: this.r() * 6, life: 6 }); }
     if (d.trait && e.sy < this.view.top && e.sy > this.view.bot * 0.6) {
