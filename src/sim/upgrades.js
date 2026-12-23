@@ -1,6 +1,6 @@
 // The research tree. Nodes cost materials; tiers also need freed people to build them.
 import { FRONT, REAR, SIDE, SPECIAL, MODS } from './weapons.js';
-export const TIER_CREW = [0, 0, 15, 50, 105, 170];
+export const TIER_CREW = [0, 0, 12, 42, 100, 160];
 const W = (slot, id, tier, col, row, req, res) => ({ id, slot, tier, col, row, req, res, kind: 'weapon' });
 const Y = (id, tier, col, row, req, cost, name, blurb, extra) => ({ id, slot: 'sys', tier, col, row, req, cost, kind: 'system', name, blurb, ...extra });
 export const NODES = [
@@ -8,11 +8,11 @@ export const NODES = [
   W('front', 'pulse', 0, 0, 2, [], null),
   W('front', 'vulcan', 1, 1, 1, ['pulse'], ['caps']), W('front', 'rocksalt', 1, 1, 3, ['pulse'], ['resin']),
   W('front', 'rockets', 2, 2, 0, ['vulcan'], ['caps', 'resin']), W('front', 'saw', 2, 2, 2, ['vulcan', 'rocksalt'], ['silica']), W('front', 'flame', 2, 2, 4, ['rocksalt'], ['resin', 'caps']),
-  W('front', 'arc', 3, 3, 1, ['rockets', 'saw'], ['silica', 'spore']), W('front', 'frost', 3, 3, 3, ['saw', 'flame'], ['silica', 'spore']),
+  W('front', 'arc', 3, 3, 1, ['rockets', 'saw'], ['silica', 'caps']), W('front', 'frost', 3, 3, 3, ['saw', 'flame'], ['silica', 'resin']),
   W('front', 'lance', 4, 4, 1, ['arc'], ['silica', 'uranium']), W('front', 'gamma', 4, 4, 3, ['frost'], ['spore', 'uranium']),
   // rear
   W('rear', 'tail', 1, 0, 1, [], ['caps']), W('rear', 'shears', 1, 0, 3, [], ['resin']),
-  W('rear', 'slug', 2, 1, 0, ['tail'], ['resin']), W('rear', 'backburn', 2, 1, 2, ['tail', 'shears'], ['caps']), W('rear', 'duster', 3, 2, 1, ['slug', 'backburn'], ['spore']), W('rear', 'scythe', 3, 2, 3, ['shears', 'backburn'], ['silica']),
+  W('rear', 'slug', 2, 1, 0, ['tail'], ['resin']), W('rear', 'backburn', 2, 1, 2, ['tail', 'shears'], ['caps']), W('rear', 'duster', 3, 2, 1, ['slug', 'backburn'], ['silica', 'caps']), W('rear', 'scythe', 3, 2, 3, ['shears', 'backburn'], ['silica']),
   // wingmen
   W('side', 'gnat', 1, 0, 1, [], []), W('side', 'mole', 1, 0, 3, [], ['resin']), W('side', 'wasp', 2, 1, 0, ['gnat'], ['caps']), W('side', 'scarecrow', 2, 1, 2, ['gnat', 'mole'], ['resin']), W('side', 'ladybug', 2, 1, 4, ['mole'], ['silica']),
   W('side', 'firefly', 3, 2, 1, ['wasp', 'scarecrow'], ['silica', 'caps']), W('side', 'stag', 3, 2, 3, ['scarecrow', 'ladybug'], ['resin', 'silica']), W('side', 'honeybee', 4, 3, 2, ['firefly', 'stag'], ['spore', 'uranium']),
@@ -26,6 +26,9 @@ export const NODES = [
   Y('armor1', 1, 0, 2, [], { scrap: 50 }, 'Steel Cladding', 'Armour +25.'), Y('armor2', 2, 1, 2, ['armor1'], { scrap: 110, resin: 18 }, 'Titanium Ribs', 'Armour +30.'), Y('armor3', 3, 2, 2, ['armor2'], { scrap: 210, resin: 110, uranium: 6 }, 'Depleted Plate', 'Armour +40.'), Y('kitchen', 4, 3, 2, ['armor3'], { scrap: 160, resin: 90, spore: 80, uranium: 6 }, 'Field Smelter', 'Materials you scoop up patch the hull.'),
   Y('engine1', 1, 0, 3, [], { scrap: 35 }, 'Tuned Ramjet', 'Speed +12%.'), Y('engine2', 2, 1, 3, ['engine1'], { scrap: 85, caps: 18 }, 'Afterburners', 'Speed +14%.'), Y('engine3', 3, 2, 3, ['engine2'], { scrap: 160, caps: 80, uranium: 4 }, 'Vectored Thrust', 'Speed +14%. Turns like a rumour.'), Y('gun1', 3, 3, 3, ['engine2'], { scrap: 180, caps: 70, silica: 60, uranium: 5 }, 'Gunnery Computer', 'Fire rate +10%, damage +8%.'),
   Y('magnet1', 1, 0, 4, [], { scrap: 30 }, 'Salvage Magnet', 'Scoop up materials from further away.'), Y('magnet2', 2, 1, 4, ['magnet1'], { scrap: 80, silica: 10 }, 'Harvester Rig', 'Much larger magnet. +15% materials.'), Y('geiger', 3, 2, 4, ['magnet2'], { scrap: 140, spore: 70, uranium: 3 }, 'Geiger Compass', 'Marks hidden caches on the ground. +20% materials.', { fork: 'rig', rival: 'spcool' }), Y('spcool', 3, 3, 4, ['magnet2'], { scrap: 160, spore: 60, resin: 60, uranium: 4 }, 'Heavy Capacitors', 'Specials recharge 30% faster.', { fork: 'rig', rival: 'geiger' }),
+  // flying style: two early either/or choices that change how the plane wants to be flown
+  Y('nerve', 2, 0, 5, [], { scrap: 60, resin: 16 }, 'Crop-Duster\'s Nerve', 'Near misses refill reactor, shield and special. Fly close.', { fork: 'style', rival: 'rhythm' }), Y('rhythm', 2, 1, 5, [], { scrap: 60, caps: 16 }, 'Harvest Rhythm', 'Each kill in a chain adds 1% damage, up to 30%. A hit halves the chain.', { fork: 'style', rival: 'nerve' }),
+  Y('prow', 3, 2, 5, ['nerve', 'rhythm'], { scrap: 130, resin: 60, uranium: 2 }, 'Combine Prow', 'A toothed prow. Ram things: you take a third, they take the harvest.', { fork: 'hands', rival: 'valve' }), Y('valve', 3, 3, 5, ['nerve', 'rhythm'], { scrap: 130, silica: 60, uranium: 2 }, 'Overflow Valve', 'While the shield is full, every gun fires 25% faster.', { fork: 'hands', rival: 'prow' }),
 ];
 export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n]));
 export const TABLES = { front: FRONT, rear: REAR, side: SIDE, special: SPECIAL };
@@ -50,9 +53,9 @@ export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right
 export function computeStats(lo) {
   const h = (id) => forkOn(lo, id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
   return {
-    energyMax: 60 + R * 22, energyRegen: 21 * [1, 1.35, 1.75, 2.3][R], shieldMax: 32 + [0, 18, 40, 68][Sh], shieldRegen: 3.4 + Sh * 1.9, shieldWait: [2.6, 2.6, 2.3, 1.7][Sh],
+    energyMax: 60 + R * 22, energyRegen: 23 * [1, 1.33, 1.7, 2.15][R], shieldMax: 32 + [0, 18, 40, 68][Sh], shieldRegen: 3.4 + Sh * 1.9, shieldWait: [2.6, 2.6, 2.3, 1.7][Sh],
     armorMax: 62 + [0, 25, 55, 95][A], speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015), dmg: h('gun1') ? 1.08 : 1, rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
-    loot: 1 + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.2 : 0), breeder: h('breeder'), fast: h('fast'), thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.7 : 1), tiers: { R, Sh, A, E },
+    loot: 1 + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.2 : 0), breeder: h('breeder'), fast: h('fast'), nerve: h('nerve'), rhythm: h('rhythm'), prow: h('prow'), valve: h('valve'), thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.7 : 1), tiers: { R, Sh, A, E },
   };
 }
 export function canUnlock(save, n) { // -> null if ok, else reason

@@ -76,10 +76,10 @@ export class Stage {
   /** choose the playfield for this screen: wide console look or tall phone look */
   layout() {
     const a = this.aspect, portrait = a < 0.95; const v = (this.view = {}); const f = (this.cam.fov = portrait ? 44 : 38); const tan = Math.tan((f * Math.PI) / 360);
-    if (portrait) { const vis = 21.5; const D = vis / 2 / (tan * a); this.D = clamp(D, 40, 74); v.hw = 11.8; this.panK = 0.32; } else { this.D = 14.6 / tan; const halfVis = 14.6 * a; const hud = a < 1.25 ? 0 : clamp(halfVis - 16.6, 0, 9); v.hw = Math.min(16, halfVis - 1.2); if (hud < 1) v.hw = Math.min(v.hw, halfVis - 0.6); this.panK = 0.14; }
+    if (portrait) { const vis = 21.5; const D = vis / 2 / (tan * a); this.D = clamp(D, 40, 74); v.hw = 11.8; this.panK = 0.32; } else { this.D = 14.6 / tan; const halfVis = 14.6 * a; const hud = a < 1.25 ? 0 : clamp(halfVis - 16.6, 0, 9); v.hw = Math.min(16, halfVis - 1.2); if (hud < 1) v.hw = Math.min(v.hw, halfVis - 0.6); this.panK = 0.14; v.short = clamp(((halfVis - 16.2) / halfVis) * innerWidth * 0.5, 0, 290) < 118 && innerHeight >= 520; }
     this.portrait = portrait; this.tilt = portrait ? 0.24 : 0.36; this.lookY = portrait ? 1.5 : 0.5; this.cam.near = 4; this.cam.far = this.D + 120; this.cam.updateProjectionMatrix(); this.placeCam(0, 0, 0);
     // measure visible top/bottom of the flight plane
-    this.cam.updateMatrixWorld(); const top = this.unproject(0, portrait ? 0.86 : 0.97).y, bot = this.unproject(0, portrait ? -0.74 : -0.93).y; v.top = top; v.bot = bot; this.scene.fog.near = this.D + 3; this.scene.fog.far = this.D + 3 + 150 / Math.max(0.2, this.time?.f || 1);
+    this.cam.updateMatrixWorld(); const top = this.unproject(0, portrait ? 0.86 : 0.97).y, bot = this.unproject(0, portrait ? -0.72 : v.short ? -0.78 : -0.93).y; v.top = top; v.bot = bot; this.scene.fog.near = this.D + 3; this.scene.fog.far = this.D + 3 + 150 / Math.max(0.2, this.time?.f || 1);
   }
   placeCam(px, t, shake) { const D = this.D, cx = px * this.panK, sx = shake ? (Math.sin(t * 71) + Math.sin(t * 113) * 0.6) * shake * 0.42 : 0, sy = shake ? (Math.cos(t * 83) + Math.sin(t * 97) * 0.6) * shake * 0.42 : 0; this.cam.position.set(cx + sx, Math.cos(this.tilt) * D, Math.sin(this.tilt) * D - this.lookY + sy); this.cam.lookAt(cx + sx * 0.8, 0, -this.lookY + sy * 0.8); if (shake) this.cam.rotateZ(Math.sin(t * 59) * shake * 0.012); this.camSim = { x: cx, h: this.cam.position.y, y: -this.cam.position.z }; }
   /** ndc -> point on the flight plane, in sim coordinates */

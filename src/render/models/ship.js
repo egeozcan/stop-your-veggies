@@ -26,13 +26,17 @@ slab(0.15, 2.3 * sw, 1.3 * ch, 0.8 * ch, 0.13, -0.01, cr, 0.4); slab(2.3 * sw, 2
     if (A >= 1) { slab(0.5, 1.34, 0.98 * ch, 0.92 * ch, 0.13, 0.08, 0x7a8288, 1); for (const [x, z] of [[0.78, 0], [1.18, 0.18], [0.78, 0.5], [1.18, 0.62]]) k.ball(0.035, { seg: 6, c: 0xd0d4d6, metal: 1, p: [x, 0.16, tip(x) + (z - 0.3) * 0.9] }); } if (A >= 2) { slab(1.54, 2.2 * sw, 0.9 * ch, 0.7 * ch, 0.14, 0.07, 0x5c646a, 1); k.box(0.16, 0.36, 1.3, { c: 0x5c646a, metal: 1, p: [0.5, 0.06, -0.35], r: [0, 0.08, 0.1] }); } if (A >= 3) { k.box(0.4, 0.26, 1.7, { c: 0x384044, metal: 1, p: [2.56 * sw, 0.03, tip(2.5 * sw) - 0.1], r: [0, -0.12, 0] }); k.box(0.3, 0.12, 0.8, { c: 0x384044, metal: 1, p: [0.3, 0.34, -1.05], r: [0.18, 0.25, -0.35] }); }
     if (Sh > 0) { k.torus(0.13 + Sh * 0.03, 0.035, { c: 0x60d8ff, glow: 1.2 + Sh * 0.4, p: [2.56 * sw, 0.02, tip(2.5 * sw) - 0.75], r: [0, 0, 0] }); k.cyl(0.05, 0.05, 0.4, { c: m, metal: 1, p: [2.56 * sw, 0.02, tip(2.5 * sw) - 0.6], r: [H, 0, 0] }); if (Sh > 1) k.ball(0.09, { c: 0x90f0ff, glow: 2.4, p: [2.56 * sw, 0.02, tip(2.5 * sw) - 0.9] }); }
   });
+  if (st.prow) { k.mirror(() => { for (let i = 0; i < 4; i++) k.cone(0.13, 0.62, { c: 0xd8dcde, metal: 1, seg: 8, r: [-H, 0, 0.0], p: [0.2 + i * 0.3, -0.05, -1.62 + i * 0.26] }); k.box(1.3, 0.16, 0.3, { c: 0xe0a020, metal: 0.6, p: [0.68, -0.06, -1.12], r: [0, -0.7, 0] }); }); }
+  if (st.valve) k.mirror(() => { k.tube([[0.3, 0.3, 0.9], [0.75, 0.5, 0.5], [0.8, 0.45, -0.3], [0.5, 0.2, -0.75]], () => 0.085, { c: 0xc87838, metal: 1, seg: 10 }); k.torus(0.2, 0.05, { c: 0xe03020, metal: 0.6, p: [0.8, 0.6, 0.15], r: [H, 0, 0] }); });
+  if (st.nerve) k.mirror(() => { k.tube([[1.0, 0.1, -0.2], [1.5, 0.3, -1.1], [2.0, 0.35, -1.6]], (t) => 0.05 - t * 0.02, { c: 0xd89040, metal: 1, seg: 8 }); k.ball(0.11, { c: 0x90ffd0, glow: 2.4, p: [2.0, 0.35, -1.6] }); });
+  if (st.rhythm) k.mirror(() => { for (let i = 0; i < 5; i++) k.box(0.05, 0.03, 0.34, { c: 0xffd040, glow: 0.8, p: [1.62 + i * 0.13, 0.17, tip(1.62 + i * 0.13) - 0.25], r: [0, 0.2, 0] }); });
   if (A >= 2) k.box(0.62, 0.1, 0.7, { c: 0x5c646a, metal: 1, p: [0, 0.33, 0.08] });
   const md = lo.mods?.[lo.front]; if (md === 'a') k.mirror(() => { k.cyl(0.1, 0.1, 1.5, { c: 0xe0b020, metal: 1, r: [H, 0, 0], p: [0.36, 0.2, -0.95] }); k.torus(0.13, 0.04, { c: 0x2a2e30, metal: 1, p: [0.36, 0.2, -1.55] }); }); if (md === 'b') k.mirror(() => { k.cyl(0.24, 0.24, 0.62, { c: 0xc83a28, metal: 0.8, r: [H, 0, 0], p: [0.46, 0.2, -0.75], seg: 16 }); k.torus(0.24, 0.05, { c: 0xe8e0cc, metal: 0.8, p: [0.46, 0.2, -0.75] }); });
   front(k, lo, m, red); rear(k, lo, m, red); special(k, lo, m);
   const g = k.build(); g.scale(0.82, 0.82, 0.82); const jets = [[0, 1.55, 1.15], [-0.62, 0.85, 0.75], [0.62, 0.85, 0.75]]; if (E >= 1) jets.push([-1.05, 1.5, 0.7], [1.05, 1.5, 0.7]); return { g, jets: jets.map(([x, z, s]) => [x * 0.82, z * 0.82, s * (1 + E * 0.12)]), core: rc };
 }
 const Mz = (k, x, y, z, l, r, c = 0x34383c) => { k.cyl(r, r * 0.92, l, { c, metal: 1, p: [x, y, z - l / 2], r: [-H, 0, 0], seg: 12 }); k.cyl(r * 1.35, r * 1.35, l * 0.14, { c: 0x1c2022, metal: 1, p: [x, y, z - l], r: [-H, 0, 0], seg: 12 }); };
-function front(k, lo, m, red) {
+export function front(k, lo, m, red) {
   const l = lo.levels[lo.front] || 1, f = lo.front, big = 1 + (l - 1) * 0.07;
   if (f === 'pulse') { const n = Math.min(1 + l, 6); for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; Mz(k, o * 0.5, -0.12, -0.6 + Math.abs(o) * 0.28, 0.9, 0.07); k.ball(0.07, { c: 0x70e0ff, glow: 2, p: [o * 0.5, -0.12, -1.55 + Math.abs(o) * 0.28] }); } }
   if (f === 'vulcan') k.mirror(() => { k.cyl(0.22 * big, 0.22 * big, 0.7, { c: m, metal: 1, p: [0.58, -0.1, -0.5], r: [H, 0, 0] }); for (let i = 0; i < 6; i++) Mz(k, 0.58 + Math.cos(i * 1.047) * 0.13 * big, -0.1 + Math.sin(i * 1.047) * 0.13 * big, -0.7, 0.95, 0.045); k.torus(0.19 * big, 0.03, { c: 0xe0b020, metal: 1, p: [0.58, -0.1, -1.3] }); });
@@ -45,7 +49,7 @@ function front(k, lo, m, red) {
   if (f === 'frost') { k.mirror(() => k.cyl(0.17 * big, 0.17 * big, 1.0, { c: 0xd8f0ff, metal: 0.7, p: [0.48, 0.02, -0.7], r: [H, 0, 0] })); k.ico(0.26 * big, 0, { c: 0xa0e0ff, glow: 1.6, p: [0, -0.02, -2.05], s: [0.7, 0.7, 1.7] }); k.mirror(() => k.ico(0.16 * big, 0, { c: 0xd0f4ff, glow: 1.2, p: [0.3, -0.02, -1.75], s: [0.6, 0.6, 1.6] })); }
   if (f === 'gamma') { k.lathe([[0.2, 0], [0.42 * big, 0.35], [0.46 * big, 0.7], [0.3, 0.95]], { c: 0x4a5044, metal: 1, r: [-H, 0, 0], p: [0, -0.08, -1.05], seg: 20 }); k.ball(0.3 * big, { c: 0x90ff40, glow: 2.6, p: [0, -0.08, -1.95] }); k.ring(3, () => k.box(0.14, 0.08, 0.95, { c: 0xe0b020, metal: 0.8, p: [0, 0.46 * big, 0] }), {}); const q = k.parts.splice(-3); q.forEach((g, i) => { const h = k.parts; g.rotateZ((i * TAU) / 3); g.translate(0, -0.08, -1.5); h.push(g); }); }
 }
-function rear(k, lo, m, red) {
+export function rear(k, lo, m, red) {
   const r = lo.rear, l = lo.levels[r] || 1; if (!r) return;
   if (r === 'tail') { k.ball(0.24, { c: m, metal: 1, p: [0, 0.2, 1.75] }); for (const x of [-0.1, 0.1]) k.cyl(0.05, 0.05, 0.7, { c: 0x1c2022, metal: 1, p: [x, 0.2, 2.1], r: [H, 0, 0] }); }
   if (r === 'shears') k.mirror(() => { k.box(0.4, 0.2, 0.5, { c: m, metal: 1, p: [1.5, 0.18, 0.5] }); k.torus(0.32, 0.05, { c: 0xd8e0e4, metal: 1, arc: PI, r: [H, 0, -H], p: [1.75, 0.2, 0.5] }); });
