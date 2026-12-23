@@ -1,0 +1,57 @@
+// The research tree. Nodes cost materials; tiers also need freed people to build them.
+import { FRONT, REAR, SIDE, SPECIAL } from './weapons.js';
+export const TIER_CREW = [0, 0, 15, 50, 105, 170];
+const W = (slot, id, tier, col, row, req, res) => ({ id, slot, tier, col, row, req, res, kind: 'weapon' });
+const Y = (id, tier, col, row, req, cost, name, blurb, extra) => ({ id, slot: 'sys', tier, col, row, req, cost, kind: 'system', name, blurb, ...extra });
+export const NODES = [
+  // front: col 0..4 left to right, row 0..4
+  W('front', 'pulse', 0, 0, 2, [], null),
+  W('front', 'vulcan', 1, 1, 1, ['pulse'], ['caps']), W('front', 'rocksalt', 1, 1, 3, ['pulse'], ['resin']),
+  W('front', 'rockets', 2, 2, 0, ['vulcan'], ['caps', 'resin']), W('front', 'saw', 2, 2, 2, ['vulcan', 'rocksalt'], ['silica']), W('front', 'flame', 2, 2, 4, ['rocksalt'], ['resin', 'caps']),
+  W('front', 'arc', 3, 3, 1, ['rockets', 'saw'], ['silica', 'spore']), W('front', 'frost', 3, 3, 3, ['saw', 'flame'], ['silica', 'spore']),
+  W('front', 'lance', 4, 4, 1, ['arc'], ['silica', 'uranium']), W('front', 'gamma', 4, 4, 3, ['frost'], ['spore', 'uranium']),
+  // rear
+  W('rear', 'tail', 1, 0, 1, [], ['caps']), W('rear', 'shears', 1, 0, 3, [], ['resin']),
+  W('rear', 'slug', 2, 1, 0, ['tail'], ['resin']), W('rear', 'backburn', 2, 1, 2, ['tail', 'shears'], ['caps']), W('rear', 'duster', 3, 2, 1, ['slug', 'backburn'], ['spore']), W('rear', 'scythe', 3, 2, 3, ['shears', 'backburn'], ['silica']),
+  // wingmen
+  W('side', 'gnat', 1, 0, 1, [], []), W('side', 'mole', 1, 0, 3, [], ['resin']), W('side', 'wasp', 2, 1, 0, ['gnat'], ['caps']), W('side', 'scarecrow', 2, 1, 2, ['gnat', 'mole'], ['resin']), W('side', 'ladybug', 2, 1, 4, ['mole'], ['silica']),
+  W('side', 'firefly', 3, 2, 1, ['wasp', 'scarecrow'], ['silica', 'caps']), W('side', 'stag', 3, 2, 3, ['scarecrow', 'ladybug'], ['resin', 'silica']), W('side', 'honeybee', 4, 3, 2, ['firefly', 'stag'], ['spore', 'uranium']),
+  // specials
+  W('special', 'burn', 0, 0, 2, [], null), W('special', 'blackout', 2, 1, 1, ['burn'], ['silica']), W('special', 'plague', 2, 1, 3, ['burn'], ['caps']), W('special', 'slow', 3, 2, 0, ['blackout'], ['spore']), W('special', 'greenhouse', 3, 2, 2, ['blackout', 'plague'], ['silica', 'resin']), W('special', 'winter', 4, 3, 1, ['slow', 'greenhouse'], ['silica', 'uranium']),
+  // systems
+  Y('reactor1', 1, 0, 0, [], { scrap: 45 }, 'Reactor Mk II', 'New control rods. +35% output.'), Y('reactor2', 2, 1, 0, ['reactor1'], { scrap: 100, silica: 14, uranium: 2 }, 'Reactor Mk III', 'Beryllium reflector. +35% output, bigger capacitor.'), Y('reactor3', 3, 2, 0, ['reactor2'], { scrap: 190, silica: 34, uranium: 7 }, 'Reactor Mk IV', 'Liquid-metal cooled. +40% output.'),
+  Y('breeder', 4, 3, 0, ['reactor3'], { scrap: 220, spore: 45, uranium: 14 }, 'Breeder Core', 'Every kill feeds the capacitor.', { excl: 'fast' }), Y('fast', 4, 4, 0, ['reactor3'], { scrap: 220, caps: 45, uranium: 14 }, 'Fast Neutron Core', '+20% damage while energy is above 70%.', { excl: 'breeder' }),
+  Y('shield1', 1, 0, 1, [], { scrap: 40 }, 'Field Coil II', 'Shield +18.'), Y('shield2', 2, 1, 1, ['shield1'], { scrap: 90, silica: 18 }, 'Field Coil III', 'Shield +22, faster recharge.'), Y('shield3', 3, 2, 1, ['shield2'], { scrap: 170, silica: 42, uranium: 4 }, 'Field Coil IV', 'Shield +28, recharge starts sooner.'),
+  Y('thornmail', 4, 3, 1, ['shield3'], { scrap: 200, resin: 40, caps: 40, uranium: 9 }, 'Bramble Field', 'Every hit on your shield fires a ring of shrapnel.'), Y('laststand', 4, 4, 1, ['shield3'], { scrap: 240, spore: 45, uranium: 12 }, 'Dead Man\'s Switch', 'Once per sortie, survive the killing blow.'),
+  Y('armor1', 1, 0, 2, [], { scrap: 50 }, 'Steel Cladding', 'Armour +25.'), Y('armor2', 2, 1, 2, ['armor1'], { scrap: 110, resin: 18 }, 'Titanium Ribs', 'Armour +30.'), Y('armor3', 3, 2, 2, ['armor2'], { scrap: 210, resin: 45, uranium: 6 }, 'Depleted Plate', 'Armour +40.'), Y('kitchen', 4, 3, 2, ['armor3'], { scrap: 160, resin: 40, spore: 30, uranium: 6 }, 'Field Smelter', 'Materials you scoop up patch the hull.'),
+  Y('engine1', 1, 0, 3, [], { scrap: 35 }, 'Tuned Ramjet', 'Speed +12%.'), Y('engine2', 2, 1, 3, ['engine1'], { scrap: 85, caps: 18 }, 'Afterburners', 'Speed +14%.'), Y('engine3', 3, 2, 3, ['engine2'], { scrap: 160, caps: 40, uranium: 4 }, 'Vectored Thrust', 'Speed +14%. Turns like a rumour.'), Y('gun1', 3, 3, 3, ['engine2'], { scrap: 180, caps: 40, silica: 25, uranium: 5 }, 'Gunnery Computer', 'Fire rate +10%, damage +8%.'),
+  Y('magnet1', 1, 0, 4, [], { scrap: 30 }, 'Salvage Magnet', 'Scoop up materials from further away.'), Y('magnet2', 2, 1, 4, ['magnet1'], { scrap: 80, silica: 10 }, 'Harvester Rig', 'Much larger magnet. +15% materials.'), Y('geiger', 3, 2, 4, ['magnet2'], { scrap: 140, spore: 25, uranium: 3 }, 'Geiger Compass', 'Marks hidden caches on the ground. +10% materials.'), Y('spcool', 3, 3, 4, ['magnet2'], { scrap: 160, spore: 30, resin: 25, uranium: 4 }, 'Heavy Capacitors', 'Specials recharge 25% faster.'),
+];
+export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n]));
+export const TABLES = { front: FRONT, rear: REAR, side: SIDE, special: SPECIAL };
+export const defOf = (n) => (n.kind === 'weapon' ? TABLES[n.slot][n.id] : n);
+const U0 = [0, 45, 85, 150, 230], U1 = [0, 8, 20, 38, 60], SM = { front: 1, rear: 0.75, side: 0.8, special: 0.8 };
+export function unlockCost(n) {
+  if (n.kind === 'system') return n.cost; if (!n.res) return {}; const c = { scrap: Math.round(U0[n.tier] * SM[n.slot]) };
+  n.res.forEach((r) => { c[r] = r === 'uranium' ? 8 : Math.round((U1[n.tier] * SM[n.slot]) / Math.max(1, n.res.filter((q) => q !== 'uranium').length)); }); return c;
+}
+const L0 = [0, 0, 40, 75, 125, 195], L1 = [0, 0, 5, 14, 28, 46];
+export const MAXLV = 5;
+export function levelCost(n, to) {
+  const k = SM[n.slot] * (0.85 + n.tier * 0.09), c = { scrap: Math.round(L0[to] * k) }; const rs = (n.res && n.res.length ? n.res : ['scrap']).filter((r) => r !== 'uranium' && r !== 'scrap');
+  if (n.id === 'pulse') c.caps = Math.round(L1[to] * 0.7); rs.forEach((r) => { c[r] = Math.round((L1[to] * k) / rs.length); }); if (to === 5) c.uranium = 3 + n.tier; else if (to === 4 && n.tier > 2) c.uranium = 2; return c;
+}
+export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right: null, special: 'burn', levels: { pulse: 1, burn: 1 }, owned: ['pulse', 'burn'] });
+export function computeStats(lo) {
+  const h = (id) => lo.owned.includes(id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
+  return {
+    energyMax: 60 + R * 22, energyRegen: 21 * [1, 1.35, 1.75, 2.3][R], shieldMax: 32 + [0, 18, 40, 68][Sh], shieldRegen: 4.5 + Sh * 2.2, shieldWait: [2.6, 2.6, 2.3, 1.7][Sh],
+    armorMax: 62 + [0, 25, 55, 95][A], speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015), dmg: h('gun1') ? 1.08 : 1, rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
+    loot: 1 + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.1 : 0), breeder: lo.core === 'breeder' || (h('breeder') && lo.core !== 'fast'), fast: h('fast') && lo.core === 'fast', thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.75 : 1), tiers: { R, Sh, A, E },
+  };
+}
+export function canUnlock(save, n) { // -> null if ok, else reason
+  if (save.lo.owned.includes(n.id)) return 'owned'; if (n.req.length && !n.req.some((r) => save.lo.owned.includes(r))) return 'req'; if ((save.crew || 0) < TIER_CREW[n.tier]) return 'crew'; return afford(save, unlockCost(n)) ? null : 'cost';
+}
+export const afford = (save, c) => Object.entries(c).every(([k, v]) => (save.res[k] || 0) >= v);
+export const pay = (save, c) => { for (const [k, v] of Object.entries(c)) save.res[k] -= v; };
