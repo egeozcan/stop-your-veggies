@@ -67,6 +67,11 @@ const S = {
     const crack = ridge2(x * 0.035, s * 0.035, 3, o.seed + 3), cr = smooth(0.72, 0.8, crack);
     r.h = fbm2(x * 0.02, s * 0.02, 3, o.seed) * 1.6 + (d < 9 ? 3 * (1 - d / 9) : 0) - cr * 2.2; r.b = Math.max(path, cr); r.c = smooth(0.1, 0.5, fbm2(x * 0.03, s * 0.03, 3, o.seed + 7)); r.glow = cr * 0.9; r.ring = Math.floor(q); r.field = path > 0.4 || cr > 0.3 ? -1 : hashf(Math.floor(q), k, o.seed);
   },
+  womb(x, s, o, r) {
+    // The oldest room: pale terraces round a still pool, one after another, and a cot on every step.
+    const L = o.len || 66, k = Math.floor(s / L), ps = (k + 0.5) * L, wob = noise2(x * 0.05, s * 0.05, o.seed) * 2.4, d = Math.hypot(x, (s - ps) * 0.96) + wob, st = (d - 11) / 6.5, n = Math.max(0, Math.floor(st)), f = st - Math.floor(st);
+    const rise = d < 11 ? 0 : n + smooth(0.0, 0.13, f); r.h = -1.6 + rise * 1.25 - smooth(11.5, 8.5, d) * 4 + fbm2(x * 0.09, s * 0.09, 2, o.seed + 1) * 0.5; r.ring = n; r.d = d; r.b = d > 11 ? 1 - smooth(0.02, 0.22, f) : 0; const v = ridge2(x * 0.07, s * 0.07, 3, o.seed + 5); r.c = smooth(0.8, 0.86, v) * 0.7; r.glow = smooth(0.84, 0.9, v) * 0.6;
+  },
   roots(x, s, o, r) {
     const n = ridge2(x * 0.028 + noise2(x * 0.02, s * 0.02, 3) * 0.8, s * 0.02, 4, o.seed); r.h = (n - 0.6) * 15 + fbm2(x * 0.1, s * 0.1, 2, o.seed + 1) * 1.2; r.b = smooth(0.62, 0.8, n); r.c = 0; r.glow = smooth(0.52, 0.4, n) * 1; if (r.h < -4.2) r.h = lerp(r.h, -4.2, 0.6);
   },

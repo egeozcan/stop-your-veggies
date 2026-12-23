@@ -30,6 +30,7 @@ export const TIMES = {
   sunset:   { d: [0.85, 0.42, -0.3], c: 0xffa468, p: 5.0, sky: 0x8070b8, gr: 0x603838, h: 1.05, fog: 0xe07858, f: 1.4, ex: 1.0, sat: 1.15, con: 1.1, tint: [1.08, 0.97, 0.95], cl: 0xff9878, ca: 0.6 },
   violet:   { d: [-0.6, 0.6, -0.5], c: 0xffd0c0, p: 3.9, sky: 0x8078b8, gr: 0x402840, h: 1.1, fog: 0x6a3c70, f: 1.8, ex: 1.08, sat: 1.12, con: 1.1, tint: [1.05, 0.95, 1.08], cl: 0x7a5080, ca: 0.75 },
   deep:     { d: [0.3, 0.85, -0.5], c: 0xe0d0ff, p: 3.4, sky: 0x6c5c98, gr: 0x401828, h: 0.95, fog: 0x1c0c28, f: 2.0, ex: 1.35, sat: 1.15, con: 1.12, tint: [1.05, 0.95, 1.1], cl: 0x2a1438, ca: 0.4 },
+  cradle:   { d: [-0.35, 0.8, -0.55], c: 0xffe6c4, p: 3.3, sky: 0x5a9aa0, gr: 0x1a3c42, h: 1.0, fog: 0x0c2e36, f: 1.9, ex: 1.1, sat: 1.0, con: 1.12, tint: [0.98, 1.01, 1.02], cl: 0x204850, ca: 0.4 },
   heart:    { d: [-0.3, 0.85, -0.5], c: 0xffd8c8, p: 3.5, sky: 0x806a80, gr: 0x601020, h: 1.0, fog: 0x380c1c, f: 2.0, ex: 1.15, sat: 0.95, con: 1.14, tint: [1.04, 0.97, 1.02], cl: 0x501828, ca: 0.5 },
   starry:   { d: [-0.5, 0.75, -0.45], c: 0xb0c8ff, p: 2.7, sky: 0x5070c0, gr: 0x405878, h: 1.15, fog: 0x283c68, f: 1.6, ex: 1.15, sat: 1.1, con: 1.08, tint: [0.96, 1, 1.1], cl: 0x506080, ca: 0.5 },
   studio:   { d: [-0.5, 0.75, 0.5], c: 0xffe8c8, p: 4.2, sky: 0xa8b8d8, gr: 0x504030, h: 1.0, fog: 0x203040, f: 0, ex: 1.0, sat: 1.08, con: 1.05, tint: [1, 1, 1], cl: 0xffffff, ca: 0 },

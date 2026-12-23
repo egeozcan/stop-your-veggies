@@ -8,8 +8,10 @@ The plants woke up and put us in rows. You fly the *Perennial*, a nuclear-powere
 - A research tree of wing sets, front guns, rear guns, sidekicks, specials and hull systems, bought with the materials each army drops, plus tuning levels, reactor settings, and parts that set each other off when fitted together
 - If a boss gets you, you can go back to that fight instead of the start of the level
 - Every army has its own way of shooting: leaves flutter, needles hang and dart, bubbles swell, spores settle and linger, roots come up somewhere else
+- Every army also has one plant that moves like nothing else: beets skip, dogwood packs run you down from the side, poppies do the opposite of whatever you do
+- Keep hitting a boss and it staggers: a few seconds when everything gets through
 - One crate from the stores per sector, paid for in whatever has been piling up
-- Five difficulties, two endings, and a story told in briefings, radio chatter and recovered papers
+- Five difficulties, two endings, two decisions on the way that change them, and a story told in briefings, radio chatter and recovered papers
 
 ## Controls
 

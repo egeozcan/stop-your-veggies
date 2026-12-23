@@ -23,6 +23,14 @@ export function makePhrases(S) {
   S.army = { w1: 'veg', w2: 'wood', w3: 'thorn', w4: 'wet', w5: 'fungi', w6: 'flower', w7: 'root' }[S.level.world] || 'veg';
   const v = () => S.view, top = () => v().top, hw = () => v().hw;
   const L = { PATHS, S,
+    /* one raider per army, and nobody else moves like them */
+    *skippers(n = 5, gap = 0.4) { const o = S.r() * 6; for (let i = 0; i < n; i++) { S.spawn('beet', { x: Math.sin(i * 2.4 + o) * hw() * 0.75, y: top() + 2 }); yield gap; } },
+    *pack(n = 4, side = 0, type = 'dogwood') { const q = side || S.r.sign(); for (let i = 0; i < n; i++) { S.spawn(type, { x: q * (hw() - 1.3), y: top() + 2.5, fs: q, li: i, move: 'flank' }); yield 0.16; } },
+    *leapers(n = 6, gap = 0.3) { const o = S.r() * 6; for (let i = 0; i < n; i++) { S.spawn('cholla', { x: Math.sin(i * 2.4 + o) * hw() * 0.8, y: top() + 2 }); yield gap; } },
+    raft(c = 7, r = 3, o = {}) { const gx = 2.15, C = Math.min(c, Math.floor((hw() * 1.45) / gx) + 1), R = { x: 0, y: top() + 2 + r * 2, ty: top() * 0.78, dir: S.r.sign(), W: ((C - 1) / 2) * gx, n0: C * r }; for (let j = 0; j < r; j++) for (let i = 0; i < C; i++) { const e = S.spawn('duckweed', { raft: R, rx: (i - (C - 1) / 2) * gx, ry: j * 2.05, x: 0, y: top() + 8, hpX: o.hpX || 1 }); for (const g of e.guns) g.t = 1.5 + S.r() * 6; } },
+    *toss(n = 6, gap = 0.35, type = 'earthstar') { S.emit('warnrear', {}); S.sfx('warn'); yield 0.9; const V = Math.sqrt(2 * 15 * (top() * 1.35 - v().bot + 2)); for (let i = 0; i < n; i++) { const x = (i % 2 ? 1 : -1) * S.r.range(0.25, 0.92) * hw(); S.spawn(type, { x, y: v().bot - 2, vy: V * S.r.range(0.86, 1.02), vx: -x * S.r.range(0.05, 0.4), move: 'toss' }); yield gap; } },
+    contra(xs = [-0.5, 0, 0.5], o = {}) { return xs.map((x, i) => S.spawn('poppy', { x: x * hw(), rx: x * hw(), y: top() + 2 + (o.stag ? (i % 2) * 3 : 0), vy2: o.spd })); },
+    cradles(xs, o = {}) { return L.hold('cradle', xs, { exit: 1, time: 10, enter: null, strafe: 1.5, ...o }); },
     /** single unit */
     one(type, o = {}) { const x = (o.x || 0) * hw(); return S.spawn(type, { ...o, x, y: o.y != null ? o.y * top() : top() + 2.5, ...(o.hx != null ? { hx: o.hx * hw(), hy: (o.hy ?? 0.5) * top() } : {}) }); },
     /** follow-the-leader along a named path: the signature Tyrian stream */
@@ -115,18 +123,19 @@ export function makePhrases(S) {
 /** Light harassment per army: 1-2 s of fodder, chosen to arrive from an angle the heavies are not covering. */
 const st = (t, p, n, o) => function* (L, S) { yield* L.stream(t, p, n, { gap: 0.13, mir: S.r() < 0.5, ...o }); };
 const LIGHT = {
-  veg: [st('radish', 'cross', 7), st('zucchini', 'side', 3, { gap: 0.5 }), st('radish', 'hook', 7), function* (L) { yield* L.dives('carrot', 3, 0.35, { track: true }); }, st('sprout', 'sweep', 5, { gap: 0.25 })],
-  wood: [st('leafbat', 'side', 12, { gap: 0.08, spd: 16 }), st('samara', 'cross', 7), function* (L) { yield* L.logs(['p'], 0.4); }, st('leafbat', 'hook', 12, { gap: 0.08, spd: 17 }), st('samara', 'boomer', 8)],
-  thorn: [st('burr', 'side', 9), function* (L) { yield* L.rain('tumble', 3, 0.35, { move: 'bounce' }); }, st('burr', 'dropin', 9, { spd: 15 }), st('burr', 'cross', 8, { both: true })],
+  veg: [function* (L) { yield* L.skippers(4, 0.3); }, st('radish', 'cross', 7), st('zucchini', 'side', 3, { gap: 0.5 }), st('radish', 'hook', 7), function* (L) { yield* L.dives('carrot', 3, 0.35, { track: true }); }, st('sprout', 'sweep', 5, { gap: 0.25 })],
+  wood: [function* (L) { yield* L.pack(4); }, st('leafbat', 'side', 12, { gap: 0.08, spd: 16 }), st('samara', 'cross', 7), function* (L) { yield* L.logs(['p'], 0.4); }, st('leafbat', 'hook', 12, { gap: 0.08, spd: 17 }), st('samara', 'boomer', 8)],
+  thorn: [function* (L) { yield* L.leapers(4, 0.3); }, st('burr', 'side', 9), function* (L) { yield* L.rain('tumble', 3, 0.35, { move: 'bounce' }); }, st('burr', 'dropin', 9, { spd: 15 }), st('burr', 'cross', 8, { both: true })],
   wet: [st('midge', 'side', 12, { gap: 0.09, spd: 15 }), function* (L) { yield* L.dives('cattail', 3, 0.4, { track: true }); }, st('kelp', 'cross', 4, { gap: 0.3, spd: 12 }), st('midge', 'dropin', 12, { gap: 0.09 }), function* (L, S) { L.one('flytrap', { x: S.r.sign() * 0.9 }); }],
-  fungi: [st('sporeling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 16 }), st('sporeling', 'dropin', 10), function* (L) { yield* L.rain('puffball', 2, 0.4, { spd: 7 }); }, st('sporeling', 'hook', 10)],
-  flower: [st('daisy', 'side', 8), st('bee', 'cross', 5, { gap: 0.22, spd: 15 }), st('lavender', 'side', 4, { gap: 0.3 }), st('daisy', 'dropin', 9), st('bee', 'boomer', 4, { gap: 0.25 })],
-  root: [st('rootling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 17 }), st('rootling', 'dropin', 10), function* (L) { yield* L.dives('cattail', 3, 0.35, { track: true }); }, st('rootling', 'hook', 10, { both: true }), function* (L) { yield* L.logs(['p'], 0.4); }],
+  fungi: [function* (L) { yield* L.toss(5, 0.25); }, st('sporeling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 16 }), st('sporeling', 'dropin', 10), function* (L) { yield* L.rain('puffball', 2, 0.4, { spd: 7 }); }, st('sporeling', 'hook', 10)],
+  flower: [function* (L) { L.contra([-0.45, 0, 0.45]); yield 1; }, st('daisy', 'side', 8), st('bee', 'cross', 5, { gap: 0.22, spd: 15 }), st('lavender', 'side', 4, { gap: 0.3 }), st('daisy', 'dropin', 9), st('bee', 'boomer', 4, { gap: 0.25 })],
+  root: [function* (L) { L.hold('hand', [0], { time: 7 }); yield 1; }, st('rootling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 17 }), st('rootling', 'dropin', 10), function* (L) { yield* L.dives('cattail', 3, 0.35, { track: true }); }, st('rootling', 'hook', 10, { both: true }), function* (L) { yield* L.logs(['p'], 0.4); }],
 };
 
 /** Songbook: self-contained encounters per army, 6-10 s each. */
 const BARS = {
   veg: [
+    function* (L) { yield* L.skippers(6, 0.35); yield 1.6; L.hold('peapod', [-0.5, 0.5], { time: 6 }); yield 3.5; },
     function* (L) { L.line('radish', 7, { stag: 1, spd: 8 }); yield 1.2; L.hold('tomato', [-0.6, 0.6], { time: 6 }); yield 3; yield* L.dives('carrot', 4, 0.3, { track: true }); yield 2; },
     function* (L) { yield* L.stream('radish', 'loop', 8, { both: true, gap: 0.18 }); yield 1; L.g('broccoli', [-0.5, 0, 0.5]); yield 1.6; L.hold('peapod', [0], { time: 6 }); yield 3.5; },
     function* (L) { yield* L.stream('chili', 'boomer', 4, { both: true, gap: 0.45 }); yield 2.4; L.g('cabbage', [-0.35, 0.35]); yield* L.dives('carrot', 5, 0.35); yield 3; },
@@ -142,6 +151,7 @@ const BARS = {
     function* (L, S) { L.encircle('radish', 13); yield 4.5; L.g('cabbage', [-0.4, 0.4]); L.hold('eggplant', [0], { time: 6 }); yield 5; },
   ],
   wood: [
+    function* (L) { yield* L.pack(4, -1); yield 1.4; yield* L.pack(4, 1); L.hold('acorn', [0], { time: 6 }); yield 3.4; },
     function* (L) { yield* L.stream('samara', 'S', 9, { both: true, gap: 0.16 }); yield 1.4; L.hold('acorn', [-0.55, 0, 0.55], { stag: 1, time: 7 }); yield 5; },
     function* (L) { yield* L.logs([-0.7, 0, 0.7], 0.5); yield 0.8; yield* L.stream('leafbat', 'hook', 14, { gap: 0.08, both: true, spd: 16 }); yield 2.6; },
     function* (L) { L.hold('mistletoe', [0], { y: 0.74, time: 8 }); L.hold('pinecone', [-0.4, 0.4], { time: 8 }); L.g('stump', [-0.6, 0.6]); yield 7; },
@@ -157,6 +167,7 @@ const BARS = {
     function* (L, S) { L.tether('acorn', -0.7, 0.1, { spd: 5 }); yield 2.2; L.tether('acorn', -0.1, 0.7, { spd: 5, tilt: 3 }); yield 5; L.g('spruce', [-0.4, 0.4]); yield 2; },
   ],
   thorn: [
+    function* (L) { yield* L.leapers(7, 0.25); yield 1; L.g('cactus', [-0.5, 0.5]); yield 4; },
     function* (L) { L.g('cactus', [-0.6, 0, 0.6]); yield* L.stream('burr', 'loop', 10, { both: true, gap: 0.14 }); yield 3; },
     function* (L) { yield* L.rain('tumble', 6, 0.4, { move: 'bounce' }); yield 1; L.hold('yucca', [0], { y: 0.76, time: 7 }); yield 5; },
     function* (L) { L.hold('barrel', [-0.6, 0, 0.6], { time: 7, strafe: 0.25 }); yield 2.5; yield* L.stream('burr', 'sweep', 9, { both: true, gap: 0.14 }); yield 3; },
@@ -172,6 +183,7 @@ const BARS = {
     function* (L, S) { L.spear('agave', 'burr', 8, { spd: 4 }); yield 6; L.g('cactus', [-0.7, 0, 0.7]); yield 3; },
   ],
   wet: [
+    function* (L) { L.raft(7, 3); yield 7; },
     function* (L) { L.g('pitcher', [-0.5, 0.5]); yield* L.stream('midge', 'boomer', 14, { both: true, gap: 0.09 }); yield 3; },
     function* (L) { yield* L.stream('kelp', 'sweep', 8, { both: true, gap: 0.2, spd: 12 }); yield 1.6; yield* L.dives('cattail', 5, 0.35, { track: true }); yield 2.6; },
     function* (L) { L.one('flytrap', { x: -0.8 }); L.one('flytrap', { x: 0.8 }); L.hold('sundew', [0], { time: 7 }); yield 6; },
@@ -187,6 +199,7 @@ const BARS = {
     function* (L, S) { L.encircle('midge', 18, { cs: 5 }); yield 4.2; L.hold('sundew', [-0.6, 0.6], { time: 6 }); yield 5; },
   ],
   fungi: [
+    function* (L) { yield* L.toss(8, 0.28); yield 1; L.hold('parasol', [0], { time: 6 }); yield 3; },
     function* (L) { yield* L.stream('sporeling', 'U', 14, { both: true, gap: 0.1 }); yield 1; L.hold('parasol', [-0.4, 0.4], { time: 7 }); yield 5; },
     function* (L) { yield* L.stream('zombie', 'boomer', 4, { both: true, gap: 0.5, spd: 15 }); yield 4; L.g('bracket', [-0.5, 0.5]); yield 2; },
     function* (L) { L.hold('morel', [-0.5, 0.5], { time: 8, strafe: 0.3 }); L.g('inkcap', [0]); yield 7.5; },
@@ -202,6 +215,7 @@ const BARS = {
     function* (L, S) { L.encircle('sporeling', 17); yield 4.4; L.spear('stinkhorn', 'sporeling', 8, { spd: 4 }); yield 6; },
   ],
   flower: [
+    function* (L) { L.contra([-0.66, -0.22, 0.22, 0.66]); yield 1.4; yield* L.stream('bee', 'sweep', 6, { gap: 0.22 }); yield 4; },
     function* (L) { yield* L.stream('daisy', 'boomer', 9, { both: true, gap: 0.14 }); yield 1; L.hold('rose', [0], { time: 8 }); yield 6; },
     function* (L) { L.g('tulip', [-0.5, 0, 0.5]); yield* L.stream('bee', 'sweep', 7, { both: true, gap: 0.25 }); yield 4; },
     function* (L) { L.hold('dandelion', [-0.7, -0.35, 0.35, 0.7], { time: 7 }); yield 2; yield* L.stream('lavender', 'cross', 8, { both: true, gap: 0.2 }); yield 3; },
@@ -217,6 +231,8 @@ const BARS = {
     function* (L, S) { L.phalanx('daisy', 6, 3, { core: 'sunflower', spd: 3 }); yield 8; },
   ],
   root: [
+    function* (L) { L.cradles([-0.4, 0.4]); L.hold('lullaby', [0], { time: 9 }); yield 7; },
+    function* (L) { L.hold('hand', [-0.4, 0.4], { time: 9 }); yield 2; yield* L.stream('rootling', 'hook', 10, { both: true, gap: 0.14 }); yield 5; },
     function* (L) { yield* L.train(['worm', 'wormseg', 'wormseg', 'wormseg', 'wormseg', 'wormseg'], 'zig', { spd: 7 }); yield 6; },
     function* (L) { L.hold('moonvine', [-0.5, 0.5], { time: 9 }); L.hold('mimic', [0], { time: 9 }); yield 8; },
     function* (L) { yield* L.stream('rootling', 'loop', 14, { both: true, gap: 0.11 }); yield 1; L.g('tendril', [-0.5, 0.5]); L.hold('mandrake', [0], { time: 8 }); yield 6; },

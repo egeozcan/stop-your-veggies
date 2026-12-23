@@ -23,6 +23,7 @@ const E = {};
 const add = (army, list) => { for (const [k, v] of Object.entries(list)) E[k] = { army, r: 1, score: 50, g: [], ...v }; };
 
 add('veg', {
+  beet:     { hp: 13, r: 0.95, score: 60, drop: { scrap: 0.7, caps: 0.3 }, move: 'skip', name: 'Skipping Beet' },
   radish:   { trait: 'scatter', hp: 7, r: 0.85, score: 30, drop: { scrap: 0.5 }, face: 'dir', name: 'Radish Interceptor' },
   carrot:   { hp: 14, r: 0.85, score: 60, drop: { scrap: 0.8 }, move: 'dive', face: 'dir', ram: 16, name: 'Carrot Missile' },
   peapod:   { habit: 'strafe', hp: 34, r: 1.25, score: 120, drop: { scrap: 1.6, caps: 0.5 }, g: [{ p: 'aimed', n: 1, burst: 5, gap: 0.11, every: 2.6, first: 0.9, spd: 11, b: 'pea' }], name: 'Pea Pod Gunship' },
@@ -37,6 +38,7 @@ add('veg', {
   zucchini: { hp: 30, r: 1.2, score: 90, drop: { scrap: 1.4 }, face: 'dir', g: [{ p: 'face', n: 1, burst: 3, gap: 0.1, every: 1.8, first: 0.6, spd: 12, b: 'pea' }], name: 'Zucchini' },
 });
 add('wood', {
+  dogwood:  { hp: 15, r: 0.9, score: 70, drop: { scrap: 0.6, resin: 0.4 }, move: 'flank', face: 'dir', ram: 16, name: 'Dogwood Hound' },
   samara:   { trait: 'bomb', hp: 7, r: 0.8, score: 35, drop: { scrap: 0.4, resin: 0.25 }, spin: 9, name: 'Maple Samara' },
   leafbat:  { gait: 'flutter', hp: 4, r: 0.65, score: 20, drop: { resin: 0.18 }, face: 'dir', name: 'Leaf Swarm' },
   acorn:    { habit: 'bombrun', hp: 28, r: 1.05, score: 90, drop: { scrap: 1, resin: 0.7 }, g: [{ p: 'aimed', n: 1, every: 1.7, first: 0.8, spd: 9, b: 'seed' }, { p: 'mine', every: 2.8, first: 1.4, spd: 5, b: 'big', fuse: { t: 1.2, n: 8, k: 'chip', spd: 8 } }], name: 'Acorn Bomber' },
@@ -48,6 +50,7 @@ add('wood', {
   birch:    { habit: 'stomp', hp: 150, r: 1.9, score: 380, drop: { resin: 4, scrap: 3 }, g: [{ p: 'helix', amp: 13, burst: 8, gap: 0.12, every: 2.6, first: 0.9, spd: 9, b: 'chip' }, { p: 'laser', every: 5, first: 2.6, warn: 0.9, dur: 0.7, w: 0.8, dmg: 20 }], name: 'Birch Artillery' },
 });
 add('thorn', {
+  cholla:   { trait: 'stick', hp: 15, r: 0.9, score: 70, drop: { silica: 0.5, scrap: 0.4 }, move: 'leap', name: 'Jumping Cholla' },
   tumble:   { hp: 20, r: 1.15, score: 60, drop: { silica: 0.5, scrap: 0.5 }, move: 'bounce', roll: 1, name: 'Tumbleweed' },
   burr:     { gait: 'pounce', trait: 'stick', hp: 6, r: 0.7, score: 30, drop: { silica: 0.22 }, spin: 5, name: 'Burr' },
   cactus:   { hp: 55, r: 1.35, score: 130, ground: true, drop: { silica: 1.4, scrap: 1 }, g: [{ p: 'boomer', n: 5, spread: 0.3, every: 2.4, first: 0.9, spd: 14, b: 'needle' }], name: 'Cactus Emplacement' },
@@ -59,6 +62,7 @@ add('thorn', {
   aloe:     { habit: 'hide', hp: 170, r: 1.8, score: 360, drop: { silica: 4, scrap: 3 }, heal: { r: 7, hps: 9 }, g: [{ p: 'spiral', n: 4, every: 0.2, first: 0.8, step: -0.2, spd: 6.8, b: 'acid' }], name: 'Aloe Matron' },
 });
 add('wet', {
+  duckweed: { hp: 13, r: 0.95, score: 55, drop: { spore: 0.25, silica: 0.2 }, move: 'raft', g: [{ p: 'down', n: 1, every: 5, first: 3, spd: 7, b: 'acid' }], name: 'Duckweed Raft' },
   nurse:    { hp: 95, r: 1.4, score: 260, drop: { spore: 2 }, spin: 0.6, g: [{ p: 'aimed', n: 1, every: 2.4, first: 1.6, spd: 7, b: 'acid' }], name: 'Water Lily Nurse' },
   midge:    { gait: 'dart', trait: 'leech', hp: 6, r: 0.6, score: 25, drop: { silica: 0.1, spore: 0.12 }, face: 'dir', name: 'Bladderwort Midge' },
   cattail:  { hp: 16, r: 0.8, score: 70, drop: { scrap: 0.7 }, move: 'dive', face: 'dir', ram: 18, trail: 'smoke', name: 'Cattail Torpedo' },
@@ -71,6 +75,7 @@ add('wet', {
   urchin:   { habit: 'creep', hp: 45, r: 1.1, score: 130, drop: { silica: 1.4 }, spin: 1, death: { p: 'ring', n: 16, spd: 8, b: 'needle' }, g: [{ p: 'ring', n: 6, every: 1.9, first: 1, spd: 7, b: 'needle', rot: 0.5 }], name: 'Water Chestnut Mine' },
 });
 add('fungi', {
+  earthstar:{ hp: 13, r: 0.95, score: 70, drop: { spore: 0.5, scrap: 0.3 }, move: 'toss', spin: 4, name: 'Earthstar' },
   sporeling:{ gait: 'bob', trait: 'haunt', hp: 7, r: 0.7, score: 30, drop: { spore: 0.25 }, name: 'Sporeling' },
   puffball: { habit: 'float', hp: 34, r: 1.25, score: 110, drop: { spore: 1.2 }, death: { p: 'cloud', n: 12, spd: 5, b: 'spore' }, name: 'Puffball' },
   parasol:  { habit: 'updraft', hp: 46, r: 1.45, score: 150, drop: { spore: 1.4, scrap: 0.6 }, g: [{ p: 'helix', burst: 9, gap: 0.12, every: 2.3, first: 0.6, spd: 8.5, b: 'spore' }], name: 'Parasol Trooper' },
@@ -81,6 +86,7 @@ add('fungi', {
   stinkhorn:{ habit: 'stalk', hp: 160, r: 1.7, score: 400, drop: { spore: 4, scrap: 3 }, g: [{ p: 'laser', every: 4.2, first: 1.4, warn: 0.9, dur: 1.2, w: 0.7, dmg: 18, sweep: 0.5 }, { p: 'spray', n: 2, burst: 7, gap: 0.12, spread: 2.2, every: 2.4, first: 0.8, spd: 7, b: 'spore' }], name: 'Stinkhorn Enforcer' },
 });
 add('flower', {
+  poppy:    { hp: 24, r: 1.05, score: 90, drop: { caps: 0.5, resin: 0.4 }, move: 'contra', g: [{ p: 'down', n: 1, every: 1.5, first: 0.8, spd: 7, b: 'petal' }], name: 'Contrary Poppy' },
   daisy:    { gait: 'waltz', trait: 'petal', hp: 9, r: 0.75, score: 35, drop: { resin: 0.12, caps: 0.12 }, spin: 5, name: 'Daisy Cutter' },
   bee:      { hp: 11, r: 0.75, score: 50, drop: { scrap: 0.8 }, face: 'dir', g: [{ p: 'face', n: 1, every: 1.5, first: 0.6, spd: 12, b: 'star' }], name: 'Press-ganged Bee' },
   rose:     { habit: 'duel', hp: 90, r: 1.35, score: 300, drop: { caps: 2, resin: 1.4 }, thorns: { n: 4, R: 2.3, hp: 12 }, g: [{ p: 'boomer', n: 7, spread: 0.24, every: 2.2, first: 0.9, spd: 15, b: 'petal' }], name: 'Rose Knight' },
@@ -92,6 +98,9 @@ add('flower', {
   topiary:  { hp: 140, r: 1.7, score: 300, ground: true, drop: { resin: 2.4, scrap: 2.4 }, g: [{ p: 'hedge', every: 3.4, first: 0.9, spd: 7, b: 'pea' }, { p: 'lead', n: 1, burst: 3, gap: 0.12, every: 2, first: 1.6, spd: 12, b: 'seed' }], name: 'Topiary Guardian' },
 });
 add('root', {
+  cradle:   { hp: 80, r: 1.6, score: 500, survivors: 1, drop: { scrap: 2, spore: 1 }, g: [{ p: 'aimed', n: 1, every: 2.6, first: 1.4, spd: 7, b: 'petal' }], name: 'The Cradle' },
+  lullaby:  { hp: 95, r: 1.45, score: 420, drop: { spore: 2, resin: 1.4, uranium: 0.25 }, hush: { r: 7, T: 4 }, g: [{ p: 'ring', n: 11, every: 1.33, first: 0.5, spd: 6, b: 'petal', rot: 0.3 }], name: 'Lullaby' },
+  hand:     { habit: 'grasp', hp: 150, r: 1.7, score: 480, ram: 20, drop: { scrap: 4, caps: 1.6, uranium: 0.3 }, name: 'Her Hand' },
   rootling: { gait: 'burrow', trait: 'regrow', hp: 10, r: 0.75, score: 40, drop: { scrap: 0.4, uranium: 0.03 }, face: 'dir', name: 'Rootling' },
   tendril:  { hp: 90, r: 1.4, score: 240, ground: true, drop: { resin: 1, spore: 1, uranium: 0.12 }, g: [{ p: 'hem', burst: 6, gap: 0.13, every: 2.3, first: 0.6, spd: 11, spread: 0.26, b: 'void' }], name: 'Grasping Tendril' },
   mandrake: { habit: 'erupt', hp: 85, r: 1.3, score: 320, drop: { spore: 1.6, caps: 1.6, uranium: 0.2 }, g: [{ p: 'ring', n: 24, every: 2.8, first: 1.4, spd: 7.5, b: 'void', gapA: 0.9 }], scream: 1, name: 'Mandrake' },
@@ -108,6 +117,7 @@ add('root', {
 add('veg', {
   bed:      { hp: 34, r: 1.7, score: 200, ground: true, struct: true, survivors: 1, drop: { scrap: 1 }, name: 'Human Bed' },
   crate:    { hp: 16, r: 1.1, score: 40, ground: true, struct: true, cache: 1, drop: { scrap: 4 }, name: 'Depot' },
+  cell:     { hp: 70, r: 1.35, score: 400, survivors: 1, drop: { scrap: 2 }, wallish: true, name: 'Cell' },
   core:     { hp: 150, r: 2, score: 900, ground: true, struct: true, boom: 1, survivors: 1, drop: { scrap: 14 }, name: 'Hothouse' },
   silo:     { hp: 50, r: 1.6, score: 90, ground: true, struct: true, boom: 1, drop: { scrap: 5 }, name: 'Silo' },
   reactorcask: { hp: 60, r: 1.2, score: 200, ground: true, struct: true, boom: 1, drop: { uranium: 2 }, name: 'Buried Cask' },
@@ -115,6 +125,8 @@ add('veg', {
   xmas:     { habit: 'circle', hp: 95, r: 1.6, score: 300, drop: { resin: 2, silica: 2 }, g: [{ p: 'ring', n: 12, every: 1.6, first: 0.7, spd: 6.5, b: 'star', rot: 0.26 }, { p: 'aimed', n: 1, every: 1.3, first: 0.5, spd: 9, b: 'juice' }], name: 'Festive Fir' },
   bauble:   { hp: 14, r: 0.9, score: 60, drop: { silica: 0.5 }, spin: 1, death: { p: 'ring', n: 7, spd: 7, b: 'ice' }, name: 'Bauble Bomb' },
   sprout:   { hp: 12, r: 0.8, score: 50, drop: { scrap: 0.5, resin: 0.2 }, face: 'dir', g: [{ p: 'aimed', n: 1, every: 2.2, first: 0.9, spd: 9, b: 'pea' }], name: 'Brussels Sprout' },
+});
+add('fruit', {
   lemon:    { habit: 'dash', hp: 30, r: 1.1, score: 130, drop: { caps: 1.4 }, g: [{ p: 'rand', n: 3, spread: 1.6, every: 0.7, first: 0.6, spd: 8, b: 'acid' }], name: 'Bitter Lemon' },
   banana:   { hp: 20, r: 1, score: 110, drop: { silica: 1 }, spin: 7, name: 'Bananarang' },
   melon:    { habit: 'mirror', hp: 150, r: 1.9, score: 420, drop: { silica: 3, caps: 3, scrap: 3 }, g: [{ p: 'spray', n: 2, burst: 16, gap: 0.06, spread: 1.4, every: 3, first: 1, spd: 10, b: 'juice' }], death: { p: 'ring', n: 20, spd: 7, b: 'juice' }, name: 'Melon Mortar' },

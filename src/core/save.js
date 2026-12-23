@@ -4,7 +4,7 @@ import { newLoadout } from '../sim/upgrades.js';
 const K = 'syv.save.1', KS = 'syv.set.1';
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 export const RES_KEYS = ['scrap', 'resin', 'caps', 'silica', 'spore', 'uranium'];
-export function newSave(diff = 'perennial') { return { v: 1, diff, lo: newLoadout(), res: Object.fromEntries(RES_KEYS.map((k) => [k, 0])), crew: 0, done: {}, best: {}, secrets: [], notes: [], seen: {}, time: 0, score: 0, livery: 'cream', ends: [], kit: null, kitFor: null }; }
+export function newSave(diff = 'perennial') { return { v: 1, diff, lo: newLoadout(), res: Object.fromEntries(RES_KEYS.map((k) => [k, 0])), crew: 0, done: {}, best: {}, secrets: [], notes: [], seen: {}, logs: {}, time: 0, score: 0, livery: 'cream', ends: [], kit: null, kitFor: null }; }
 export const load = () => { const s = get(K); return s && s.v === 1 && s.lo ? { ...newSave(s.diff), ...s } : null; };
 export const store = (s) => put(K, s);
 export const wipe = () => { try { localStorage.removeItem(K); } catch { /* private mode */ } };
