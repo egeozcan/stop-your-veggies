@@ -3,9 +3,9 @@
 export const BK = {
   pea:    { r: 0.36, dmg: 9,  c: 0x8dff3a, s: 0 }, juice:  { r: 0.36, dmg: 9,  c: 0xff4530, s: 0 }, kernel: { r: 0.36, dmg: 8,  c: 0xffd23a, s: 0 },
   popcorn:{ r: 0.6,  dmg: 11, c: 0xffc45a, s: 1 }, flame:  { r: 0.42, dmg: 10, c: 0xff8a1f, s: 0 }, needle: { r: 0.26, dmg: 9,  c: 0xeaff3c, s: 2 },
-  spore:  { r: 0.42, dmg: 9,  c: 0xffd84a, s: 3 }, acid:   { r: 0.45, dmg: 12, c: 0xc8ff20, s: 0 }, petal:  { r: 0.36, dmg: 9,  c: 0xff7ab8, s: 4 },
-  seed:   { r: 0.3,  dmg: 9,  c: 0xff8a3a, s: 2 }, tracer: { r: 0.26, dmg: 8,  c: 0xff6ad8, s: 2 }, sap:    { r: 0.42, dmg: 8,  c: 0xffb000, s: 0, sticky: 1 },
-  star:   { r: 0.4,  dmg: 10, c: 0xfff27a, s: 5 }, void:   { r: 0.42, dmg: 11, c: 0xea8aff, s: 3 }, ice:    { r: 0.4,  dmg: 9,  c: 0xd08aff, s: 5 },
+  spore:  { r: 0.42, dmg: 9,  c: 0xff4f9a, s: 3 }, acid:   { r: 0.45, dmg: 12, c: 0xc8ff20, s: 0 }, petal:  { r: 0.36, dmg: 9,  c: 0xff7ab8, s: 4 },
+  seed:   { r: 0.3,  dmg: 9,  c: 0xff8a3a, s: 2 }, tracer: { r: 0.26, dmg: 8,  c: 0xff6ad8, s: 2 }, sap:    { r: 0.42, dmg: 8,  c: 0xff7a14, s: 0, sticky: 1 },
+  star:   { r: 0.4,  dmg: 10, c: 0xff5c48, s: 5 }, void:   { r: 0.42, dmg: 11, c: 0xea8aff, s: 3 }, ice:    { r: 0.4,  dmg: 9,  c: 0xd08aff, s: 5 },
   big:    { r: 0.95, dmg: 18, c: 0xff5a3a, s: 1 }, chip:   { r: 0.32, dmg: 8,  c: 0xff9a3a, s: 2 },
 };
 /** How each army's shots fly. Vegetables shoot straight; nobody else does.
@@ -103,6 +103,7 @@ add('root', {
   hand:     { habit: 'grasp', hp: 150, r: 1.7, score: 480, ram: 20, drop: { scrap: 4, caps: 1.6, uranium: 0.3 }, name: 'Her Hand' },
   rootling: { gait: 'burrow', trait: 'regrow', hp: 10, r: 0.75, score: 40, drop: { scrap: 0.4, uranium: 0.03 }, face: 'dir', name: 'Rootling' },
   tendril:  { hp: 90, r: 1.4, score: 240, ground: true, drop: { resin: 1, spore: 1, uranium: 0.12 }, g: [{ p: 'hem', burst: 6, gap: 0.13, every: 2.3, first: 0.6, spd: 11, spread: 0.26, b: 'void' }], name: 'Grasping Tendril' },
+  taproot:  { hp: 80, r: 1.4, score: 160, drop: { spore: 1.4, scrap: 1.6 }, move: 'ram', ram: 20, wide: 2.6, name: 'Loose Taproot' },
   mandrake: { habit: 'erupt', hp: 85, r: 1.3, score: 320, drop: { spore: 1.6, caps: 1.6, uranium: 0.2 }, g: [{ p: 'ring', n: 24, every: 2.8, first: 1.4, spd: 7.5, b: 'void', gapA: 0.9 }], scream: 1, name: 'Mandrake' },
   graft:    { habit: 'duel', hp: 170, r: 1.7, score: 460, drop: { scrap: 3, silica: 2, caps: 2, uranium: 0.35 }, g: [{ p: 'spiral', n: 3, every: 0.14, first: 0.8, step: 0.21, spd: 7.6, b: 'flame' }, { p: 'homing', n: 3, spread: 1.6, every: 3, first: 1.5, spd: 8, b: 'needle', hom: 1.7, homT: 1.4 }], name: 'Grafted Horror' },
   thresher: { habit: 'mow', hp: 230, r: 2.1, score: 560, drop: { scrap: 7, uranium: 0.4 }, shutter: [2.4, 2.2], g: [{ p: 'spray', n: 3, burst: 12, gap: 0.09, spread: 1.7, every: 4.6, first: 1, spd: 9.5, b: 'chip' }, { p: 'aimed', n: 3, spread: 0.4, every: 1.7, first: 0.4, spd: 10, b: 'juice', open: 1 }], name: 'Possessed Thresher' },

@@ -53,7 +53,7 @@ export function makePhrases(S) {
     *dives(type, n = 5, dt = 0.4, o = {}) { for (let i = 0; i < n; i++) { const x = o.track ? S.p.x / hw() + S.r.range(-0.15, 0.15) : ((i * 0.618 + (o.x0 || 0)) % 1) * 1.7 - 0.85; S.spawn(type, { ...o, x: Math.max(-0.93, Math.min(0.93, x)) * hw(), move: 'dive', hy: (o.hy ?? S.r.range(0.45, 0.8)) * top() }); yield dt; } },
     /** from behind. warns first */
     *behind(type, n = 6, o = {}) { S.emit('warnrear', {}); S.sfx('warn'); yield 1.1; yield* L.stream(type, o.path || 'rise', n, { spd: 14, ...o }); },
-    *logs(xs, dt = 0.35) { for (const x of xs) { S.spawn('log', { x: (x === 'p' ? S.p.x : x * hw()) }); yield dt; } },
+    *logs(xs, dt = 0.35) { for (const x of xs) { S.spawn(S.worldN === 7 ? 'taproot' : 'log', { x: (x === 'p' ? S.p.x : x * hw()) }); yield dt; } },
     /** solid wall with one gap */
     wall(gap = 0, o = {}) { const w = 2.75, n = Math.ceil((hw() * 2) / w); for (let i = 0; i < n; i++) { const x = -hw() + w / 2 + i * w; if (Math.abs(x - gap * hw()) < (o.gapW || 3)) continue; S.spawn(o.type || 'wall', { x, y: top() + 2, move: 'drift', vy: -(o.spd || 5.5), g0: 1 }); } },
     /** ground targets on the terrain, x in -1..1 of the *ground* visible width */
