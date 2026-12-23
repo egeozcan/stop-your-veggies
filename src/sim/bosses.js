@@ -150,7 +150,13 @@ export const BOSSES = {
   zucc: { name: 'BIG ZUCC', title: 'Nobody Asked For This Many', who: 'cob', army: 'veg', secs: 50, hp: 2600, r: 3, mv: 'charge', holdY: 0.5, spd: 9, score: 6000, drop: { scrap: 130, caps: 25, uranium: 5 },
     // swells until somebody trims him; every slice off grows back as two more
     swell: 1,
-    phases: [{ until: 0, *script(b, S) { b.tx = S.r.range(-0.7, 0.7) * S.view.hw; S.ring('pea', b.x, b.y, 14 + Math.round((b.fat || 0) * 14), 8); S.sfx('eshoot'); yield 0.6; S.ring('pea', b.x, b.y, 14 + Math.round((b.fat || 0) * 14), 6.5, 0.13); yield 0.9; for (let i = 0; i < 5; i++) { S.fan('juice', b.x, b.y - 2, aimP(b, S), 3 + Math.round((b.fat || 0) * 4), 0.7, 10); S.sfx('eshoot'); yield 0.32; } yield 1; } }] },
+    phases: [
+      { until: 0.64, *script(b, S) { b.tx = S.r.range(-0.7, 0.7) * S.view.hw; S.ring('pea', b.x, b.y, 14 + Math.round((b.fat || 0) * 14), 8); S.sfx('eshoot'); yield 0.6; S.ring('pea', b.x, b.y, 14 + Math.round((b.fat || 0) * 14), 6.5, 0.13); yield 0.9; for (let i = 0; i < 5; i++) { S.fan('juice', b.x, b.y - 2, aimP(b, S), 3 + Math.round((b.fat || 0) * 4), 0.7, 10); S.sfx('eshoot'); yield 0.32; } yield 1; } },
+      // up the trellis: lit rows to change lanes between, and marrows lobbed over the top
+      { until: 0.32, say: ['al', 'He has found something to climb, Captain. Mind the rows.'], *script(b, S) { yield* furrows(b, S, 'pea', 7); for (let i = 0; i < 4; i++) { S.lob(b.x, b.y, S.p.x + S.r.range(-3, 3), S.p.y + S.r.range(-2, 2), 1.15, 2.5, 20, 'kinetic'); S.sfx('squish'); yield 0.4; } b.tx = S.r.range(-0.6, 0.6) * S.view.hw; S.ring('pea', b.x, b.y, 16 + Math.round((b.fat || 0) * 10), 7); yield 1.1; } },
+      // off the vine: he rolls, wall to wall, and is out of breath afterwards
+      { until: 0, say: ['al', 'He has come off the vine. He is *rolling*, Captain.'], *script(b, S) { b.shakeX = 1; S.sfx('warn'); yield 0.9; b.shakeX = 0; b.pin = 3.6; b.pvx = S.r.sign() * 13; b.pvy = -7.5; yield 4; b.stun = 1.4; yield 1.6; for (let i = 0; i < 4; i++) { S.fan('juice', b.x, b.y - 2, aimP(b, S), 5, 0.8, 9.5); S.sfx('eshoot'); yield 0.36; } yield 0.7; } },
+    ] },
   tannen: { name: 'O TANNENBAUM', title: 'How Lethal Are Thy Branches', who: 'oak', army: 'wood', secs: 55, hp: 3200, r: 3, mv: 'eight', holdY: 0.52, spd: 6, score: 7000, drop: { scrap: 80, resin: 45, silica: 45, uranium: 8 },
     phases: [
       { until: 0.5, *script(b, S) { b.tx = S.r.range(-0.6, 0.6) * S.view.hw; yield* garland(b, S, 3, 0.95); for (let i = 0; i < 4; i++) S.spawn('bauble', { x: (i - 1.5) * 6, y: b.y, move: 'drift', vy: -5, free: true }); yield 1.2; } },
@@ -158,7 +164,9 @@ export const BOSSES = {
     ] },
   pine: { name: 'KING ANANAS', title: 'Technically A Berry', who: 'queen', army: 'fruit', secs: 55, hp: 3800, r: 2.8, mv: 'edges', holdY: 0.52, spd: 8, score: 8000, drop: { scrap: 90, silica: 40, caps: 40, spore: 30, uranium: 12 },
     phases: [
-      { until: 0.5, *script(b, S) { b.tx = S.r.range(-0.7, 0.7) * S.view.hw; yield* slices(b, S, 'juice', 4, 18); for (const s of [-1, 1]) S.spawn('banana', { path: 'boomer', mir: s > 0, spd: 17, free: true }); yield 0.8; } },
+      { until: 0.66, *script(b, S) { b.tx = S.r.range(-0.7, 0.7) * S.view.hw; yield* slices(b, S, 'juice', 4, 18); for (const s of [-1, 1]) S.spawn('banana', { path: 'boomer', mir: s > 0, spd: 17, free: true }); yield 0.8; } },
+      // the crown: his leaves shut on you from both sides, one gap at a time, while the juice keeps coming
+      { until: 0.33, say: ['pine', 'Kneel! You are in the presence of a CROWN!'], *script(b, S) { b.tx = 0; yield 0.5; yield* jaws(b, S, 3, 8.5); yield 0.7; yield* spiral(b, S, 'acid', 4, 16, 0.12, 0.21, 7.5); b.tx = S.r.range(-0.6, 0.6) * S.view.hw; for (const s of [-1, 1]) S.spawn('banana', { path: 'boomer', mir: s > 0, spd: 17, free: true }); yield 1.1; } },
       { until: 0, say: ['pine', 'And I DO belong on pizza!'], *script(b, S) { b.shakeX = 1; S.sfx('warn'); yield 0.9; b.shakeX = 0; b.pin = 5.2; { const q = S.r.sign(); b.pvx = q * 11; b.pvy = -12.5; } yield 5.6; b.tx = S.p.x; for (let i = 0; i < 6; i++) { S.fan('acid', b.x, b.y, aimP(b, S), 7, 1.1, 10); S.sfx('eshoot'); yield 0.26; } S.ring('big', b.x, b.y, 7, 6, S.r() * 6, { fuse: { t: 1.1, n: 9, k: 'juice', spd: 7 } }); yield 1.4; } },
     ] },
 };

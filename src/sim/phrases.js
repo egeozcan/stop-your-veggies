@@ -60,7 +60,7 @@ export function makePhrases(S) {
     *glane(type, x, n, dt = 0.9, o = {}) { for (let i = 0; i < n; i++) { L.g(type, [x + (i % 2 ? 0.08 : -0.08)], o); yield dt; } },
     beds(xs, guard) { L.g('bed', xs); if (guard) L.g(guard, xs.map((x) => x + (x > 0 ? -0.22 : 0.22))); },
     /** a few extra bars from the army's songbook, chosen per level */
-    *reprise(army, n, from = 0) { const B = BARS[army]; for (let i = 0; i < n; i++) { yield* B[(from + i) % B.length](L, S); yield 0.8; } },
+    *reprise(army, n, from = 0) { const B = BARS[army]; if (!S.halfway) { S.halfway = 1; yield 'cp'; } for (let i = 0; i < n; i++) { yield* B[(from + i) % B.length](L, S); yield 0.8; } },
     /** a chain on one path; cut it and everything behind the cut breaks off and comes for you */
     *train(types, path, o = {}) { const id = ++S.pid, spd = o.spd || 8.5, n = types.length; for (let i = 0; i < n; i++) { const e = S.spawn(types[i], { path, mir: o.mir, spd, link: id, li: i, scale: o.scale || 1, hpX: o.hpX || 1.4, turn: 1.3 }); yield (e.r * 1.75 * (o.scale || 1)) / spd; } },
     /** two units joined by a live beam */

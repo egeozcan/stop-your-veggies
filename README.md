@@ -6,8 +6,11 @@ The plants woke up and put us in rows. You fly the *Perennial*, a nuclear-powere
 
 - 24 levels (three of them hidden) across seven plant armies, and seven sorties with rules of their own: a truck chase, an avalanche, atom tests, a trawler escort, three collectors, a running duel and a closing throat
 - A research tree of wing sets, front guns, rear guns, sidekicks, specials and hull systems, bought with the materials each army drops, plus tuning levels, reactor settings, and parts that set each other off when fitted together
-- If a boss gets you, you can go back to that fight instead of the start of the level
+- If a boss gets you, you can go back to that fight instead of the start of the level, and every sector has a beacon halfway
+- Every front gun changes shape at level five: the pulse bolts fuse, the saw grows a third blade, the lance splits into three. Hull parts pick up traits too
 - Every army has its own way of shooting: leaves flutter, needles hang and dart, bubbles swell, spores settle and linger, roots come up somewhere else
+- Weaknesses matter: the right gun does about twice the damage, and the workshop measures yours against the army you are about to meet
+- Some plants do not shoot at all: parasols open an umbrella over their friends, urchins string a live wire, dandelions blow you off your line, dying birches fall on you, sundews eat your salvage until you take it back
 - Every army also has one plant that moves like nothing else: beets skip, dogwood packs run you down from the side, poppies do the opposite of whatever you do
 - Keep hitting a boss and it staggers: a few seconds when everything gets through
 - One crate from the stores per sector, paid for in whatever has been piling up
