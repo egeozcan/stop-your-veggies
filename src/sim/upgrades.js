@@ -77,6 +77,12 @@ export function canUnlock(save, n) { // -> null if ok, else reason
   if (save.lo.owned.includes(n.id)) return 'owned'; if (n.req.length && !n.req.some((r) => save.lo.owned.includes(r))) return 'req'; if ((save.crew || 0) < TIER_CREW[n.tier]) return 'crew'; return afford(save, unlockCost(n)) ? null : 'cost';
 }
 export const afford = (save, c) => Object.entries(c).every(([k, v]) => (save.res[k] || 0) >= v);
+/** the barter hatch: three of whatever you have too much of, for one of what you are short of (uranium: twelve) */
+export function barter(save, c) {
+  let need = 0; for (const [k, v] of Object.entries(c)) { const d = v - (save.res[k] || 0); if (d > 0) need += d * (k === 'scrap' ? 1 : k === 'uranium' ? 12 : 3); } if (!need) return null;
+  const give = {}; for (const [k, n] of ['scrap', 'resin', 'caps', 'silica', 'spore'].map((k) => [k, (save.res[k] || 0) - (c[k] || 0)]).sort((a, b) => b[1] - a[1])) { const q = Math.min(need, Math.max(0, n)); if (q) { give[k] = q; need -= q; } if (!need) return give; } return null;
+}
+export const swap = (save, c, give) => { for (const [k, v] of Object.entries(give)) save.res[k] -= v; for (const [k, v] of Object.entries(c)) if ((save.res[k] || 0) < v) save.res[k] = v; };
 export const pay = (save, c) => { for (const [k, v] of Object.entries(c)) save.res[k] -= v; };
 /** how the reactor is run: a standing order from the workshop, free to change */
 export const THROTTLE = [[-1, 'Shields first', 'Shields recharge 70% faster, sooner after a hit, and never wait for the reactor. Guns fire 13% slower.'], [0, 'Balanced', 'Shields slow down when the reactor runs low, and stop when it is empty.'], [1, 'Red line', 'Guns fire 30% faster and the reactor gives 25% more. The field coils only hold three quarters of a shield.']];

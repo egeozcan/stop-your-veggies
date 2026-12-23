@@ -11,7 +11,7 @@ import { unlock, sfx, music, hush, duck } from './core/audio.js';
 import { settings, saveSettings, newSave, load, store, bank } from './core/save.js';
 import { measure, loadOf } from './sim/measure.js';
 import { Sim } from './sim/sim.js';
-import { FRONT, REAR, SIDE, COMBOS } from './sim/weapons.js';
+import { FRONT, REAR, SIDE, COMBOS, WEAK } from './sim/weapons.js';
 import { LEVEL, WORLDS, isOpen, tempo } from './sim/levels.js';
 import { computeStats, kitCost, afford, pay } from './sim/upgrades.js';
 import { briefing, BRIEF, DEBRIEF, debrief, SCENES, NOTES, CHOICE, JARS, SUN, askFor } from './story/story.js';
@@ -42,7 +42,7 @@ class App {
   refit(lo) { const V = this.view, S = this.sim; if (this.mode !== 'range') return; S.lo = lo; S.st = computeStats(lo); const p = S.p; p.side = [S.mkSide(lo.left, -1), S.mkSide(lo.right, 1)]; for (const s of p.side) if (s) s.y = p.y; p.energy = S.st.energyMax; p.spMax = S.st.spCd; p.sp = 0; p.orbit = 0; S.pb.length = 0; V.refit(this.save.livery); const foe = this.ui.nextArmy(), now = measure(this.save.lo, 9, foe); this.dps = measure(lo, 9, foe); this.dpsD = this.dps - now; }
   throttle(k) { if (this.sim) this.sim.lo.throttle = k; }
   frameRange(el) { this.rangeEl = el; this.placeRange(); }
-  placeRange() { const el = this.rangeEl; if (this.mode !== 'range' || !el || !el.isConnected) return; const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, st = this.stage, vis = (2 * st.D * Math.tan((st.cam.fov * Math.PI) / 360)), px = H / vis, want = Math.max(Math.min(r.width / 21, r.height / 26), r.width / 30), k = Math.max(0.3, Math.min(1.6, want / px)), tall = r.height / (px * k), cy = tall > 22 ? 0 : (st.cam.clearViewOffset(), st.cam.updateMatrixWorld(), r.height / 2 - 3.1 * px * k + (new THREE.Vector3(0, 0, -(this.sim?.p.y ?? -6)).project(st.cam).y * H * k) / 2); st.cam.setViewOffset(W * k, H * k, (W * k) / 2 - (r.left + r.width / 2), (H * k) / 2 - (r.top + r.height / 2) - cy, W, H); }
+  placeRange() { const el = this.rangeEl; if (this.mode !== 'range' || !el || !el.isConnected) return; const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, st = this.stage, vis = (2 * st.D * Math.tan((st.cam.fov * Math.PI) / 360)), px = H / vis, want = Math.max(Math.min(r.width / 21, r.height / 26), r.width / 30), k = Math.max(0.3, Math.min(1.6, want / px)), tall = r.height / (px * k), cy = tall > 22 ? 0 : (st.cam.clearViewOffset(), st.cam.updateMatrixWorld(), r.height / 2 - (st.portrait ? 4.3 : 3.1) * px * k - (innerWidth <= 560 && st.portrait ? 58 : 0) + (new THREE.Vector3(0, 0, -(st.portrait ? -6 : this.sim?.p.y ?? -6)).project(st.cam).y * H * k) / 2); st.cam.setViewOffset(W * k, H * k, (W * k) / 2 - (r.left + r.width / 2), (H * k) / 2 - (r.top + r.height / 2) - cy, W, H); }
   async sortie(id) {
     const L = LEVEL[id], s = this.save; this.level = id; const first = !s.seen['b' + id]; if (BRIEF[id].l && (first || !s.done[id])) await this.ui.talk(briefing(id, s)); s.seen['b' + id] = 1; this.load(id); store(s); await this.launch(id);
   }
@@ -50,7 +50,7 @@ class App {
   load(id) { const s = this.save; if (!s.kit || s.kitFor === id) return; const c = kitCost(s.kit, +LEVEL[id].world?.[1] || 3); if (afford(s, c)) { pay(s, c); s.kitFor = id; } else s.kit = null; }
   async launch(id, retry, cp) {
     const L = LEVEL[id], s = this.save, W = WORLDS.find((w) => w.id === L.world); sfx('launch'); this.ui.clear(); music(L.mus.replace('2', '')); if (settings.autoQ && this.wantQ) { settings.quality = this.wantQ; this.wantQ = null; saveSettings(); this.setQuality(); }
-    await this.black(async () => { await this.stage.loadTextures(texFor(L.look.biome)); this.drop(); this.start(L, cp); }); this.hud.toast(L.name, W.place); this.avg = 16; this.nf = 0;
+    await this.black(async () => { await this.stage.loadTextures(texFor(L.look.biome)); this.drop(); this.start(L, cp); }); this.hud.toast(L.name, W.place); if (!cp && !retry && !L.secret) { const a = W.army, F = FRONT[s.lo.front], w = (WEAK[a] || {})[F.type] || 1; if (w < 0.8) this.hud.say('al', `Captain, ${F.name} is about ${Math.round((1 - w) * 100)} per cent less effective here. I would have mentioned it sooner, but you looked busy.`); } this.avg = 16; this.nf = 0;
   }
   start(L, from) { const s = this.save, st = this.stage; st.resize(); this.sim = new Sim({ level: L, loadout: structuredClone(s.lo), difficulty: s.diff, view: { ...st.view }, seed: (Math.random() * 1e6) | 0, from, tempo: tempo(s.done, L.id), crew: s.crew, kit: s.kitFor === L.id ? s.kit : null }); this.sim.live = true; this.view = new View(st, this.sim, { livery: s.livery, shake: settings.shake, flash: settings.flash }); this.view.ground.update(0, true); this.hud.build(this.sim); this.input.reset(); this.input.on = true; this.mode = 'game'; this.paused = false; this.acc = 0; this.ended = false; if (matchMedia('(pointer: fine)').matches) document.body.style.cursor = 'crosshair'; this.warm(); }
   /** compile shaders and build enemy meshes behind the black, so nothing hitches mid-fight */

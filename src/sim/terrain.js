@@ -70,7 +70,7 @@ const S = {
   womb(x, s, o, r) {
     // The oldest room: pale terraces round a still pool, one after another, and a cot on every step.
     const L = o.len || 66, k = Math.floor(s / L), ps = (k + 0.5) * L, wob = noise2(x * 0.05, s * 0.05, o.seed) * 2.4, d = Math.hypot(x, (s - ps) * 0.96) + wob, st = (d - 11) / 6.5, n = Math.max(0, Math.floor(st)), f = st - Math.floor(st);
-    const rise = d < 11 ? 0 : n + smooth(0.0, 0.13, f); r.h = -1.6 + rise * 1.25 - smooth(11.5, 8.5, d) * 4 + fbm2(x * 0.09, s * 0.09, 2, o.seed + 1) * 0.5; r.ring = n; r.d = d; r.b = d > 11 ? 1 - smooth(0.02, 0.22, f) : 0; const v = ridge2(x * 0.07, s * 0.07, 3, o.seed + 5); r.c = smooth(0.8, 0.86, v) * 0.7; r.glow = smooth(0.84, 0.9, v) * 0.6;
+    const rise = d < 11 ? 0 : n + smooth(0.0, 0.13, f); r.h = -1.6 + rise * 1.25 - smooth(11.5, 8.5, d) * 4 + fbm2(x * 0.09, s * 0.09, 2, o.seed + 1) * 0.5; r.ring = n; r.d = d; r.b = d > 11 ? 1 - smooth(0.02, 0.22, f) : 0; const v = ridge2(x * 0.07, s * 0.07, 3, o.seed + 5); r.c = smooth(0.8, 0.86, v) * 0.7; r.glow = Math.max(smooth(0.84, 0.9, v) * 0.6, d > 11 ? smooth(0.0, 0.05, f) * (1 - smooth(0.07, 0.16, f)) : 0);
   },
   roots(x, s, o, r) {
     const n = ridge2(x * 0.028 + noise2(x * 0.02, s * 0.02, 3) * 0.8, s * 0.02, 4, o.seed); r.h = (n - 0.6) * 15 + fbm2(x * 0.1, s * 0.1, 2, o.seed + 1) * 1.2; r.b = smooth(0.62, 0.8, n); r.c = 0; r.glow = smooth(0.52, 0.4, n) * 1; if (r.h < -4.2) r.h = lerp(r.h, -4.2, 0.6);

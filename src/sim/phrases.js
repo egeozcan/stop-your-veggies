@@ -1,6 +1,7 @@
 // Choreography vocabulary for level scripts. Positions are normalised to the playfield (-1..1),
 // so portrait phones and wide monitors get the same dance on a different floor.
 import { sorties } from './sorties.js';
+import { setpieces } from './setpieces.js';
 import { TAU } from '../core/math.js';
 export const PATHS = {
   S: [[-0.7, 1.2], [-0.72, 0.55], [-0.1, 0.25], [0.65, 0], [0.7, -0.5], [0.3, -1.4]],
@@ -100,7 +101,7 @@ export function makePhrases(S) {
     /** Mother's collection: pale copies of officers you have already put down, all at once */
     *ghosts() { const G = [['onion', 'strafe', -0.6], ['birch', 'peek', 0.6], ['pear', 'dash', 0], ['parasol', 'circle', -0.5], ['orchid', 'mirror', 0.5]]; for (const [t, habit, x] of G) { const e = S.spawn(t, { x: x * hw(), y: top() + 4, move: 'hover', hx: x * hw(), hy: top() * 0.55, hold: 16, habit, scale: 1.45, hpX: 2.2, cloak: 0.4 }); e.r *= 1.4; e.def = { ...e.def, split: null }; yield 3.6; } yield 5; },
     /** background harassment from the army's light units, so heavies never fight alone */
-    *pressure() { const B = LIGHT[S.army] || LIGHT.veg, W = S.worldN; let i = S.r.int(0, 5); yield 9; for (;;) { if (!S.boss && !S.captain && !S.over && !S.quiet && S.threat() < 3.2 + W * 0.45) yield* B[i++ % B.length](L, S); yield S.r.range(3.4, 5.2) - W * 0.12; } },
+    *pressure() { const B = LIGHT[S.army] || LIGHT.veg, W = S.worldN; let i = S.r.int(0, 5); yield 9; for (;;) { if (!S.boss && !S.captain && !S.over && !S.quiet && S.threat() < 3.2 + W * 0.45) yield* B[i++ % B.length](L, S); for (let w = S.r.range(3.4, 5.2) - W * 0.12; w > 0; w -= 0.4) { yield 0.4; if (S.threat() < 0.4) w -= 1.2; } } },
     /** an outsized officer with its own name plate; levels without a boss end on one */
     captain(type, name, title, o = {}) {
       S.quiet = 1; S.emit('warncap', { name }); S.sfx('siren'); const { loot, half, taunt, ...rest } = o;
@@ -118,7 +119,7 @@ export function makePhrases(S) {
     note(id, x = 0) { return S.spawn('crate', { x: x * hw() * 1.1, note: id, noteCrate: 1 }); },
     secret(id, x, type = 'crate') { return S.spawn(type, { x: x * hw() * 1.15, secret: id, hpX: 5, odd: 1 }); },
   };
-  return Object.assign(L, sorties(S, L));
+  return Object.assign(L, sorties(S, L), setpieces(S, L));
 }
 
 /** Light harassment per army: 1-2 s of fodder, chosen to arrive from an angle the heavies are not covering. */

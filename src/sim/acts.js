@@ -33,7 +33,7 @@ export const ACTS = {
   /** comes down like a tree */
   birch: { die(S, e, type) {
     if (e.sy < S.view.bot * 0.4 || S.over) return; const x = e.sx, y = e.sy, by = e.type; S.emit('lane', { x, w: 1.9, t: 1 }); S.sfx('warn', x); act(S, e, 'timber');
-    S.after(1, () => { S.emit('timber', { x, y }); S.sfx('boom2', x); S.shake = Math.max(S.shake, 0.7); const p = S.p; if (!p.dead && !S.over && Math.abs(p.x - x) < 2.1 && p.y < y) S.damage(26 * S.dmgK, p.x, p.y + 1, by); for (const q of S.enemies) if (!q.dead && q !== S.boss && Math.abs(q.sx - x) < 2.2 + q.r && q.sy < y - 0.5) S.hurt(q, 150 * S.hpMul, 'kinetic'); });
+    S.after(1, () => { S.emit('timber', { x, y }); S.sfx('boom2', x); S.shake = Math.max(S.shake, 0.7); const p = S.p; if (!p.dead && !S.over && Math.abs(p.x - x) < 2.1 && p.y < y) S.damage(18 * S.dmgK, p.x, p.y + 1, by); for (const q of S.enemies) if (q.crush && !q.dead && Math.abs(q.sx - x) < 2.6 + q.r && q.sy < y) { q.inv = false; q.crush(); S.hurt(q, 1e5, 'kinetic'); } for (const q of S.enemies) if (!q.dead && q !== S.boss && Math.abs(q.sx - x) < 2.2 + q.r && q.sy < y - 0.5) S.hurt(q, 150 * S.hpMul, 'kinetic'); });
   } },
 };
 /** a Grafted Horror takes the gun off whatever dies beside it */

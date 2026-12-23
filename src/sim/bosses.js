@@ -67,7 +67,7 @@ export const BOSSES = {
       { until: 0, say: ['oak', 'Then burn... little match. Burn... brightly.'], *script(b, S) { S.squeeze(0); b.anim.hot = 1; let g = S.r.range(-0.5, 0.5) * S.view.hw; for (let k = 0; k < 14; k++) { g += Math.sin(k * 0.9) * 2.2; for (let x = -S.view.hw; x <= S.view.hw; x += 2.1) if (Math.abs(x - g) > 3.1) S.bullet('flame', x + (k % 2), S.view.top + 1, D, 8); yield 0.32; } S.sfx('roar'); for (let i = 0; i < 4; i++) { S.ring('seed', b.x, b.y, 16, 8, i * 0.1); yield 0.3; } yield 0.7; } },
     ] },
   /* ---- World 3 ---- */
-  century: { name: 'THE CENTURY PLANT', title: 'Blooms Once. Now.', who: 'cactus', army: 'thorn', secs: 42, hp: 2900, r: 2.8, holdY: 0.5, score: 3800, drop: { scrap: 50, silica: 28, uranium: 3 },
+  century: { name: 'THE CENTURY PLANT', title: 'Blooms Once. Now.', who: 'cactus', army: 'thorn', secs: 42, hp: 4000, r: 2.8, holdY: 0.5, score: 3800, drop: { scrap: 50, silica: 28, uranium: 3 },
     parts: [{ k: 'bud', x: 0, y: -2.7, r: 1.1, hp: 230, late: 1, drop: { silica: 5 } }],
     // it grows a flower stalk: cut the bud down in time and the plant reels; miss it and it blooms
     phases: [

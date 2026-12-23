@@ -122,6 +122,7 @@ add('veg', {
   flaktruck: { hp: 140, r: 1.5, score: 380, ground: true, drop: { scrap: 9, caps: 2 }, boom: 1, g: [{ p: 'aimed', n: 3, spread: 0.5, burst: 3, gap: 0.2, every: 2.4, first: 1, spd: 9.5, b: 'pea' }], name: 'Flak Truck' },
   wagon:    { hp: 64, r: 1.5, score: 320, ground: true, survivors: 1, drop: { scrap: 4 }, name: 'Labour Wagon' },
   paywagon: { hp: 260, r: 1.9, score: 1500, ground: true, boom: 1, drop: { scrap: 46, caps: 12, uranium: 2 }, g: [{ p: 'ring', n: 12, every: 2.2, first: 1.2, spd: 7, b: 'pea' }, { p: 'aimed', n: 2, burst: 5, gap: 0.12, spread: 0.18, every: 2.8, first: 2, spd: 11, b: 'kernel' }], name: 'The Payroll' },
+  stockade: { hp: 300, r: 2.1, score: 900, ground: true, struct: true, survivors: 3, drop: { resin: 6, scrap: 6 }, name: 'Stockade' },
   bunker:   { hp: 9999, r: 1.7, score: 0, ground: true, struct: true, name: 'Observation Bunker' },
   core:     { hp: 150, r: 2, score: 900, ground: true, struct: true, boom: 1, survivors: 1, drop: { scrap: 14 }, name: 'Hothouse' },
   silo:     { hp: 50, r: 1.6, score: 90, ground: true, struct: true, boom: 1, drop: { scrap: 5 }, name: 'Silo' },

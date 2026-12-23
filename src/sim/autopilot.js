@@ -1,8 +1,9 @@
 // A cautious pilot. Flies the title screen, the weapon range and the balance tests.
 export function botInput(S, skill = 1) {
+  if (S.still) return { dx: 0, dy: 0, fire: true, special: false, ptr: null };
   const p = S.p, v = S.view; const opts = [[0, 0]]; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; opts.push([Math.cos(a), Math.sin(a)]); if (i % 2) opts.push([Math.cos(a) * 0.5, Math.sin(a) * 0.5]); }
   const near = S.eb.filter((b) => !b.under && Math.hypot(b.x - p.x, b.y - p.y) < 11); const solid = S.enemies.filter((e) => !e.ground && !e.dead && Math.hypot(e.sx - p.x, e.sy - p.y) < 12);
-  let tx = 0, ty = v.bot * 0.55, best = null, bs = 1e9; for (const e of S.enemies) { if (e.dead || e.sy < p.y + 2 || e.sy > v.top) continue; const s = Math.abs(e.sx - p.x) * 1 + (e.boss ? -3 : 0) + (e.isPart ? -2 : 0) + (e.ground ? 2 : 0) + (v.top - e.sy) * -0.05; if (s < bs) { bs = s; best = e; } } if (best) tx = best.sx;
+  let tx = 0, ty = v.bot * 0.55, best = null, bs = 1e9; for (const e of S.enemies) { if (e.dead || e.sy < p.y + 2 || e.sy > v.top) continue; const s = Math.abs(e.sx - p.x) * 1 + (e.boss ? -3 : 0) + (e.isPart ? -2 : 0) + (e.ground ? 2 : 0) + (v.top - e.sy) * -0.05 - (e.climb ? 6 : 0); if (s < bs) { bs = s; best = e; } } if (best) tx = best.sx;
   let pk = null, pd = 7; for (const q of [...S.picks, ...S.balloons]) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < pd && q.y < v.top * 0.2) { pd = d; pk = q; } } if (pk) { tx = pk.x; ty = Math.min(pk.y, v.top * 0.1); }
   const D = S.cover || S.dance; if (D) { tx = D.x; ty = D.y; } if (S.front) ty = Math.max(ty, v.bot + S.front.d + 4);
   const sp = S.st.speed; let bestS = -1e9, bo = opts[0];
