@@ -24,6 +24,15 @@ export class Kit {
   }
   /** lathe: profile [[radius,y],...] */
   lathe(prof, o = {}) { const pts = smoothProfile(prof, o.smooth ?? 5).map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)); const g = new THREE.LatheGeometry(pts, o.seg || 20); if (o.def) deform(g, o.def); return this.add(g, o); }
+  /** loose foliage: n leaf blades lying on a set of blobs [[x,y,z,r],...], shaded like the blob they sit on */
+  foliage(blobs, n, len, o = {}) {
+    const P = [], N = [], I = [], T = [], r = this.r, q = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), tot = blobs.reduce((a, b) => a + b[3] * b[3], 0);
+    for (const [bx, by, bz, R] of blobs) for (let i = 0, m = Math.round((n * R * R) / tot); i < m; i++) {
+      const y = 1 - (1.55 * (i + 0.5)) / m, a = i * 2.39996 + bx * 7, s = Math.sqrt(Math.max(0, 1 - y * y)); q.set(Math.cos(a) * s, y, Math.sin(a) * s); u.set(r() - 0.5, r() - 0.9, r() - 0.5).addScaledVector(q, 0.35).normalize(); w.crossVectors(q, u).normalize(); u.crossVectors(w, q).addScaledVector(q, 0.35 + r() * 0.5).normalize();
+      const L = len * (0.7 + r() * 0.7), W = L * (o.w ?? 0.36), px = bx + q.x * R * 0.93, py = by + q.y * R * 0.93, pz = bz + q.z * R * 0.93, k = P.length / 3, t = r(); P.push(px, py, pz, px + u.x * L * 0.5 + w.x * W, py + u.y * L * 0.5 + w.y * W, pz + u.z * L * 0.5 + w.z * W, px + u.x * L, py + u.y * L, pz + u.z * L, px + u.x * L * 0.5 - w.x * W, py + u.y * L * 0.5 - w.y * W, pz + u.z * L * 0.5 - w.z * W);
+      for (let j = 0; j < 4; j++) { N.push(q.x + u.x * 0.25, q.y + 0.15, q.z + u.z * 0.25); T.push(t * 0.55 + (y + 0.6) * 0.28 + (j === 2 ? 0.12 : j ? 0 : -0.2)); } I.push(k, k + 1, k + 2, k, k + 2, k + 3, k, k + 2, k + 1, k, k + 3, k + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); const a = C(o.c), b = C(o.c2); return this.add(g, { sway: o.sway, col: (c, v, t, i) => c.copy(a).lerp(b, sat(T[i])) });
+  }
   ball(r, o = {}) { const g = new THREE.SphereGeometry(r, o.seg || 20, Math.round((o.seg || 20) * 0.75)); if (o.def) deform(g, o.def); return this.add(g, o); }
   ico(r, d, o = {}) { let g = new THREE.IcosahedronGeometry(r, d); if (o.def) deform(g, o.def); return this.add(g, o); }
   box(w, h, d, o = {}) { const g = bevelBox(w, h, d, o.bev ?? Math.min(w, h, d) * 0.14); if (o.def) deform(g, o.def); return this.add(g, { metal: 0, ...o }); }

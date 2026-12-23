@@ -17,6 +17,8 @@ export const PATHS = {
   boomer: [[-0.9, 1.15], [-0.5, 0], [0.1, -0.5], [0.6, -0.1], [0.7, 0.6], [0.2, 0.9], [-0.6, 1.4]],
   side: [[-1.3, 0.35], [-0.6, 0.35], [0, 0.1], [0.5, 0.35], [1.4, 0.35]],
 };
+/** how each army's heavies arrive: null flies in from the top, the rest drop out of the sky, burst from the ground, or come round the side or from behind */
+const ENTER = { veg: [null, 'side', 'drop'], wood: ['drop', null, 'side'], thorn: ['burst', null, 'side'], wet: ['burst', 'side', null], fungi: ['burst', 'drop', null], flower: ['drop', 'side', null], root: ['burst', 'drop', 'rear', 'side'] };
 export function makePhrases(S) {
   S.army = { w1: 'veg', w2: 'wood', w3: 'thorn', w4: 'wet', w5: 'fungi', w6: 'flower', w7: 'root' }[S.level.world] || 'veg';
   const v = () => S.view, top = () => v().top, hw = () => v().hw;
@@ -29,9 +31,14 @@ export function makePhrases(S) {
     vee(type, n = 5, o = {}) { const c = (o.x || 0) * hw(), g = o.gapX || 2.4, up = o.up; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; S.spawn(type, { ...o, x: c + k * g, y: up ? v().bot - 2 - Math.abs(k) * 1.5 : top() + 2.5 + Math.abs(k) * 1.6 * (o.inv ? -1 : 1) + (o.inv ? n : 0), move: 'drift', vy: up ? o.spd || 9 : -(o.spd || 8), sway: o.sway || 0 }); } },
     line(type, n = 6, o = {}) { const w = (o.w || 0.85) * hw(); for (let i = 0; i < n; i++) S.spawn(type, { ...o, x: n > 1 ? -w + (2 * w * i) / (n - 1) : 0, y: top() + 2.5 + (o.stag ? (i % 2) * 2.4 : 0), move: o.move || 'drift', vy: -(o.spd || 6) }); },
     /** heavies that enter, hold station, and leave */
-    hold(type, xs, o = {}) { const a = Array.isArray(xs) ? xs : [xs]; return a.map((x, i) => S.spawn(type, { ...o, x: (o.from != null ? o.from : x) * hw(), y: top() + 3 + i * 0.6, move: 'hover', hx: x * hw(), hy: (o.y ?? 0.55) * top() - (o.stag ? (i % 2) * 3 : 0), strafe: (o.strafe ?? 0.12) * hw(), hold: o.time || 9, spd: o.spd || 9, exit: o.exit || -1 })); },
+    hold(type, xs, o = {}) {
+      const a = Array.isArray(xs) ? xs : [xs], cyc = ENTER[S.army] || ENTER.veg, early = S.level.id === '1-1', en = o.enter !== undefined ? o.enter : o.from != null || early ? null : cyc[(S.hc = (S.hc || 0) + 1) % cyc.length];
+      return a.map((x, i) => { const side = Math.sign(x || (S.hc & 1 ? 1 : -1)), Q = { ...o, x: (o.from != null ? o.from : x) * hw(), y: top() + 3 + i * 0.6, move: 'hover', hx: x * hw(), hy: (o.y ?? 0.55) * top() - (o.stag ? (i % 2) * 3 : 0), strafe: (o.strafe ?? 0.12) * hw(), hold: o.time || 9, spd: o.spd || 9, exit: o.exit || -1 };
+        if (en === 'side') { Q.x = side * (hw() + 3 + i); Q.y = Q.hy + 2; } else if (en === 'rear') { Q.x = side * (hw() - 1); Q.y = v().bot - 3 - i * 2; Q.spd = 13; if (!i) { S.emit('warnrear', {}); S.sfx('warn'); } } else if (en) { Q.x = Q.hx; Q.y = Q.hy; Q.ent = { k: en, t: -i * 0.22, T: en === 'drop' ? 1.05 : 1.25 }; }
+        return S.spawn(type, Q); });
+    },
     /** big one with small ones circling it */
-    escort(big, small, n = 5, o = {}) { const [c] = L.hold(big, [o.x || 0], { ...o }); for (let i = 0; i < n; i++) S.spawn(small, { x: c.x, y: c.y, move: 'orbit', center: c, oR: (o.R || 3.6), oa: (i / n) * TAU, ow: o.ow || 1.7, turn: 1.4, spd: 10 }); return c; },
+    escort(big, small, n = 5, o = {}) { const [c] = L.hold(big, [o.x || 0], { enter: null, ...o }); for (let i = 0; i < n; i++) S.spawn(small, { x: c.x, y: c.y, move: 'orbit', center: c, oR: (o.R || 3.6), oa: (i / n) * TAU, ow: o.ow || 1.7, turn: 1.4, spd: 10 }); return c; },
     *rain(type, n = 14, dt = 0.18, o = {}) { let last = 9; for (let i = 0; i < n; i++) { let x = S.r.range(-0.92, 0.92); if (Math.abs(x - last) < 0.25) x = -x; last = x; S.spawn(type, { ...o, x: x * hw(), move: o.move || 'drift', vy: -(o.spd || 9) * S.r.range(0.85, 1.2), sway: o.sway ?? 2 }); yield dt; } },
     *dives(type, n = 5, dt = 0.4, o = {}) { for (let i = 0; i < n; i++) { const x = o.track ? S.p.x / hw() + S.r.range(-0.15, 0.15) : ((i * 0.618 + (o.x0 || 0)) % 1) * 1.7 - 0.85; S.spawn(type, { ...o, x: Math.max(-0.93, Math.min(0.93, x)) * hw(), move: 'dive', hy: (o.hy ?? S.r.range(0.45, 0.8)) * top() }); yield dt; } },
     /** from behind. warns first */
@@ -77,9 +84,12 @@ export function makePhrases(S) {
     captain(type, name, title, o = {}) {
       S.quiet = 1; S.emit('warncap', { name }); S.sfx('siren'); const { loot, half, taunt, ...rest } = o;
       const e = S.spawn(type, { scale: 1.75, hpX: 9, ...rest, x: 0, y: top() + 5, move: 'hover', hx: 0, hy: (o.y ?? 0.5) * top(), hold: 1e9, habit: o.habit || 'strafe' });
-      e.r *= 1.6; e.taunt = taunt; e.onhalf = half; e.def = { ...e.def, army: e.def.army, name, title, score: 2500, death: null, split: null, drop: { scrap: 26, ...(loot || {}) } }; S.captain = e; return e;
+      e.r *= 1.6; e.taunt = taunt; e.onhalf = half; S.bossName = name; e.def = { ...e.def, army: e.def.army, name, title, score: 2500, death: null, split: null, drop: { scrap: 26, ...(loot || {}) } }; S.captain = e; return e;
     },
-    boss(id) { S.emit('warnboss', { id }); S.sfx('siren'); return S.spawnBoss(id); },
+    boss(id) { S.emit('warnboss', { id }); S.sfx('siren'); const b = S.spawnBoss(id); S.bossName = b?.def?.name || S.boss?.def?.name; return b; },
+    /** the Scarecrow comes past with her deck guns going and throws you something */
+    airship(x = -0.35) { S.emit('banner', { a: 'The Scarecrow', b: 'Friendly guns' }); S.sfx('horn'); S.ally('airship', { x }); },
+    seedlings(n = 24) { S.emit('banner', { a: 'The seedlings', b: 'They have picked a side' }); S.sfx('power'); S.ally('sprout', { n }); },
     speed(s) { S.speedT = s; }, say(who, text) { S.emit('say', { who, text }); },
     gift(k, x = 0) { const e = S.spawn('crate', { x: x * hw() * 1.1, gift: k }); return e; },
     note(id, x = 0) { return S.spawn('crate', { x: x * hw() * 1.1, note: id, noteCrate: 1 }); },

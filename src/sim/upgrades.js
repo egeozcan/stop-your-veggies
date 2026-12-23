@@ -38,8 +38,8 @@ export function unlockCost(n) {
   if (n.kind === 'system') return n.cost; if (!n.res) return {}; const c = { scrap: Math.round(U0[n.tier] * SM[n.slot]) };
   n.res.forEach((r) => { c[r] = r === 'uranium' ? 8 : Math.round((U1[n.tier] * SM[n.slot]) / Math.max(1, n.res.filter((q) => q !== 'uranium').length)); }); return c;
 }
-const L0 = [0, 0, 32, 62, 110, 170], L1 = [0, 0, 10, 34, 80, 140];
-export const MAXLV = 5;
+const L0 = [0, 0, 32, 62, 110, 170, 290], L1 = [0, 0, 10, 34, 80, 140, 240];
+export const MAXLV = 6;
 /** a modification costs the gun's own exotics; owned as 'gun+a' / 'gun+b' */
 export function modCost(n) { const rs = (n.res || ['caps']).filter((r) => r !== 'uranium' && r !== 'scrap'); return { scrap: 40 + n.tier * 15, ...Object.fromEntries((rs.length ? rs : ['caps']).map((r) => [r, Math.round((45 + n.tier * 14) / Math.max(1, rs.length))])), uranium: 1 + n.tier }; }
 /** forks: two systems compete for one mount. Owning both lets you swap; only one works at a time. */
@@ -47,9 +47,9 @@ export const forkOn = (lo, id) => { const n = NODE[id]; if (!lo.owned.includes(i
 export { MODS };
 export function levelCost(n, to) {
   const k = SM[n.slot] * (0.85 + n.tier * 0.09), c = { scrap: Math.round(L0[to] * k) }; const rs = (n.res && n.res.length ? n.res : ['scrap']).filter((r) => r !== 'uranium' && r !== 'scrap');
-  if (n.id === 'pulse') c.caps = Math.round(L1[to] * 0.7); rs.forEach((r) => { c[r] = Math.round((L1[to] * k) / rs.length); }); if (to === 5) c.uranium = 3 + n.tier; else if (to === 4 && n.tier > 2) c.uranium = 2; return c;
+  if (n.id === 'pulse') c.caps = Math.round(L1[to] * 0.7); rs.forEach((r) => { c[r] = Math.round((L1[to] * k) / rs.length); }); if (to === 6) c.uranium = 8 + n.tier * 2; else if (to === 5) c.uranium = 3 + n.tier; else if (to === 4 && n.tier > 2) c.uranium = 2; return c;
 }
-export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right: null, special: 'burn', mods: {}, levels: { pulse: 1, burn: 1 }, owned: ['pulse', 'burn'] });
+export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right: null, special: 'burn', throttle: 0, mods: {}, levels: { pulse: 1, burn: 1 }, owned: ['pulse', 'burn'] });
 export function computeStats(lo) {
   const h = (id) => forkOn(lo, id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
   return {
@@ -63,3 +63,5 @@ export function canUnlock(save, n) { // -> null if ok, else reason
 }
 export const afford = (save, c) => Object.entries(c).every(([k, v]) => (save.res[k] || 0) >= v);
 export const pay = (save, c) => { for (const [k, v] of Object.entries(c)) save.res[k] -= v; };
+/** how the reactor is run: a standing order from the workshop, free to change */
+export const THROTTLE = [[-1, 'Shields first', 'Shields recharge half again as fast. Guns fire 8% slower.'], [0, 'Balanced', 'By the book.'], [1, 'Red line', 'Guns fire 15% faster and never stop. When the reactor runs dry they burn your shield.']];

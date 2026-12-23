@@ -22,7 +22,7 @@ export const TIMES = {
   humid:    { d: [-0.5, 0.8, -0.4], c: 0xf8f0a8, p: 3.8, sky: 0x88b890, gr: 0x283818, h: 1.05, fog: 0xa8c078, f: 1.8, ex: 1.0, sat: 1.1, con: 1.05, tint: [0.99, 1.04, 0.92], cl: 0xd8e0a8, ca: 0.6 },
   storm:    { d: [-0.35, 0.8, -0.5], c: 0xb8d0f0, p: 2.7, sky: 0x6888a8, gr: 0x203040, h: 1.3, fog: 0x4a6478, f: 2.0, ex: 1.08, sat: 0.98, con: 1.12, tint: [0.95, 1, 1.08], cl: 0x586878, ca: 0.95 },
   night:    { d: [0.5, 0.75, -0.4], c: 0x90a8ff, p: 2.7, sky: 0x4a5a98, gr: 0x102818, h: 1.0, fog: 0x142838, f: 1.8, ex: 1.35, sat: 1.12, con: 1.1, tint: [0.94, 1.0, 1.1], cl: 0x304058, ca: 0.6 },
-  overcast: { d: [-0.4, 0.85, -0.3], c: 0xe8e4e8, p: 2.7, sky: 0xa0a0b8, gr: 0x504850, h: 1.5, fog: 0x9890a0, f: 1.9, ex: 1.0, sat: 1.0, con: 1.1, tint: [1.02, 0.98, 1.03], cl: 0xb8b0c0, ca: 0.85 },
+  overcast: { d: [-0.5, 0.75, -0.35], c: 0xfff0dc, p: 3.6, sky: 0xa8b4b8, gr: 0x58544c, h: 1.7, fog: 0x9890a0, f: 1.9, ex: 1.0, sat: 1.0, con: 1.1, tint: [1.02, 0.98, 1.03], cl: 0xb8b0c0, ca: 0.85 },
   neon:     { d: [0.6, 0.7, -0.4], c: 0xccb8ff, p: 2.8, sky: 0x584a80, gr: 0x301828, h: 1.05, fog: 0x2a1440, f: 1.9, ex: 1.35, sat: 1.18, con: 1.12, tint: [1.05, 0.95, 1.1], cl: 0x40284a, ca: 0.6 },
   toxic:    { d: [-0.6, 0.7, -0.4], c: 0xf0ffd0, p: 3.3, sky: 0x687a78, gr: 0x303020, h: 1.15, fog: 0x4a6030, f: 2.2, ex: 1.15, sat: 1.08, con: 1.14, tint: [0.98, 1.06, 0.9], cl: 0x586a38, ca: 0.9 },
   pink:     { d: [-0.75, 0.55, -0.4], c: 0xffc0a0, p: 4.0, sky: 0xb0a0e0, gr: 0x806070, h: 1.2, fog: 0xf0b8c8, f: 1.3, ex: 0.95, sat: 1.1, con: 1.05, tint: [1.04, 0.98, 1.03], cl: 0xffd0d8, ca: 0.65 },

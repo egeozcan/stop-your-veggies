@@ -3,9 +3,9 @@
 export const BK = {
   pea:    { r: 0.36, dmg: 9,  c: 0x8dff3a, s: 0 }, juice:  { r: 0.36, dmg: 9,  c: 0xff4530, s: 0 }, kernel: { r: 0.36, dmg: 8,  c: 0xffd23a, s: 0 },
   popcorn:{ r: 0.6,  dmg: 11, c: 0xfff0b8, s: 1 }, flame:  { r: 0.42, dmg: 10, c: 0xff8a1f, s: 0 }, needle: { r: 0.26, dmg: 9,  c: 0xd8ffb0, s: 2 },
-  spore:  { r: 0.42, dmg: 9,  c: 0xff58d8, s: 3 }, acid:   { r: 0.45, dmg: 12, c: 0xc8ff20, s: 0 }, petal:  { r: 0.36, dmg: 9,  c: 0xff7ab8, s: 4 },
+  spore:  { r: 0.42, dmg: 9,  c: 0xffd84a, s: 3 }, acid:   { r: 0.45, dmg: 12, c: 0xc8ff20, s: 0 }, petal:  { r: 0.36, dmg: 9,  c: 0xff7ab8, s: 4 },
   seed:   { r: 0.3,  dmg: 9,  c: 0xffb46a, s: 2 }, tracer: { r: 0.26, dmg: 8,  c: 0x7fe8ff, s: 2 }, sap:    { r: 0.42, dmg: 8,  c: 0xffb000, s: 0, sticky: 1 },
-  star:   { r: 0.4,  dmg: 10, c: 0xfff27a, s: 5 }, void:   { r: 0.42, dmg: 11, c: 0xb06bff, s: 3 }, ice:    { r: 0.4,  dmg: 9,  c: 0x9fd8ff, s: 5 },
+  star:   { r: 0.4,  dmg: 10, c: 0xfff27a, s: 5 }, void:   { r: 0.42, dmg: 11, c: 0xf2b0ff, s: 3 }, ice:    { r: 0.4,  dmg: 9,  c: 0x9fd8ff, s: 5 },
   big:    { r: 0.95, dmg: 18, c: 0xff5a3a, s: 1 }, chip:   { r: 0.32, dmg: 8,  c: 0xffc27a, s: 2 },
 };
 const E = {};
@@ -27,7 +27,7 @@ add('veg', {
 });
 add('wood', {
   samara:   { trait: 'bomb', hp: 7, r: 0.8, score: 35, drop: { scrap: 0.4, resin: 0.25 }, spin: 9, name: 'Maple Samara' },
-  leafbat:  { hp: 4, r: 0.65, score: 20, drop: { resin: 0.18 }, face: 'dir', name: 'Leaf Swarm' },
+  leafbat:  { gait: 'flutter', hp: 4, r: 0.65, score: 20, drop: { resin: 0.18 }, face: 'dir', name: 'Leaf Swarm' },
   acorn:    { habit: 'bombrun', hp: 28, r: 1.05, score: 90, drop: { scrap: 1, resin: 0.7 }, g: [{ p: 'aimed', n: 1, every: 1.7, first: 0.8, spd: 9, b: 'seed' }, { p: 'mine', every: 2.8, first: 1.4, spd: 5, b: 'big', fuse: { t: 1.2, n: 8, k: 'chip', spd: 8 } }], name: 'Acorn Bomber' },
   pinecone: { habit: 'advance', hp: 62, r: 1.35, score: 200, drop: { scrap: 1.5, resin: 1.6 }, spin: 1.6, g: [{ p: 'spiral', n: 3, every: 0.17, first: 0.9, step: 0.24, spd: 7.2, b: 'chip' }], death: { p: 'ring', n: 14, spd: 9, b: 'chip' }, name: 'Pinecone Grenadier' },
   stump:    { hp: 60, r: 1.5, score: 150, ground: true, drop: { resin: 2, scrap: 1 }, g: [{ p: 'hem', burst: 6, gap: 0.15, every: 2.6, first: 1, spd: 11, spread: 0.3, b: 'seed', b2: 'sap' }], name: 'Stump Turret' },
@@ -38,7 +38,7 @@ add('wood', {
 });
 add('thorn', {
   tumble:   { hp: 20, r: 1.15, score: 60, drop: { silica: 0.5, scrap: 0.5 }, move: 'bounce', roll: 1, name: 'Tumbleweed' },
-  burr:     { trait: 'stick', hp: 6, r: 0.7, score: 30, drop: { silica: 0.22 }, spin: 5, name: 'Burr' },
+  burr:     { gait: 'pounce', trait: 'stick', hp: 6, r: 0.7, score: 30, drop: { silica: 0.22 }, spin: 5, name: 'Burr' },
   cactus:   { hp: 55, r: 1.35, score: 130, ground: true, drop: { silica: 1.4, scrap: 1 }, g: [{ p: 'boomer', n: 5, spread: 0.3, every: 2.4, first: 0.9, spd: 14, b: 'needle' }], name: 'Cactus Emplacement' },
   barrel:   { habit: 'creep', hp: 48, r: 1.3, score: 150, drop: { silica: 1.6 }, inflate: { near: 5.2, t: 0.9 }, death: { p: 'ring', n: 18, spd: 9, b: 'needle' }, name: 'Barrel Cactus' },
   pear:     { habit: 'dash', hp: 80, r: 1.55, score: 240, drop: { silica: 2, scrap: 2 }, g: [{ p: 'lead', n: 2, spread: 0.14, burst: 3, gap: 0.2, every: 2.3, first: 0.8, spd: 10.5, b: 'needle' }], split: { type: 'paddle', n: 4 }, name: 'Prickly Pear Gunship' },
@@ -49,7 +49,7 @@ add('thorn', {
 });
 add('wet', {
   nurse:    { hp: 95, r: 1.4, score: 260, drop: { spore: 2 }, spin: 0.6, g: [{ p: 'aimed', n: 1, every: 2.4, first: 1.6, spd: 7, b: 'acid' }], name: 'Water Lily Nurse' },
-  midge:    { trait: 'leech', hp: 6, r: 0.6, score: 25, drop: { silica: 0.1, spore: 0.12 }, face: 'dir', name: 'Bladderwort Midge' },
+  midge:    { gait: 'dart', trait: 'leech', hp: 6, r: 0.6, score: 25, drop: { silica: 0.1, spore: 0.12 }, face: 'dir', name: 'Bladderwort Midge' },
   cattail:  { hp: 16, r: 0.8, score: 70, drop: { scrap: 0.7 }, move: 'dive', face: 'dir', ram: 18, trail: 'smoke', name: 'Cattail Torpedo' },
   flytrap:  { hp: 60, r: 1.35, score: 190, drop: { spore: 1.4, scrap: 1 }, move: 'chase', turn: 1.35, spd: 7.5, ram: 24, life: 9, face: 'dir', name: 'Flytrap Hunter' },
   pitcher:  { hp: 75, r: 1.45, score: 200, ground: true, drop: { spore: 1.4, scrap: 1.6 }, g: [{ p: 'lob', n: 3, every: 2.6, first: 0.7, spread: 5, t: 1.3, rad: 2.1, dmg: 17, b: 'acid' }], name: 'Pitcher Mortar' },
@@ -60,7 +60,7 @@ add('wet', {
   urchin:   { habit: 'creep', hp: 45, r: 1.1, score: 130, drop: { silica: 1.4 }, spin: 1, death: { p: 'ring', n: 16, spd: 8, b: 'needle' }, g: [{ p: 'ring', n: 6, every: 1.9, first: 1, spd: 7, b: 'needle', rot: 0.5 }], name: 'Water Chestnut Mine' },
 });
 add('fungi', {
-  sporeling:{ trait: 'haunt', hp: 7, r: 0.7, score: 30, drop: { spore: 0.25 }, name: 'Sporeling' },
+  sporeling:{ gait: 'bob', trait: 'haunt', hp: 7, r: 0.7, score: 30, drop: { spore: 0.25 }, name: 'Sporeling' },
   puffball: { habit: 'float', hp: 34, r: 1.25, score: 110, drop: { spore: 1.2 }, death: { p: 'cloud', n: 12, spd: 5, b: 'spore' }, name: 'Puffball' },
   parasol:  { habit: 'float', hp: 46, r: 1.45, score: 150, drop: { spore: 1.4, scrap: 0.6 }, g: [{ p: 'helix', burst: 9, gap: 0.12, every: 2.3, first: 0.6, spd: 8.5, b: 'spore' }], name: 'Parasol Trooper' },
   zombie:   { hp: 40, r: 1.25, score: 180, drop: { scrap: 2.6, spore: 0.6 }, face: 'dir', trail: 'smoke', g: [{ p: 'lead', n: 1, burst: 7, gap: 0.075, every: 2.2, first: 0.7, spd: 15, b: 'tracer' }], name: 'Cordyceps Sabre' },
@@ -70,7 +70,7 @@ add('fungi', {
   stinkhorn:{ habit: 'strafe', hp: 160, r: 1.7, score: 400, drop: { spore: 4, scrap: 3 }, g: [{ p: 'laser', every: 4.2, first: 1.4, warn: 0.9, dur: 1.2, w: 0.7, dmg: 18, sweep: 0.5 }, { p: 'spray', n: 2, burst: 7, gap: 0.12, spread: 2.2, every: 2.4, first: 0.8, spd: 7, b: 'spore' }], name: 'Stinkhorn Enforcer' },
 });
 add('flower', {
-  daisy:    { trait: 'petal', hp: 9, r: 0.75, score: 35, drop: { resin: 0.12, caps: 0.12 }, spin: 5, name: 'Daisy Cutter' },
+  daisy:    { gait: 'waltz', trait: 'petal', hp: 9, r: 0.75, score: 35, drop: { resin: 0.12, caps: 0.12 }, spin: 5, name: 'Daisy Cutter' },
   bee:      { hp: 11, r: 0.75, score: 50, drop: { scrap: 0.8 }, face: 'dir', g: [{ p: 'face', n: 1, every: 1.5, first: 0.6, spd: 12, b: 'star' }], name: 'Press-ganged Bee' },
   rose:     { habit: 'duel', hp: 90, r: 1.35, score: 300, drop: { caps: 2, resin: 1.4 }, thorns: { n: 4, R: 2.3, hp: 12 }, g: [{ p: 'boomer', n: 7, spread: 0.24, every: 2.2, first: 0.9, spd: 15, b: 'petal' }], name: 'Rose Knight' },
   sunflower:{ hp: 130, r: 1.7, score: 380, drop: { resin: 2, silica: 2, scrap: 2 }, g: [{ p: 'laser', every: 3.8, first: 1.3, warn: 1, dur: 1.1, w: 1.0, dmg: 22, sweep: 0.35 }, { p: 'ring', n: 13, every: 1.9, first: 0.7, spd: 6.4, b: 'star', rot: 0.2 }], name: 'Sunflower Cannon' },
@@ -81,7 +81,7 @@ add('flower', {
   topiary:  { hp: 140, r: 1.7, score: 300, ground: true, drop: { resin: 2.4, scrap: 2.4 }, g: [{ p: 'hedge', every: 3.4, first: 0.9, spd: 7, b: 'pea' }, { p: 'lead', n: 1, burst: 3, gap: 0.12, every: 2, first: 1.6, spd: 12, b: 'seed' }], name: 'Topiary Guardian' },
 });
 add('root', {
-  rootling: { trait: 'regrow', hp: 10, r: 0.75, score: 40, drop: { scrap: 0.4, uranium: 0.03 }, face: 'dir', name: 'Rootling' },
+  rootling: { gait: 'burrow', trait: 'regrow', hp: 10, r: 0.75, score: 40, drop: { scrap: 0.4, uranium: 0.03 }, face: 'dir', name: 'Rootling' },
   tendril:  { hp: 90, r: 1.4, score: 240, ground: true, drop: { resin: 1, spore: 1, uranium: 0.12 }, g: [{ p: 'hem', burst: 6, gap: 0.13, every: 2.3, first: 0.6, spd: 11, spread: 0.26, b: 'void' }], name: 'Grasping Tendril' },
   mandrake: { habit: 'peek', hp: 85, r: 1.3, score: 320, drop: { spore: 1.6, caps: 1.6, uranium: 0.2 }, g: [{ p: 'ring', n: 24, every: 2.8, first: 1.4, spd: 7.5, b: 'void', gapA: 0.9 }], scream: 1, name: 'Mandrake' },
   graft:    { habit: 'duel', hp: 170, r: 1.7, score: 460, drop: { scrap: 3, silica: 2, caps: 2, uranium: 0.35 }, g: [{ p: 'spiral', n: 3, every: 0.14, first: 0.8, step: 0.21, spd: 7.6, b: 'flame' }, { p: 'homing', n: 3, spread: 1.6, every: 3, first: 1.5, spd: 8, b: 'needle', hom: 1.7, homT: 1.4 }], name: 'Grafted Horror' },
