@@ -12,7 +12,7 @@ import { Sim } from './sim/sim.js';
 import { FRONT, REAR, SIDE } from './sim/weapons.js';
 import { LEVEL, WORLDS, isOpen } from './sim/levels.js';
 import { computeStats } from './sim/upgrades.js';
-import { BRIEF, DEBRIEF, NOTES, CHOICE } from './story/story.js';
+import { BRIEF, DEBRIEF, NOTES, CHOICE, GRAFT } from './story/story.js';
 import { Screens } from './ui/screens.js';
 import { Hud } from './ui/hud.js';
 import { damp } from './core/math.js';
@@ -39,7 +39,7 @@ class App {
   }
   refit(lo) { const V = this.view, S = this.sim; if (this.mode !== 'range') return; S.lo = lo; S.st = computeStats(lo); const p = S.p; p.side = [S.mkSide(lo.left, -1), S.mkSide(lo.right, 1)]; for (const s of p.side) if (s) s.y = p.y; p.energy = S.st.energyMax; p.spMax = S.st.spCd; p.sp = 0; p.orbit = 0; S.pb.length = 0; V.refit(this.save.livery); this.dps = 0; }
   frameRange(el) { this.rangeEl = el; this.placeRange(); }
-  placeRange() { const el = this.rangeEl; if (this.mode !== 'range' || !el || !el.isConnected) return; const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, st = this.stage, vis = (2 * st.D * Math.tan((st.cam.fov * Math.PI) / 360)), px = H / vis, want = Math.min(r.width / 21, r.height / 26), k = Math.max(0.3, Math.min(1.15, want / px)); st.cam.setViewOffset(W * k, H * k, (W * k) / 2 - (r.left + r.width / 2), (H * k) / 2 - (r.top + r.height / 2), W, H); }
+  placeRange() { const el = this.rangeEl; if (this.mode !== 'range' || !el || !el.isConnected) return; const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, st = this.stage, vis = (2 * st.D * Math.tan((st.cam.fov * Math.PI) / 360)), px = H / vis, want = Math.max(Math.min(r.width / 21, r.height / 26), r.width / 44), k = Math.max(0.3, Math.min(1.15, want / px)); st.cam.setViewOffset(W * k, H * k, (W * k) / 2 - (r.left + r.width / 2), (H * k) / 2 - (r.top + r.height / 2), W, H); }
   async sortie(id) {
     const L = LEVEL[id], s = this.save; this.level = id; const first = !s.seen['b' + id]; if (BRIEF[id].l && (first || !s.done[id])) await this.ui.talk(BRIEF[id].l); s.seen['b' + id] = 1; store(s); await this.launch(id);
   }
@@ -47,7 +47,7 @@ class App {
     const L = LEVEL[id], s = this.save, W = WORLDS.find((w) => w.id === L.world); sfx('launch'); this.ui.clear(); music(L.mus.replace('2', '')); if (settings.autoQ && this.wantQ) { settings.quality = this.wantQ; this.wantQ = null; saveSettings(); this.setQuality(); }
     await this.black(async () => { await this.stage.loadTextures(texFor(L.look.biome)); this.drop(); this.start(L, retry); }); this.hud.toast(L.name, W.place); this.avg = 16; this.nf = 0;
   }
-  start(L) { const s = this.save, st = this.stage; st.resize(); this.sim = new Sim({ level: L, loadout: structuredClone(s.lo), difficulty: s.diff, view: { ...st.view }, seed: (Math.random() * 1e6) | 0 }); this.view = new View(st, this.sim, { livery: s.livery, shake: settings.shake, flash: settings.flash }); this.view.ground.update(0, true); this.hud.build(this.sim); this.input.reset(); this.input.on = true; this.mode = 'game'; this.paused = false; this.acc = 0; this.ended = false; if (matchMedia('(pointer: fine)').matches) document.body.style.cursor = 'crosshair'; this.warm(); }
+  start(L) { const s = this.save, st = this.stage; st.resize(); this.sim = new Sim({ level: L, loadout: structuredClone(s.lo), difficulty: s.diff, view: { ...st.view }, seed: (Math.random() * 1e6) | 0 }); this.sim.live = true; this.sim.graftOk = this.canGraft(); this.view = new View(st, this.sim, { livery: s.livery, shake: settings.shake, flash: settings.flash }); this.view.ground.update(0, true); this.hud.build(this.sim); this.input.reset(); this.input.on = true; this.mode = 'game'; this.paused = false; this.acc = 0; this.ended = false; if (matchMedia('(pointer: fine)').matches) document.body.style.cursor = 'crosshair'; this.warm(); }
   /** compile shaders and build enemy meshes behind the black, so nothing hitches mid-fight */
   warm() { try { this.stage.r.compile(this.stage.scene, this.stage.cam); } catch { /* optional */ } }
   pause() { if (this.mode !== 'game' || this.paused || this.sim.over) return; this.paused = true; this.input.on = false; duck(0.35); document.body.style.cursor = ''; this.ui.pause(); }
@@ -56,19 +56,20 @@ class App {
   async finish() {
     const S = this.sim, s = this.save, id = S.level.id; this.ended = true; this.input.on = false; document.body.style.cursor = ''; const won = S.over === 'win', b = bank(s, S, won); this.hud.hide(); duck(won ? 0.6 : 0.35);
     if (!won) { const r = await this.ui.dead(S, b); if (r === 'retry') return this.launch(id, true); return this.toHub(r); }
-    await this.ui.results(S, b); if (id === '7-3') return this.finale(); if (b.first && DEBRIEF[id]) await this.ui.talk(DEBRIEF[id]); const nx = (LEVEL[id].next || []).find((n) => !s.done[n] && isOpen(s, n)); if (nx) this.ui.sel = nx; else { const o = Object.keys(LEVEL).find((k) => isOpen(s, k) && !s.done[k] && !LEVEL[k].secret); if (o) this.ui.sel = o; } await this.toHub('map');
+    await this.ui.results(S, b); if (id === '7-3') return this.finale(S.picked || 'winter'); if (b.first && DEBRIEF[id]) { this.ui.clear(); music('hangar'); duck(1); await this.diorama('dock'); await this.ui.talk(DEBRIEF[id]); } const nx = (LEVEL[id].next || []).find((n) => !s.done[n] && isOpen(s, n)); if (nx) this.ui.sel = nx; else { const o = Object.keys(LEVEL).find((k) => isOpen(s, k) && !s.done[k] && !LEVEL[k].secret); if (o) this.ui.sel = o; } await this.toHub('map');
   }
-  async finale() { const s = this.save; music('hangar'); await this.ui.talk(CHOICE.l); const need = 170, notes = 12, ok = s.crew >= need && s.notes.length >= notes; const k = await this.ui.choice(ok, `Al needs more people who remember why it matters, and more of the story. Freed ${s.crew} of ${need} people, found ${s.notes.length} of ${notes} papers.`); if (!s.ends.includes(k)) s.ends.push(k); store(s); music(k === 'graft' ? 'title' : 'hangar'); await this.ui.ending(k); await this.toHub('map'); }
+  canGraft() { const s = this.save; return s.crew >= GRAFT.crew && s.notes.length >= GRAFT.notes; }
+  async finale(k) { const s = this.save; if (!s.ends.includes(k)) s.ends.push(k); store(s); music(k === 'graft' ? 'title' : 'hangar'); await this.ui.ending(k); await this.toHub('map'); }
   setQuality() { const st = this.stage; st.setQuality(settings.quality); if (this.mode === 'range') this.placeRange(); }
   resized() { if (this.mode === 'game') { const S = this.sim; Object.assign(S.view, this.stage.view); this.hud.build(S); this.stage.updateSun(0, this.stage.portrait ? 34 : 40, this.stage.portrait ? -10 : -6); } else if (this.mode === 'range') this.placeRange(); if (this.ui && this.ui.key === 'hub') { clearTimeout(this.hz); this.hz = setTimeout(() => this.ui.key === 'hub' && !document.querySelector('.modal,.dlg') && this.ui.hub(), 160); } }
   /* ---------- view callbacks ---------- */
   hurt() { if (navigator.vibrate) try { navigator.vibrate(18); } catch { /* no */ } }
   bossDown(e) { this.hud.toast(`${e.def.name} is down`); duck(0.5); setTimeout(() => duck(1), 2600); }
-  taunt(say, e) { const [w, t] = Array.isArray(say) ? say : [e.def.who, say]; this.hud.say(w, t, true); }
+  taunt(say, e) { const [w, t] = Array.isArray(say) ? say : [e.def.who || BOSSOF[e.def.army], say]; if (w) this.hud.say(w, t, true); else this.hud.toast('', t); }
   pick(e) { if (e.k === 'note') this.hud.toast('Paper recovered', NOTES[e.note] ? NOTES[e.note].h : ''); else if (e.k === 'secret') this.hud.toast('Coordinates found', 'A hidden sortie is on the map'); else if (e.k === 'fert') this.hud.toast('Fertiliser', 'Weapons up one level for this sortie'); else if (e.k === 'repair') this.hud.toast('Repairs'); }
   rescue(e) { this.resc = (this.resc || 0) + 1; }
   event(e) {
-    switch (e.t) { case 'say': this.hud.say(e.who, e.text); break; case 'spawn': if (this.mode === 'game') { const k = e.e.type; if (!this.save.seen[k]) this.save.seen[k] = 1; } break; case 'warnrear': this.hud.toast('Behind you', '', true); break; case 'warncap': this.hud.toast('Officer inbound', '', true); music('boss'); break; case 'warnboss': this.hud.toast('Something large', 'Approaching from the north', true); if (this.level !== '7-3') music('boss'); break; case 'lowarmor': sfx('alarm'); if (!this.sim._low) { this.sim._low = 1; this.hud.say('tiller', 'Armour\'s nearly gone, Captain. *Dodge* something.'); } break; case 'laststand': this.hud.toast('Dead man\'s switch', '', true); break; case 'win': this.hud.toast('Sector cleared'); break; }
+    switch (e.t) { case 'say': this.hud.say(e.who, e.text); break; case 'spawn': if (this.mode === 'game') { const k = e.e.type; if (!this.save.seen[k]) this.save.seen[k] = 1; } break; case 'warnrear': this.hud.toast('Behind you', '', true); break; case 'warncap': this.hud.toast('Officer inbound', '', true); music('boss'); break; case 'warnboss': this.hud.toast('Something large', 'Approaching from the north', true); if (this.level !== '7-3') music('boss'); break; case 'lowarmor': sfx('alarm'); if (!this.sim._low) { this.sim._low = 1; this.hud.say('tiller', 'Armour\'s nearly gone, Captain. *Dodge* something.'); } break; case 'laststand': this.hud.toast('Dead man\'s switch', '', true); break; case 'win': if (!this.sim.picked) this.hud.toast('Sector cleared'); break; case 'choice': this.hud.choice(this.sim); music('title'); duck(0.5); for (const [w, t] of CHOICE.l) this.hud.say(w, t); break; case 'locked': this.hud.say('al', `Not yet, Captain. I would not hold. She needs more people who remember why it matters: ${this.save.crew} of ${GRAFT.crew} freed. And more of the story: ${this.save.notes.length} of ${GRAFT.notes} papers.`, true); break; case 'picked': this.hud.endChoice(); this.hud.q.length = 0; this.hud.say('al', e.k === 'graft' ? '*The best time to plant a tree was twenty years ago.*' : 'Understood, Captain. I will hold the rods for you.', true); sfx(e.k === 'graft' ? 'power' : 'siren'); break; case 'leech': this.hud.toast('Reactor drained', '', true); break; case 'bare': this.hud.toast('Core exposed', '', true); break; }
   }
   /* ---------- loop ---------- */
   loop(now) {
@@ -86,6 +87,7 @@ class App {
   /** hold the frame rate: shrink the picture first, then drop a quality tier at the next take-off */
   auto(dt) { if (!settings.autoQ) return; this.nf++; if (this.nf < 90) return; this.avg += (dt * 1000 - this.avg) * 0.02; const st = this.stage; if (this.nf % 90 === 0) { const sc = st.scale || 1; if (this.avg > 21 && sc > 0.62) { st.scale = sc * 0.86; const v = { ...st.view }; st.resize(); this.avg = 17; if (st.scale < 0.76 && settings.quality !== 'low') this.wantQ = settings.quality === 'high' ? 'mid' : 'low'; } } }
 }
+const BOSSOF = { veg: 'cob', wood: 'oak', thorn: 'cactus', wet: 'madame', fungi: 'don', flower: 'queen', root: 'mother' };
 const loadOf = (lo, S) => { const l = (id) => lo.levels[id] || 1, per = (d, id) => (d ? d.cost(l(id)) / (d.rate ? d.rate(l(id)) * S.st.rate : 1) : 0); return per(FRONT[lo.front], lo.front) + per(REAR[lo.rear], lo.rear) + per(SIDE[lo.left], lo.left) + per(SIDE[lo.right], lo.right); };
 const app = new App(); if (import.meta.env.DEV || url.has('debug')) window.__game = app;
 app.boot().catch((e) => { console.error(e); $('bootmsg').textContent = 'Could not start: ' + (e.message || e) + '. This game needs WebGL 2.'; });

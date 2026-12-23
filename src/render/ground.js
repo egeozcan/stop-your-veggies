@@ -10,7 +10,7 @@ export const texFor = (biome) => { const b = BIOMES[biome]; return [...new Set(b
 export const COMMON_TEX = ['skin_n.webp', 'bark_n.webp', 'metal_n.webp', 'water_n.webp', 'atlas.png', 'cloud.webp'];
 
 export class Ground {
-  constructor(stage, level, T) {
+  constructor(stage, level, T) { this.bare = !!level.look.bare;
     this.st = stage; this.T = T; this.biome = level.look.biome; this.B = BIOMES[this.biome]; this.grp = new THREE.Group(); stage.scene.add(this.grp); this.seed = level.terrain.seed || 1; const q = stage.q; this.q = q;
     this.len = 30; const D = stage.D, back = 22; this.w = stage.portrait ? 30 : clamp(26 * stage.aspect + 6, 34, 62); this.zNear = -back; this.zFar = stage.portrait ? 74 : 62; this.nx = Math.round((this.w * 2) / q.chunkRes); this.ns = Math.round(this.len / q.chunkRes); this.chunks = new Map();
     this.mat = this.makeMat(); this.pmat = plantMat({ inst: true, rough: 0.8, ds: 0.6, tint: 0xd8d8e0, back: true, env: 1.9 }); this.inst = {}; this.dirty = true; this.scale = q.props;
@@ -46,7 +46,7 @@ export class Ground {
     for (let j = 0; j < ns; j++) for (let k = 0; k < nx; k++) { const a = j * (nx + 1) + k, b = a + nx + 1; I.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('sp', new THREE.BufferAttribute(S, 4)); g.setIndex(I); const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.frustumCulled = false; this.grp.add(m);
     const props = {}, R = rng(this.seed * 131 + i * 977), M = new THREE.Matrix4(), qn = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(); const put = (k, x, y, s, ry, sz, tint) => { e.set(0, ry, 0); M.compose(v.set(x, y, -s), qn.setFromEuler(e), sc.set(sz, sz, sz)); const a = (props[k] = props[k] || { m: [], c: [] }); for (let z = 0; z < 16; z++) a.m.push(M.elements[z]); c.set(tint ?? 0xffffff); const f = 0.88 + 0.24 * R(); a.c.push(c.r * f, c.g * f, c.b * f); };
-    B.place(put, T, R, i * len, (i + 1) * len, w - 1, this.scale); return { m, props };
+    if (!this.bare) B.place(put, T, R, i * len, (i + 1) * len, w - 1, this.scale); return { m, props };
   }
   update(scroll, all) {
     this.grp.position.z = scroll; this.U.uScroll.value = scroll; const a = Math.floor((scroll + this.zNear) / this.len), b = Math.floor((scroll + this.zFar) / this.len); let made = 0;

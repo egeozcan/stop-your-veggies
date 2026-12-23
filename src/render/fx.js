@@ -24,7 +24,7 @@ export class Particles {
 }
 /** Projectiles drawn with signed-distance shapes so they stay crisp and readable on any background. */
 export class Shots {
-  constructor(scene, N = 900) {
+  constructor(scene, N = 1500) {
     this.N = N; const g = (this.g = quad()); this.a = attr(g, 'a', N, 4); this.b = attr(g, 'b', N, 4); this.d = attr(g, 'd', N, 2); this.n = 0;
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { t: uni.time }, vertexShader: `attribute vec4 a,b; attribute vec2 d; varying vec2 u; varying vec4 c; varying float sh; varying float as; void main(){ u=position.xy*2.; c=b; sh=d.x; as=d.y; vec4 mv=viewMatrix*vec4(a.x,a.y,a.z,1.); vec2 dr=(viewMatrix*vec4(cos(a.w),0.,-sin(a.w),0.)).xy; dr=normalize(dr+vec2(1e-5)); vec2 q=position.xy*b.w*vec2(d.y,1.); mv.xy+=vec2(q.x*dr.x-q.y*dr.y,q.x*dr.y+q.y*dr.x); gl_Position=projectionMatrix*mv; }`,
       fragmentShader: `varying vec2 u; varying vec4 c; varying float sh,as; uniform float t;
@@ -35,8 +35,9 @@ export class Shots {
         else if(sh<3.5){ float q=.46+.13*sin(an*7.+t*2.); a=smoothstep(q+.04,q-.04,r); w=smoothstep(.34,.12,r); float rg=smoothstep(.07,.0,abs(r-.74))*.55; col=mix(c.rgb*1.1,vec3(1.),w)*1.25; col*=1.-smoothstep(q-.14,q,r)*.6; float h=exp(-r*r*3.)*.45*(1.-a)+rg; gl_FragColor=vec4(col*a+c.rgb*h,a); return; }
         else if(sh<4.5){ vec2 q=p; float wd=.62*sqrt(max(0.,1.-pow((q.x-.12)/.86,2.)))*(.5+.5*(q.x*.5+.5)); float d=abs(q.y)-wd; a=smoothstep(.05,-.05,d); w=smoothstep(-.02,-.4,d); col=mix(c.rgb,vec3(1.,.95,.97),w*.85)*1.3; col*=1.-smoothstep(-.13,.0,d)*.6; float h=exp(-r*r*3.)*.45*(1.-a); gl_FragColor=vec4(col*a+c.rgb*h,a); return; }
         else if(sh<5.5){ float q=mix(.34,.74,pow(abs(cos(an*2.5+t*2.)),2.)); a=smoothstep(q+.05,q-.05,r); w=smoothstep(.4,.05,r); col=mix(c.rgb,vec3(1.),w)*1.35; col*=1.-smoothstep(q-.14,q,r)*.55; float h=exp(-r*r*3.)*.5*(1.-a); gl_FragColor=vec4(col*a+c.rgb*h,a); return; }
-        else if(sh<6.5){ float k=max(0.,1.-abs(p.y))*max(0.,1.-abs(p.x)); float core=exp(-p.y*p.y*14.)*smoothstep(1.,.3,abs(p.x)); gl_FragColor=vec4(c.rgb*(core*1.9)+vec3(1.)*pow(core,5.)*1.3,core*.55); return; }
+        else if(sh<6.5){ float k=max(0.,1.-abs(p.y))*max(0.,1.-abs(p.x)); float core=exp(-p.y*p.y*14.)*smoothstep(1.,.3,abs(p.x)); gl_FragColor=vec4(c.rgb*(core*1.9)+vec3(1.)*pow(core,6.)*.7,core*.6); return; }
         else if(sh<7.5){ float ag=an+t*28.; float q=.8+.13*abs(fract(ag*12./6.2831)-.5)*2.; a=smoothstep(q+.02,q-.03,r)*smoothstep(.12,.17,r); col=mix(vec3(.5,.55,.6),vec3(1.),.5+.5*sin(an*2.+t*9.))*.95; col=mix(col,c.rgb*2.2,smoothstep(.66,.84,r)*.8); gl_FragColor=vec4(col*a,a); return; }
+        else if(sh>12.5){ a=smoothstep(1.,.62,r)*.6; gl_FragColor=vec4(0.,0.,0.,a); return; }
         else if(sh<8.5){ float d=length(p-vec2(-.55,0.))-.95; float d2=length(p)-.92; a=smoothstep(.05,-.05,d2)*smoothstep(-.03,.06,d); gl_FragColor=vec4(mix(c.rgb,vec3(1.),.4)*a*1.7,a*.8); return; }
         else if(sh<9.5){ float q=.55+.06*sin(an*3.+t*8.); a=smoothstep(q+.05,q-.2,r); float rg=exp(-pow((r-.62-.1*sin(t*9.))*9.,2.)); gl_FragColor=vec4(mix(c.rgb,vec3(1.),smoothstep(.4,.0,r))*a*2.+c.rgb*(rg*.9+exp(-r*r*2.6)*.5),a*.5); return; }
         else if(sh<10.5){ vec2 q=abs(p); float d=q.x*.55+q.y*1.1-.52; a=smoothstep(.05,-.04,d); float f=step(p.y,0.); col=mix(c.rgb,vec3(1.),.35+.35*f); gl_FragColor=vec4(col*a*1.6+c.rgb*exp(-r*r*3.4)*.6*(1.-a),a*.9); return; }

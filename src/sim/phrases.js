@@ -18,6 +18,7 @@ export const PATHS = {
   side: [[-1.3, 0.35], [-0.6, 0.35], [0, 0.1], [0.5, 0.35], [1.4, 0.35]],
 };
 export function makePhrases(S) {
+  S.army = { w1: 'veg', w2: 'wood', w3: 'thorn', w4: 'wet', w5: 'fungi', w6: 'flower', w7: 'root' }[S.level.world] || 'veg';
   const v = () => S.view, top = () => v().top, hw = () => v().hw;
   const L = { PATHS, S,
     /** single unit */
@@ -43,9 +44,41 @@ export function makePhrases(S) {
     *glane(type, x, n, dt = 0.9, o = {}) { for (let i = 0; i < n; i++) { L.g(type, [x + (i % 2 ? 0.08 : -0.08)], o); yield dt; } },
     beds(xs, guard) { L.g('bed', xs); if (guard) L.g(guard, xs.map((x) => x + (x > 0 ? -0.22 : 0.22))); },
     /** a few extra bars from the army's songbook, chosen per level */
-    *reprise(army, n, from = 0) { const B = BARS[army]; for (let i = 0; i < n; i++) { yield* B[(from + i) % B.length](L, S); yield 1.2; } },
+    *reprise(army, n, from = 0) { const B = BARS[army]; for (let i = 0; i < n; i++) { yield* B[(from + i) % B.length](L, S); yield 0.8; } },
+    /** a chain on one path; cut it and everything behind the cut breaks off and comes for you */
+    *train(types, path, o = {}) { const id = ++S.pid, spd = o.spd || 8.5, n = types.length; for (let i = 0; i < n; i++) { const e = S.spawn(types[i], { path, mir: o.mir, spd, link: id, li: i, scale: o.scale || 1, hpX: o.hpX || 1.4, turn: 1.3 }); yield (e.r * 1.75 * (o.scale || 1)) / spd; } },
+    /** two units joined by a live beam */
+    tether(type, x0, x1, o = {}) { const mk = (x, y) => S.spawn(type, { x: x * hw(), y: top() + 3 + y, move: 'drift', vy: -(o.spd || 4.5), hpX: o.hpX || 1.3 }); const a = mk(x0, 0), b = mk(x1, o.tilt || 0); S.laser(a, { to: b, w: 0.5, warn: 1.6, dur: 60, dmg: 18, len: 1 }); return [a, b]; },
+    /** a tethered pair wheeling round a common centre */
+    pinwheel(type, x = 0, o = {}) { const mk = (q) => S.spawn(type, { x: 0, y: top() + 9, move: 'spin', cx: x * hw(), cy: top() + 6, oR: o.R || 5, oa: q, ow: o.ow || 0.9, vy: o.spd || 3.4, hpX: o.hpX || 1.3 }); const a = mk(0), b = mk(Math.PI); S.laser(a, { to: b, w: 0.5, warn: 1.4, dur: 60, dmg: 18, len: 1 }); },
+    /** a closing ring with one way out */
+    encircle(type, n = 16, o = {}) { const g = S.r() * TAU, cx = S.p.x * 0.6, cy = S.p.y * 0.5; S.sfx('warn'); for (let i = 0; i < n; i++) { const oa = g + ((i + 1.5) / (n + 2)) * TAU; S.spawn(type, { move: 'close', cx, cy, oR: 23, oa, ow: o.ow ?? 0.45, cs: o.cs || 4.4, x: cx + Math.cos(oa) * 23, y: cy + Math.sin(oa) * 23 }); } },
+    /** block of infantry in step, side to side and always closer */
+    phalanx(type, cols = 6, rows = 3, o = {}) { const gx = o.gx || 2.6, gy = o.gy || 2.4, amp = Math.max(1, hw() - (cols * gx) / 2 - 0.6); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const k = o.core && r === rows - 1 && Math.abs(c - (cols - 1) / 2) < 1 ? o.core : type; S.spawn(k, { move: 'march', mx: (c - (cols - 1) / 2) * gx, x: (c - (cols - 1) / 2) * gx, y: top() + 2 + (rows - r) * gy, amp, spd: o.spd || 3.2, trait0: 1 }); } },
+    /** gunships that come up behind and stay on your tail */
+    *pursuit(type, xs, o = {}) { S.emit('warnrear', {}); S.sfx('warn'); yield 1; for (const x of xs) S.spawn(type, { x: x * hw(), y: v().bot - 3, move: 'hover', habit: o.habit || 'x', hx: x * hw(), hy: v().bot * 0.74, strafe: 0.3 * hw(), hold: o.time || 9, spd: o.spd || 10, exit: 1, rear: 1, ang: Math.PI / 2, gx: o.gx || [{ p: 'aimed', n: 1, burst: 4, gap: 0.12, every: 1.7, first: 0.8, spd: 11, b: o.b || 'pea' }] }); },
+    /** a fortress: a hothouse that cannot be hurt until its battery is silenced */
+    fort(x, kinds, o = {}) { const G = hw() * 1.18, n = kinds.length; const guards = kinds.map((k, i) => { const a = (i / n) * TAU + (o.rot || 0.5); return S.spawn(k, { x: x * G + Math.cos(a) * 5.2, dgs: 5 + Math.sin(a) * 4.4 }); }); return S.spawn('core', { x: x * G, dgs: 5, guards, inv: true, hpX: o.hpX || 1, ...(o.note ? { note: o.note } : {}), gift: o.gift }); },
+    /** armoured column on the move, with the pay waggon at the back */
+    *convoy(kinds, x, o = {}) { for (let i = 0; i < kinds.length; i++) { L.g(kinds[i], [x], { gv: o.v ?? 2.6 }); yield o.gap || 0.8; } },
+    /** crosswind: shoves the plane, carries the light stuff */
+    *gust(dir, secs, type, n = 20) { S.wind = dir * 7.5; S.windT = secs; S.emit('gust', { dir, secs }); S.sfx('wind'); for (let i = 0; i < n; i++) { S.spawn(type, { x: -dir * (hw() + 2), y: S.r.range(-0.55, 1) * top(), move: 'drift', vx: dir * S.r.range(13, 19), vy: -S.r.range(1, 4), sway: 0 }); yield secs / n; } },
+    /** lightning down a lane you have a second to leave */
+    bolt(x, o = {}) { const X = x === 'p' ? S.p.x : x * hw(), e = { sx: X, sy: top() + 3, def: { army: 'wet' }, frozen: 0 }; S.laser(e, { a: -Math.PI / 2, w: o.w || 1.7, warn: o.warn || 1, dur: 0.24, dmg: 40, len: 60, bolt: 1 }); },
+    /** shock rings with a gap to find */
+    *shock(n = 3, k = 'flame', o = {}) { const cx = (o.x || 0) * hw(), cy = (o.y ?? 0.35) * top(); for (let q = 0; q < n; q++) { S.emit('blast', { x: cx, y: cy, R: 6, k: 'fire' }); S.sfx('boom2'); S.shake = 1; const N = 46, g = S.aim(cx, cy) + S.r.range(-0.9, 0.9); for (let i = 0; i < N; i++) { const a = (i / N) * TAU; if (Math.abs(((a - g + Math.PI * 5) % TAU) - Math.PI) > (o.gap || 0.24)) S.bullet(k, cx, cy, a, 8.2); } yield o.dt || 1.25; } },
+    /** walls whose gap wanders: fly the hedge */
+    *maze(n = 8, o = {}) { let g = 0; for (let i = 0; i < n; i++) { g = Math.max(-0.72, Math.min(0.72, g + S.r.sign() * S.r.range(0.25, o.step || 0.5))); L.wall(g, { spd: o.spd || 8, gapW: o.gapW || 3.4 }); if (o.with && i % 2) L.one(o.with, { x: g, move: 'drift', vy: -(o.spd || 8), y: 1.45 }); yield o.dt || 1.15; } },
+    /** Mother's collection: pale copies of officers you have already put down, all at once */
+    *ghosts() { const G = [['onion', 'strafe', -0.6], ['birch', 'peek', 0.6], ['pear', 'dash', 0], ['parasol', 'circle', -0.5], ['orchid', 'mirror', 0.5]]; for (const [t, habit, x] of G) { const e = S.spawn(t, { x: x * hw(), y: top() + 4, move: 'hover', hx: x * hw(), hy: top() * 0.55, hold: 16, habit, scale: 1.45, hpX: 2.2, cloak: 0.4 }); e.r *= 1.4; e.def = { ...e.def, split: null }; yield 3.6; } yield 5; },
+    /** background harassment from the army's light units, so heavies never fight alone */
+    *pressure() { const B = LIGHT[S.army] || LIGHT.veg, W = S.worldN; let i = S.r.int(0, 5); yield 9; for (;;) { if (!S.boss && !S.captain && !S.over && !S.quiet && S.threat() < 3.2 + W * 0.45) yield* B[i++ % B.length](L, S); yield S.r.range(3.4, 5.2) - W * 0.12; } },
     /** an outsized officer with its own name plate; levels without a boss end on one */
-    captain(type, name, title, o = {}) { S.emit('warncap', { name }); S.sfx('siren'); const e = S.spawn(type, { x: 0, y: top() + 5, move: 'hover', hx: 0, hy: (o.y ?? 0.55) * top(), time: 999, strafe: 0.7, scale: 1.75, hpX: o.hpX || 9, ...o }); e.r *= 1.6; e.def = { ...e.def, name, title, score: 2500, drop: { scrap: 26, ...(o.loot || {}) } }; S.captain = e; return e; },
+    captain(type, name, title, o = {}) {
+      S.quiet = 1; S.emit('warncap', { name }); S.sfx('siren'); const { loot, half, taunt, ...rest } = o;
+      const e = S.spawn(type, { scale: 1.75, hpX: 9, ...rest, x: 0, y: top() + 5, move: 'hover', hx: 0, hy: (o.y ?? 0.5) * top(), hold: 1e9, habit: o.habit || 'strafe' });
+      e.r *= 1.6; e.taunt = taunt; e.onhalf = half; e.def = { ...e.def, army: e.def.army, name, title, score: 2500, death: null, split: null, drop: { scrap: 26, ...(loot || {}) } }; S.captain = e; return e;
+    },
     boss(id) { S.emit('warnboss', { id }); S.sfx('siren'); return S.spawnBoss(id); },
     speed(s) { S.speedT = s; }, say(who, text) { S.emit('say', { who, text }); },
     gift(k, x = 0) { const e = S.spawn('crate', { x: x * hw() * 1.1, gift: k }); return e; },
@@ -54,6 +87,18 @@ export function makePhrases(S) {
   };
   return L;
 }
+
+/** Light harassment per army: 1-2 s of fodder, chosen to arrive from an angle the heavies are not covering. */
+const st = (t, p, n, o) => function* (L, S) { yield* L.stream(t, p, n, { gap: 0.13, mir: S.r() < 0.5, ...o }); };
+const LIGHT = {
+  veg: [st('radish', 'cross', 7), st('zucchini', 'side', 3, { gap: 0.5 }), st('radish', 'hook', 7), function* (L) { yield* L.dives('carrot', 3, 0.35, { track: true }); }, st('sprout', 'sweep', 5, { gap: 0.25 })],
+  wood: [st('leafbat', 'side', 12, { gap: 0.08, spd: 16 }), st('samara', 'cross', 7), function* (L) { yield* L.logs(['p'], 0.4); }, st('leafbat', 'hook', 12, { gap: 0.08, spd: 17 }), st('samara', 'boomer', 8)],
+  thorn: [st('burr', 'side', 9), function* (L) { yield* L.rain('tumble', 3, 0.35, { move: 'bounce' }); }, st('burr', 'dropin', 9, { spd: 15 }), st('burr', 'cross', 8, { both: true })],
+  wet: [st('midge', 'side', 12, { gap: 0.09, spd: 15 }), function* (L) { yield* L.dives('cattail', 3, 0.4, { track: true }); }, st('kelp', 'cross', 4, { gap: 0.3, spd: 12 }), st('midge', 'dropin', 12, { gap: 0.09 }), function* (L, S) { L.one('flytrap', { x: S.r.sign() * 0.9 }); }],
+  fungi: [st('sporeling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 16 }), st('sporeling', 'dropin', 10), function* (L) { yield* L.rain('puffball', 2, 0.4, { spd: 7 }); }, st('sporeling', 'hook', 10)],
+  flower: [st('daisy', 'side', 8), st('bee', 'cross', 5, { gap: 0.22, spd: 15 }), st('lavender', 'side', 4, { gap: 0.3 }), st('daisy', 'dropin', 9), st('bee', 'boomer', 4, { gap: 0.25 })],
+  root: [st('rootling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 17 }), st('rootling', 'dropin', 10), function* (L) { yield* L.dives('cattail', 3, 0.35, { track: true }); }, st('rootling', 'hook', 10, { both: true }), function* (L) { yield* L.logs(['p'], 0.4); }],
+};
 
 /** Songbook: self-contained encounters per army, 6-10 s each. */
 const BARS = {
