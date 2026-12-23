@@ -19,7 +19,7 @@ const PALT = { tomato: [0xe02a18, 0xff5a3a, 0x9a1408], carrot: [0xff8a20, 0xf061
 const VC = {}; for (const k in BK) { const c = new THREE.Color(BK[k].c); VC[k] = [c.r, c.g, c.b, BK[k].s, BK[k].r]; }
 /** bosses lean back so that you can see who is shooting at you */
 const LEAN = { sheriff: -0.78, don: -0.72, noir: -0.5, queen: -0.42, madame: -0.3, mother: -0.35, warden: -0.3, jack: -0.35, cob: -0.12, zucc: 0, tannen: 0, fort: 0, cone: -0.3, century: -0.25, lotusq: -0.3, oak: -0.4, pine: -0.4 };
-const PB = { pulse: [0.12, 0.55, 1, 6, 1.55, 1.9], tracer: [1, 0.72, 0.25, 6, 1.5, 1.7], salt: [0.95, 0.95, 1, 6, 1.0, 1.5], saw: [0.34, 0.42, 0.5, 7, 1.7, 1], ice: [0.4, 0.78, 1, 10, 1.3, 1.6], gamma: [0.4, 1, 0.12, 9, 3.2, 1], rocket: [1, 0.5, 0.15, 11, 0.8, 2.2], crescent: [0.6, 1, 0.75, 8, 2.2, 1], mine: [0.35, 0.75, 1, 9, 1.5, 1], slug: [1, 0.8, 0.4, 6, 3.4, 1.9], bomb: [0.9, 0.55, 0.25, 11, 1.0, 1.4] };
+const PB = { pulse: [0.12, 0.55, 1, 6, 1.55, 1.9], tracer: [0.62, 0.78, 0.92, 6, 1.45, 1.5], salt: [0.95, 0.95, 1, 6, 1.0, 1.5], saw: [0.34, 0.42, 0.5, 7, 1.7, 1], ice: [0.4, 0.78, 1, 10, 1.3, 1.6], gamma: [0.4, 1, 0.12, 9, 3.2, 1], rocket: [1, 0.5, 0.15, 11, 0.8, 2.2], crescent: [0.6, 1, 0.75, 8, 2.2, 1], mine: [0.35, 0.75, 1, 9, 1.5, 1], slug: [1, 0.8, 0.4, 6, 3.4, 1.9], bomb: [0.9, 0.55, 0.25, 11, 1.0, 1.4] };
 
 export class View {
   constructor(stage, sim, opt) {

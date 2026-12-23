@@ -93,10 +93,13 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 
 .node img{background:radial-gradient(circle at 50% 45%,var(--tc,#0000) 0,#0000 68%)}.t-kinetic{--tc:#5a7c96}.t-blade{--tc:#7b9a86}.t-fire{--tc:#9a4a22}.t-frost{--tc:#3a7a96}.t-shock{--tc:#5a4c9a}.t-rad{--tc:#5a8a20}
 .node .cr{position:absolute;left:3px;top:3px;z-index:2;background:#0d1612e6;color:var(--sky);padding:2px 5px 3px;font:700 14px/1 var(--ff);border:1px solid #45654f}
-.dlg .skip{top:auto;bottom:calc(14px + var(--sab));right:calc(16px + var(--sar));z-index:3}
+.dlg .skip{top:auto;bottom:calc(100% + 8px);right:0;z-index:3}
 #hud.port .radio{align-items:flex-start;background:#0d1612b8;padding:6px 10px 6px 6px}#hud.port .radio p{font-size:15px;line-height:1.16}
 #hud.port .mini{background:#0d1612a8;padding:3px 8px;text-shadow:0 1px 3px #000}
 @media (max-height:520px){.bossb small{display:none}.bossb{top:calc(5px + var(--sat))}.bossb b{font-size:15px}.bossb .b{height:7px;border-width:1px;margin-top:2px}
 .shop .tree{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,33%);grid-template-rows:auto minmax(0,1fr);width:72vw}.shop .slots{grid-column:1/3}.shop .det{grid-template-columns:1fr;max-height:none;align-content:start;font-size:14px}.shop .det .act{min-width:0}.shop .det p{font-size:14px;line-height:1.25}.shop .det .mods{grid-template-columns:1fr}.shop .dash{flex-direction:column;align-items:stretch}.shop .dash .meter{display:block;min-width:0}}
 #hud.port .mini{width:fit-content}
 @media (max-aspect-ratio:1/1),(max-height:520px){.card .rw{display:flex;align-items:center;gap:10px}.card .rw .lbl{margin:0;min-width:62px;flex:none}.card .chips{gap:5px}.card .chip{padding:2px 7px}.card .army .face{width:54px;height:54px}.card .cin{gap:7px}.card .tip{padding-top:7px;font-size:15px;line-height:1.3}.card .levels button{padding-block:7px;min-height:40px}}
+.dlg .face,.card .face,.radio img,.quip img{background:radial-gradient(circle at 50% 45%,#0000 30%,#0b120e99 100%),repeating-conic-gradient(from 4deg at 50% 62%,#3f6e58 0 12deg,#2c5343 12deg 24deg)}.dlg.foe .face,.card .face{background:radial-gradient(circle at 50% 45%,#0000 30%,#1a0a0899 100%),repeating-conic-gradient(from 4deg at 50% 62%,#8c3f2e 0 12deg,#6a2a1e 12deg 24deg)}
+@media (max-height:520px){.bar{flex-wrap:nowrap;gap:6px 10px}.bar .res{gap:3px 9px;min-width:0;flex-wrap:nowrap}.bar .res span{font-size:17px}.bar .res img{width:20px;height:20px}}
+@media (min-aspect-ratio:1/1){#hud.port .bossb{top:calc(40px + var(--sat));left:24%;right:24%}#hud.port .bossb b{font-size:17px}#hud.port .bossb small{display:none}#hud.port .bossb .b{height:9px;margin-top:3px}}

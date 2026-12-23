@@ -91,11 +91,11 @@ export function plantMat(o = {}) {
         vec3 sy=mix(mix(texture2D(tSkin,vOP.xz).xyz,texture2D(tBark,vOP.xz).xyz,vAux.y),texture2D(tMetal,vOP.xz*.9).xyz,vAux.z);
         vec3 sz=mix(mix(texture2D(tSkin,vOP.xy).xyz,texture2D(tBark,vOP.xy).xyz,vAux.y),texture2D(tMetal,vOP.xy*.9).xyz,vAux.z);
         gTri=vec3(0.,sx.xy*2.-1.)*vec3(1.,1.,1.)*bw.x+vec3(sy.x*2.-1.,0.,sy.y*2.-1.)*bw.y+vec3(sz.xy*2.-1.,0.)*bw.z;
-        float cav=sx.z*bw.x+sy.z*bw.y+sz.z*bw.z; diffuseColor.rgb*=mix(.62+.62*cav,.8+.3*cav,vAux.z); diffuseColor.rgb*=uTint;${o.back ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.72)*1.02;' : ''}`)
+        float cav=sx.z*bw.x+sy.z*bw.y+sz.z*bw.z;${o.plain ? 'float pk=max(vAux.y,vAux.z); gTri*=pk; cav=mix(.68,cav,pk);' : ''} diffuseColor.rgb*=mix(.62+.62*cav,.8+.3*cav,vAux.z); diffuseColor.rgb*=uTint;${o.back ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.72)*1.02;' : ''}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(roughness*(1.15-.35*cav),.36+.25*(1.-cav),vAux.z); roughnessFactor=mix(roughnessFactor,.92,vAux.y);`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor=vAux.z*.6;`)
       .replace('#include <normal_fragment_maps>', `normal=normalize(normal+(viewMatrix*vec4(gTri,0.)).xyz*mix(.5,.9,vAux.y));`)
       .replace('#include <emissivemap_fragment>', `float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6); totalEmissiveRadiance+=vColor.rgb*vAux.x*uGlowK*2.2+uRim*fr*uRimK*(${o.back ? '.12' : '.7'}+diffuseColor.rgb); totalEmissiveRadiance+=uAdd*uAddK*(.45+.8*fr);${o.edge ? 'float eg=smoothstep(.45,.98,1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.)); totalEmissiveRadiance+=vec3(1.,.93,.8)*eg*'+o.edge.toFixed(2)+'*(.35+diffuseColor.rgb);' : ''}`);
   };
-  m.customProgramCacheKey = () => 'plant' + (o.inst ? 1 : 0) + (o.back ? 1 : 0) + (o.edge || 0); return m;
+  m.customProgramCacheKey = () => 'plant' + (o.inst ? 1 : 0) + (o.back ? 1 : 0) + (o.edge || 0) + (o.plain ? 'p' : ''); return m;
 }
