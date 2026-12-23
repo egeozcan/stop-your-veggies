@@ -44,7 +44,7 @@ class App {
     const L = LEVEL[id], s = this.save; this.level = id; const first = !s.seen['b' + id]; if (BRIEF[id].l && (first || !s.done[id])) await this.ui.talk(BRIEF[id].l); s.seen['b' + id] = 1; store(s); await this.launch(id);
   }
   async launch(id, retry) {
-    const L = LEVEL[id], s = this.save, W = WORLDS.find((w) => w.id === L.world); sfx('launch'); this.ui.clear(); music(L.mus); if (settings.autoQ && this.wantQ) { settings.quality = this.wantQ; this.wantQ = null; saveSettings(); this.setQuality(); }
+    const L = LEVEL[id], s = this.save, W = WORLDS.find((w) => w.id === L.world); sfx('launch'); this.ui.clear(); music(L.mus.replace('2', '')); if (settings.autoQ && this.wantQ) { settings.quality = this.wantQ; this.wantQ = null; saveSettings(); this.setQuality(); }
     await this.black(async () => { await this.stage.loadTextures(texFor(L.look.biome)); this.drop(); this.start(L, retry); }); this.hud.toast(L.name, W.place); this.avg = 16; this.nf = 0;
   }
   start(L) { const s = this.save, st = this.stage; st.resize(); this.sim = new Sim({ level: L, loadout: structuredClone(s.lo), difficulty: s.diff, view: { ...st.view }, seed: (Math.random() * 1e6) | 0 }); this.view = new View(st, this.sim, { livery: s.livery, shake: settings.shake, flash: settings.flash }); this.view.ground.update(0, true); this.hud.build(this.sim); this.input.reset(); this.input.on = true; this.mode = 'game'; this.paused = false; this.acc = 0; this.ended = false; if (matchMedia('(pointer: fine)').matches) document.body.style.cursor = 'crosshair'; this.warm(); }
@@ -68,7 +68,7 @@ class App {
   pick(e) { if (e.k === 'note') this.hud.toast('Paper recovered', NOTES[e.note] ? NOTES[e.note].h : ''); else if (e.k === 'secret') this.hud.toast('Coordinates found', 'A hidden sortie is on the map'); else if (e.k === 'fert') this.hud.toast('Fertiliser', 'Weapons up one level for this sortie'); else if (e.k === 'repair') this.hud.toast('Repairs'); }
   rescue(e) { this.resc = (this.resc || 0) + 1; }
   event(e) {
-    switch (e.t) { case 'say': this.hud.say(e.who, e.text); break; case 'spawn': if (this.mode === 'game') { const k = e.e.type; if (!this.save.seen[k]) this.save.seen[k] = 1; } break; case 'warnrear': this.hud.toast('Behind you', '', true); break; case 'warnboss': this.hud.toast('Something large', 'Approaching from the north', true); music('boss'); break; case 'lowarmor': sfx('alarm'); if (!this.sim._low) { this.sim._low = 1; this.hud.say('tiller', 'Armour\'s nearly gone, Captain. *Dodge* something.'); } break; case 'laststand': this.hud.toast('Dead man\'s switch', '', true); break; case 'win': this.hud.toast('Sector cleared'); break; }
+    switch (e.t) { case 'say': this.hud.say(e.who, e.text); break; case 'spawn': if (this.mode === 'game') { const k = e.e.type; if (!this.save.seen[k]) this.save.seen[k] = 1; } break; case 'warnrear': this.hud.toast('Behind you', '', true); break; case 'warncap': this.hud.toast('Officer inbound', '', true); music('boss'); break; case 'warnboss': this.hud.toast('Something large', 'Approaching from the north', true); if (this.level !== '7-3') music('boss'); break; case 'lowarmor': sfx('alarm'); if (!this.sim._low) { this.sim._low = 1; this.hud.say('tiller', 'Armour\'s nearly gone, Captain. *Dodge* something.'); } break; case 'laststand': this.hud.toast('Dead man\'s switch', '', true); break; case 'win': this.hud.toast('Sector cleared'); break; }
   }
   /* ---------- loop ---------- */
   loop(now) {

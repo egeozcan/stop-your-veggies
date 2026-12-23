@@ -1,4 +1,5 @@
 // Sound. Effects are synthesised into buffers on first use; music is streamed from public/music.
+import { LOOP } from './loops.js';
 import { settings } from './save.js';
 import { rng, clamp } from './math.js';
 let ac = null, out, sfxG, musG, comp, noiseB; const buf = {}, last = {}; let cur = null, want = null;
@@ -36,5 +37,5 @@ export async function music(id, force) {
   if (!force && want && want.id === id) return; want = { id }; if (!ac) return; const old = cur; cur = null; if (old) { old.g.gain.setTargetAtTime(0, ac.currentTime, 0.45); setTimeout(() => { try { old.s.stop(); } catch { /* already stopped */ } }, 2200); } if (!id) return;
   try { let b = tracks[id]; if (!b) { const a = await (await fetch(`${import.meta.env.BASE_URL}music/${id}.mp3`)).arrayBuffer(); b = await ac.decodeAudioData(a); for (const k of Object.keys(tracks)) if (k !== 'title' && k !== 'hangar') delete tracks[k]; tracks[id] = b; } if (!want || want.id !== id || cur) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; const meta = LOOP[id]; s.loopStart = meta ? meta[0] : 0.05; s.loopEnd = meta ? meta[1] : b.duration - 0.05; g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 0.3); s.connect(g); g.connect(musG); s.start(0, s.loopStart); cur = { s, g, id }; } catch (e) { console.warn('music', id, e.message); }
 }
-export const LOOP = {}; export function duck(k) { if (cur) cur.g.gain.setTargetAtTime(k, ac.currentTime, 0.12); }
+export function duck(k) { if (cur) cur.g.gain.setTargetAtTime(k, ac.currentTime, 0.12); }
 export function hush() { if (ac) { document.hidden ? ac.suspend() : ac.resume(); } }

@@ -30,12 +30,12 @@ export const NODES = [
 export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n]));
 export const TABLES = { front: FRONT, rear: REAR, side: SIDE, special: SPECIAL };
 export const defOf = (n) => (n.kind === 'weapon' ? TABLES[n.slot][n.id] : n);
-const U0 = [0, 45, 85, 150, 230], U1 = [0, 8, 20, 38, 60], SM = { front: 1, rear: 0.75, side: 0.8, special: 0.8 };
+const U0 = [0, 45, 80, 130, 190], U1 = [0, 10, 28, 52, 84], SM = { front: 1, rear: 0.75, side: 0.8, special: 0.8 };
 export function unlockCost(n) {
   if (n.kind === 'system') return n.cost; if (!n.res) return {}; const c = { scrap: Math.round(U0[n.tier] * SM[n.slot]) };
   n.res.forEach((r) => { c[r] = r === 'uranium' ? 8 : Math.round((U1[n.tier] * SM[n.slot]) / Math.max(1, n.res.filter((q) => q !== 'uranium').length)); }); return c;
 }
-const L0 = [0, 0, 40, 75, 125, 195], L1 = [0, 0, 5, 14, 28, 46];
+const L0 = [0, 0, 32, 58, 95, 145], L1 = [0, 0, 8, 22, 42, 68];
 export const MAXLV = 5;
 export function levelCost(n, to) {
   const k = SM[n.slot] * (0.85 + n.tier * 0.09), c = { scrap: Math.round(L0[to] * k) }; const rs = (n.res && n.res.length ? n.res : ['scrap']).filter((r) => r !== 'uranium' && r !== 'scrap');
@@ -45,7 +45,7 @@ export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right
 export function computeStats(lo) {
   const h = (id) => lo.owned.includes(id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
   return {
-    energyMax: 60 + R * 22, energyRegen: 21 * [1, 1.35, 1.75, 2.3][R], shieldMax: 32 + [0, 18, 40, 68][Sh], shieldRegen: 4.5 + Sh * 2.2, shieldWait: [2.6, 2.6, 2.3, 1.7][Sh],
+    energyMax: 60 + R * 22, energyRegen: 21 * [1, 1.35, 1.75, 2.3][R], shieldMax: 32 + [0, 18, 40, 68][Sh], shieldRegen: 3.4 + Sh * 1.9, shieldWait: [2.6, 2.6, 2.3, 1.7][Sh],
     armorMax: 62 + [0, 25, 55, 95][A], speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015), dmg: h('gun1') ? 1.08 : 1, rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
     loot: 1 + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.1 : 0), breeder: lo.core === 'breeder' || (h('breeder') && lo.core !== 'fast'), fast: h('fast') && lo.core === 'fast', thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.75 : 1), tiers: { R, Sh, A, E },
   };

@@ -44,6 +44,8 @@ export function makePhrases(S) {
     beds(xs, guard) { L.g('bed', xs); if (guard) L.g(guard, xs.map((x) => x + (x > 0 ? -0.22 : 0.22))); },
     /** a few extra bars from the army's songbook, chosen per level */
     *reprise(army, n, from = 0) { const B = BARS[army]; for (let i = 0; i < n; i++) { yield* B[(from + i) % B.length](L, S); yield 1.2; } },
+    /** an outsized officer with its own name plate; levels without a boss end on one */
+    captain(type, name, title, o = {}) { S.emit('warncap', { name }); S.sfx('siren'); const e = S.spawn(type, { x: 0, y: top() + 5, move: 'hover', hx: 0, hy: (o.y ?? 0.55) * top(), time: 999, strafe: 0.7, scale: 1.75, hpX: o.hpX || 9, ...o }); e.r *= 1.6; e.def = { ...e.def, name, title, score: 2500, drop: { scrap: 26, ...(o.loot || {}) } }; S.captain = e; return e; },
     boss(id) { S.emit('warnboss', { id }); S.sfx('siren'); return S.spawnBoss(id); },
     speed(s) { S.speedT = s; }, say(who, text) { S.emit('say', { who, text }); },
     gift(k, x = 0) { const e = S.spawn('crate', { x: x * hw() * 1.1, gift: k }); return e; },

@@ -9,10 +9,10 @@ import { computeStats } from './upgrades.js';
 
 export const DT = 1 / 60;
 export const DIFF = {
-  seedling:    { name: 'Seedling',    hp: 0.75, dmg: 0.6,  rate: 0.8,  spd: 0.85, loot: 1.15, blurb: 'For people who overwater.' },
-  perennial:   { name: 'Perennial',   hp: 1,    dmg: 1,    rate: 1,    spd: 1,    loot: 1,    blurb: 'The intended fight.' },
-  invasive:    { name: 'Invasive',    hp: 1.3,  dmg: 1.35, rate: 1.22, spd: 1.12, loot: 1.1,  blurb: 'Denser fire, tougher stems.' },
-  monoculture: { name: 'Monoculture', hp: 1.65, dmg: 1.8,  rate: 1.45, spd: 1.22, loot: 1.25, blurb: 'Nothing else survives here.' },
+  seedling:    { name: 'Seedling',    hp: 0.75, dmg: 0.65, rate: 0.85, spd: 0.85, loot: 1.15, blurb: 'For people who overwater.' },
+  perennial:   { name: 'Perennial',   hp: 1,    dmg: 1.2,  rate: 1.15,    spd: 1,    loot: 1,    blurb: 'The intended fight.' },
+  invasive:    { name: 'Invasive',    hp: 1.25, dmg: 1.4, rate: 1.28, spd: 1.1, loot: 1.1,  blurb: 'Denser fire, tougher stems.' },
+  monoculture: { name: 'Monoculture', hp: 1.65, dmg: 2,  rate: 1.6, spd: 1.22, loot: 1.25, blurb: 'Nothing else survives here.' },
 };
 const DOWN = -Math.PI / 2, UP = Math.PI / 2;
 const pathCache = new Map();
@@ -29,7 +29,7 @@ export class Sim {
     this.p = { x: 0, y: this.view.bot * 0.62, vx: 0, vy: 0, shield: st.shieldMax, armor: st.armorMax, energy: st.energyMax, shieldWait: 0, inv: 1.5, fireT: 0, rearT: 0, n: 0, fert: 0, sp: 0, spMax: st.spCd, dome: 0, beam: 0, orbit: 0, recoil: 0, dead: false, side: [this.mkSide(loadout.left, -1), this.mkSide(loadout.right, 1)], bank: 0, heat: 0, sticky: 0 };
     this.p.sp = st.spCd * 0.5;
     this.L = makePhrases(this); this.script = level.script(this.L, this); this.wait = 1.2; this.waitFor = null; this.waitMax = 0;
-    this.hpMul = (level.hp || 1) * this.diff.hp; this.lootMul = this.diff.loot * (level.loot || 1) * st.loot;
+    this.hpMul = (level.hp || 1) * this.diff.hp; this.bossMul = (1 + ((level.hp || 1) - 1) * 0.5) * this.diff.hp * (level.bossHp || 1); this.lootMul = this.diff.loot * (level.loot || 1) * st.loot;
   }
   mkSide(id, s) { return id ? { id, s, def: SIDE[id], x: s * 2.4, y: -8, t: 0.4 + (s > 0 ? 0.09 : 0) } : null; }
   emit(t, d) { this.events.push({ t, ...d }); }
@@ -40,7 +40,7 @@ export class Sim {
   spawn(type, o = {}) {
     const def = ENEMIES[type]; if (!def) throw new Error('enemy? ' + type);
     const e = { id: ++this.pid, type, def, x: 0, y: this.view.top + 3, ang: DOWN, hp: 0, r: def.r, age: 0, t: 0, move: def.move || (o.path ? 'path' : 'drift'), spd: def.spd || 9, turn: def.turn || 1.5, flash: 0, frozen: 0, stun: 0, cold: 0, burn: 0, burnT: 0, rad: 0, ground: !!def.ground, open: 1, cloak: 0, scale: 1, vis: 0, sx: 0, sy: 0, ps: 1, vx: 0, vy: 0, roll: this.r() * 6, seed: this.r(), hitT: {}, ...o };
-    e.hp = e.max = def.hp * this.hpMul * (o.hpX || 1); e.guns = def.g.map((g) => ({ ...g, t: (g.first || 1) * this.r.range(0.85, 1.25), left: 0, a: this.r() * TAU, n0: 0 }));
+    e.hp = e.max = def.hp * this.hpMul * (o.hpX || 1); e.guns = (o.gx || def.g).map((g) => ({ ...g, t: (g.first || 1) * this.r.range(0.85, 1.25), left: 0, a: this.r() * TAU, n0: 0 }));
     if (def.layers) e.layer = def.layers;
     if (def.thorns) e.thorn = Array.from({ length: def.thorns.n }, (_, i) => ({ a: (i / def.thorns.n) * TAU, hp: def.thorns.hp * this.hpMul }));
     if (e.path) { const k = e.path + (e.mir ? 'm' : '') + this.view.hw + this.view.top; let s = pathCache.get(k); if (!s) { s = spline(this.L.PATHS[e.path].map(([x, y]) => [x * this.view.hw * (e.mir ? -1 : 1), y < 0 ? -y * this.view.bot : y * this.view.top])); pathCache.set(k, s); } e.sp = s; e.d = 0; s.pos(0, e); e.x += e.ox || 0; e.y += e.oy || 0; }
@@ -54,8 +54,8 @@ export class Sim {
   project(e) { const c = this.cam, t = c.h / (c.h - e.h), gy = e.gs - this.scroll; e.ps = t; e.sx = c.x + (e.gx - c.x) * t; e.sy = c.y + (gy - c.y) * t; e.x = e.sx; e.y = e.sy; }
   spawnBoss(id) {
     const def = BOSSES[id]; const b = { id: ++this.pid, type: id, def: { army: def.army, g: [], ...def }, boss: true, x: 0, y: this.view.top + (def.enterY || 7), ang: DOWN, r: def.r, age: 0, flash: 0, frozen: 0, stun: 0, cold: 0, burn: 0, burnT: 0, rad: 0, open: 1, cloak: 0, scale: 1, hitT: {}, seed: 0.5, phase: 0, parts: [], anim: {}, tx: 0, ty: 0, entering: 1, spdX: def.spd || 6, inv: true, sx: 0, sy: 0, vx: 0, vy: 0, move: 'boss', guns: [], ps: 1 };
-    b.hp = b.max = def.hp * this.hpMul * (this.level.bossHp || 1);
-    for (const p of def.parts || []) { const q = { id: ++this.pid, type: id + ':' + p.k, isPart: true, parent: b, k: p.k, def: { army: def.army, g: [], score: 250, drop: p.drop || { scrap: 3 }, name: p.k }, px: p.x, py: p.y, r: p.r, hp: p.hp * this.hpMul, x: b.x + p.x, y: b.y + p.y, sx: 0, sy: 0, age: 0, flash: 0, frozen: 0, stun: 0, cold: 0, burn: 0, burnT: 0, rad: 0, open: 1, cloak: 0, hitT: {}, guns: [], move: 'part', ang: DOWN, seed: 0, ps: 1, scale: 1 }; q.max = q.hp; b.parts.push(q); this.enemies.push(q); }
+    b.hp = b.max = def.hp * this.bossMul;
+    for (const p of def.parts || []) { const q = { id: ++this.pid, type: id + ':' + p.k, isPart: true, parent: b, k: p.k, def: { army: def.army, g: [], score: 250, drop: p.drop || { scrap: 3 }, name: p.k }, px: p.x, py: p.y, r: p.r, hp: p.hp * this.bossMul, x: b.x + p.x, y: b.y + p.y, sx: 0, sy: 0, age: 0, flash: 0, frozen: 0, stun: 0, cold: 0, burn: 0, burnT: 0, rad: 0, open: 1, cloak: 0, hitT: {}, guns: [], move: 'part', ang: DOWN, seed: 0, ps: 1, scale: 1 }; q.max = q.hp; b.parts.push(q); this.enemies.push(q); }
     this.enemies.push(b); this.boss = b; b.ty = (def.holdY ?? 0.5) * this.view.top; b.script = null; this.stats.spawned++;
     this.emit('boss', { e: b }); return b;
   }
@@ -114,7 +114,7 @@ export class Sim {
     for (const [k, v] of Object.entries(def.drop || {})) { let n = Math.round(v * this.lootMul); while (n > 0) { const s = n >= 25 ? 10 : n >= 8 ? 4 : 1; this.drop(k, s, b.x + this.r.range(-2, 2), b.y + this.r.range(-2, 2)); n -= s; } }
     for (const e of this.enemies) if (!e.dead && !e.boss && e.parent !== b) this.kill(e);
   }
-  nextPhase(b) { b.phase++; const ph = b.def.phases[b.phase]; if (ph.hp != null) { b.hp = b.max = b.def.hp * ph.hp * this.hpMul * (this.level.bossHp || 1); } b.script = null; b.wait = 1.4; b.inv = false; b.invT = 1.2; this.clearBullets(true); this.emit('phase', { e: b, say: ph.say }); this.shake = 0.9; if (ph.enter) ph.enter(b, this); }
+  nextPhase(b) { b.phase++; const ph = b.def.phases[b.phase]; if (ph.hp != null) { b.hp = b.max = b.def.hp * ph.hp * this.bossMul; } b.script = null; b.wait = 1.4; b.inv = false; b.invT = 1.2; this.clearBullets(true); this.emit('phase', { e: b, say: ph.say }); this.shake = 0.9; if (ph.enter) ph.enter(b, this); }
   blast(x, y, R, dmg, type, skip, gmul = 1) { this.emit('blast', { x, y, R, k: type }); for (const e of this.enemies) if (e !== skip && this.hittable(e)) { const d = Math.hypot(e.sx - x, e.sy - y); if (d < R + e.r) this.hurt(e, dmg * (e.ground ? gmul : 1) * (1 - 0.5 * sat(d / (R + e.r))), type); } }
 
   damage(n, x, y) {
@@ -138,11 +138,11 @@ export class Sim {
     alive(this.enemies); let j = 0; for (const b of this.pb) if (b.life > 0) this.pb[j++] = b; this.pb.length = j; j = 0; for (const b of this.eb) if (b.life > 0) this.eb[j++] = b; this.eb.length = j;
   }
   runScript(dt) {
-    if (this.waitFor) { this.waitMax -= dt; const busy = this.waitFor === 'boss' ? this.boss : this.enemies.some((e) => !e.ground && !e.def.wallish); if (busy && this.waitMax > 0) return; this.waitFor = null; this.wait = 0.4; }
+    if (this.waitFor) { this.waitMax -= dt; const busy = this.waitFor === 'boss' ? this.boss : this.waitFor === 'captain' ? this.captain && !this.captain.dead : this.enemies.some((e) => !e.ground && !e.def.wallish); if (busy && this.waitMax > 0) return; this.waitFor = null; this.wait = 0.4; }
     this.wait -= dt; let guard = 0;
     while (this.wait <= 0 && guard++ < 50) {
       const n = this.script.next(); if (n.done) { if (!this.boss && !this.picks.some((q) => q.k === 'secret')) { this.over = 'win'; this.magnet = true; this.p.inv = 99; this.emit('win', {}); } else this.wait = 0.5; return; }
-      const v = n.value; if (typeof v === 'number') this.wait += v; else if (v === 'clear') { this.waitFor = 'clear'; this.waitMax = 14; return; } else if (v === 'boss') { this.waitFor = 'boss'; this.waitMax = 400; return; }
+      const v = n.value; if (typeof v === 'number') this.wait += v; else if (v === 'clear') { this.waitFor = 'clear'; this.waitMax = 14; return; } else if (v === 'captain') { this.waitFor = 'captain'; this.waitMax = 75; return; } else if (v === 'boss') { this.waitFor = 'boss'; this.waitMax = 400; return; }
     }
   }
   stepPlayer(inp, dt) {

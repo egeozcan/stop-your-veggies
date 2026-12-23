@@ -26,17 +26,17 @@ export const FRONT = {
   flame: { name: 'Slash & Burn', type: 'fire', stat: [5, 3, 1], blurb: 'Traditional agricultural practice. Burns through whole ranks.', rate: () => 0.045, cost: (l) => 0.62 + l * 0.16,
     fire(S, p, l) { const w = 0.1 + l * 0.022; for (let i = 0; i < (l > 3 ? 2 : 1); i++) S.shot('flame', p.x + S.r.range(-0.2, 0.2), p.y + 1.5, U + S.r.range(-w, w), 25 + S.r.range(-2, 5) + l, 1.65 + l * 0.33, { r: 0.55, grow: 2.6 + l * 0.18, life: 0.5 + l * 0.035, pierce: 99, burn: 2 + l, tick: 0.12 }); if (p.n++ % 3 === 0) S.sfx('flame'); } },
   saw: { name: 'Mulcher Blades', type: 'blade', stat: [4, 4, 4], blurb: 'Lawn-tractor blades that ricochet off the edge of the fight.', rate: (l) => 0.5 - l * 0.02, cost: (l) => 3 + l * 0.75,
-    fire(S, p, l) { const n = l < 2 ? 1 : l < 4 ? 2 : l < 6 ? 3 : 4; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('saw', p.x + o * 1.1, p.y + 1.3, U - o * 0.3, 24, 5 + l * 0.8, { r: 0.85, pierce: 99, tick: 0.09, bounce: 1 + (l >> 1), life: 3 }); } S.sfx('saw'); } },
+    fire(S, p, l) { const n = l < 2 ? 1 : l < 4 ? 2 : l < 6 ? 3 : 4; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('saw', p.x + o * 1.1, p.y + 1.3, U - o * 0.3, 24, 6.5 + l * 1.25, { r: 0.85, pierce: 99, tick: 0.085, bounce: 1 + (l >> 1), life: 3 }); } S.sfx('saw'); } },
   arc: { name: 'Arc Weeder', type: 'shock', stat: [3, 5, 3], blurb: 'Finds its own target, then finds that target\'s friends.', rate: (l) => 0.2 - l * 0.006, cost: (l) => 1.8 + l * 0.5,
-    fire(S, p, l) { S.arc(p.x, p.y + 1.5, 3.7 + l * 1.05, 1 + l, 13 + l * 1.3, U, 1.05); S.sfx('arc'); } },
+    fire(S, p, l) { S.arc(p.x, p.y + 1.5, 8.5 + l * 2.4, 1 + l, 13 + l * 1.3, U, 1.05); S.sfx('arc'); } },
   lance: { name: 'Drought Lance', type: 'fire', stat: [5, 1, 5], blurb: 'A continuous beam of July. Drinks reactor output like water.', beam: true, cost: (l) => 17 + l * 4.6,
-    beamDef: (l) => ({ w: 0.42 + l * 0.1, dps: 44 + l * 17, burn: 3 + l }) },
+    beamDef: (l) => ({ w: 0.42 + l * 0.1, dps: 105 + l * 38, burn: 3 + l }) },
   rockets: { name: 'Locust Rockets', type: 'kinetic', stat: [4, 4, 3], blurb: 'Small, hungry and biblical. Homes on anything green.', rate: (l) => 0.34 - l * 0.012, cost: (l) => 2.6 + l * 0.66,
-    fire(S, p, l) { const n = 1 + l; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('rocket', p.x + o * 0.5, p.y + 0.6, U - o * 0.34, 15, 6.6 + l * 0.65, { r: 0.4, hom: 5.5, acc: 42, vmax: 38, splash: 1.7 + l * 0.12, life: 2.2 }); } S.sfx('rocket'); } },
+    fire(S, p, l) { const n = 1 + l; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('rocket', p.x + o * 0.5, p.y + 0.6, U - o * 0.34, 15, 8.6 + l * 0.75, { r: 0.4, hom: 5.5, acc: 42, vmax: 38, splash: 1.7 + l * 0.12, life: 2.2 }); } S.sfx('rocket'); } },
   frost: { name: 'First Frost', type: 'frost', stat: [3, 3, 4], blurb: 'Slows, then stops, then shatters. Frozen targets take +40% damage.', rate: (l) => 0.17 - l * 0.006, cost: (l) => 1.3 + l * 0.4,
-    fire(S, p, l) { const n = l < 3 ? 1 : l < 5 ? 3 : 5; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('ice', p.x + o * 0.4, p.y + 1.5, U - o * 0.11, 40, (n > 1 ? 4.4 : 7.6) + l * 0.75, { r: 0.42, cold: n > 1 ? 7 : 12, pierce: l > 3 ? 1 : 0 }); } S.sfx('ice'); } },
+    fire(S, p, l) { const n = l < 3 ? 1 : l < 5 ? 3 : 5; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('ice', p.x + o * 0.4, p.y + 1.5, U - o * 0.11, 40, (n > 1 ? 3.6 : 7.6) + l * 0.6, { r: 0.42, cold: n > 1 ? 7 : 12, pierce: l > 3 ? 1 : 0 }); } S.sfx('ice'); } },
   gamma: { name: 'Gamma Repeater', type: 'rad', stat: [5, 4, 3], blurb: 'What woke them up can put them down. Orbs irradiate everything near.', rate: (l) => 0.62 - l * 0.02, cost: (l) => 6 + l * 1.3,
-    fire(S, p, l) { const n = l < 4 ? 1 : 2; for (let i = 0; i < n; i++) S.shot('gamma', p.x + (n > 1 ? (i - 0.5) * 2 : 0), p.y + 1.6, U + (n > 1 ? (0.5 - i) * 0.12 : 0), 15, 7 + l * 1.5, { r: 0.75, aura: 3.6 + l * 0.35, tick: 0.12, auraDmg: (2.1 + l * 0.62) / (n > 1 ? 1.35 : 1), rad: 1, pierce: 99, life: 2.6 }); S.sfx('gamma'); } },
+    fire(S, p, l) { const n = l < 4 ? 1 : 2; for (let i = 0; i < n; i++) S.shot('gamma', p.x + (n > 1 ? (i - 0.5) * 2 : 0), p.y + 1.6, U + (n > 1 ? (0.5 - i) * 0.12 : 0), 15, 7 + l * 1.5, { r: 0.75, aura: 3.6 + l * 0.35, tick: 0.12, auraDmg: (3 + l * 0.85) / (n > 1 ? 1.5 : 1), rad: 1, pierce: 99, life: 2.6 }); S.sfx('gamma'); } },
 };
 export const REAR = {
   tail: { name: 'Tail Gun', type: 'kinetic', blurb: 'They come up behind you. They always come up behind you.', rate: () => 0.16, cost: (l) => 0.5 + l * 0.12, fire(S, p, l) { const n = Math.min(l, 3) + 1; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('tracer', p.x + o * 0.4, p.y - 1.2, -U + o * 0.13, 44, 3 + l * 0.7, { r: 0.35 }); } } },
@@ -49,7 +49,7 @@ export const REAR = {
 export const SIDE = {
   gnat: { name: 'Gnat Drone', type: 'kinetic', blurb: 'A spare gun with opinions.', rate: () => 0.18, cost: (l) => 0.35 + l * 0.1, fire(S, d, l) { S.shot('tracer', d.x, d.y + 0.6, U, 48, 2.6 + l * 0.95, { r: 0.35 }); } },
   wasp: { name: 'Wasp Pod', type: 'kinetic', blurb: 'Bursts of stinger missiles, reloads itself.', rate: (l) => 1.5 - l * 0.1, cost: (l) => 1.8 + l * 0.4, fire(S, d, l) { for (let i = 0; i < 1 + l; i++) S.shot('rocket', d.x, d.y, U + (i - l / 2) * 0.4, 13, 7 + l * 1.1, { r: 0.4, hom: 6, acc: 40, vmax: 36, splash: 1.5, life: 2.2 }); S.sfx('rocket'); } },
-  firefly: { name: 'Firefly', type: 'fire', blurb: 'Lights up the nearest target with a hot little beam.', rate: () => 0.1, cost: (l) => 0.35 + l * 0.12, fire(S, d, l) { S.zap(d, 11 + l, 1.7 + l * 0.55); } },
+  firefly: { name: 'Firefly', type: 'fire', blurb: 'Lights up the nearest target with a hot little beam.', rate: () => 0.1, cost: (l) => 0.35 + l * 0.12, fire(S, d, l) { S.zap(d, 11 + l, 2.6 + l * 0.75); } },
   mole: { name: 'Mole Bomber', type: 'kinetic', blurb: 'Carpet-bombs ground targets. Triple damage to anything rooted.', rate: (l) => 0.6 - l * 0.04, cost: (l) => 1 + l * 0.25, fire(S, d, l) { S.shot('bomb', d.x, d.y + 1.5, U, 11, 9 + l * 3.2, { r: 0.6, groundOnly: true, splash: 2.4, life: 0.75, boomEnd: true, gmul: 3 }); } },
   ladybug: { name: 'Ladybird', type: 'blade', blurb: 'Eats bullets like aphids. Point defence.', rate: (l) => 0.55 - l * 0.06, cost: (l) => 0.7 + l * 0.12, fire(S, d, l) { return S.intercept(d, 5 + l * 0.5, l > 3 ? 2 : 1); } },
   scarecrow: { name: 'Scarecrow Decoy', type: 'kinetic', blurb: 'Half of all aimed fire goes to him instead. He has never complained.', rate: () => 0.5, cost: () => 0.4, wide: 3.6, decoy: true, fire(S, d, l) { S.shot('tracer', d.x, d.y + 0.6, U, 44, 3 + l * 1.2, { r: 0.35 }); } },
@@ -64,4 +64,6 @@ export const SPECIAL = {
   plague: { name: 'Locust Plague', cd: 26, blurb: 'Thirty rockets, all at once, all annoyed.', use(S, p) { for (let i = 0; i < 30; i++) S.shot('rocket', p.x, p.y, (i / 30) * TAU, 13, 15 * S.st.dmg, { r: 0.45, hom: 7, acc: 38, vmax: 36, splash: 2, life: 3.4 }); S.emit('special', { k: 'plague' }); S.sfx('rocket'); } },
   winter: { name: 'Little Winter', cd: 34, blurb: 'Freezes the entire field solid for 4 s. Bring something sharp.', use(S, p) { S.clearBullets(true); for (const e of S.enemies) { e.frozen = Math.max(e.frozen || 0, e.boss ? 1.6 : 4); S.hurt(e, 30, 'frost'); } S.emit('special', { k: 'winter' }); S.sfx('winter'); } },
 };
+// Reactor strain, tuned in one place: a full level-5 build needs more than any reactor gives.
+export const DRAW = 1.4; for (const T of [FRONT, REAR, SIDE]) for (const w of Object.values(T)) { const c = w.cost; w.cost = (l) => c(l) * DRAW; }
 export const SLOTS = { front: FRONT, rear: REAR, left: SIDE, right: SIDE, special: SPECIAL };
