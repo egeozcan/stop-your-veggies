@@ -153,7 +153,7 @@ export class Sim {
     if (this.over === 'win' && this.endT > 1.8) { p.vy += dt * 30 * (this.endT - 1.8) * 6; p.vx *= 0.9; p.x += p.vx * dt; p.y += p.vy * dt; }
     else { p.x = clamp(p.x + p.vx * dt, -v.hw + 0.9, v.hw - 0.9); p.y = clamp(p.y + p.vy * dt, v.bot + 1.4, v.top - 2); }
     p.bank = damp(p.bank, clamp(p.vx / 20, -1, 1), 9, dt); p.recoil = Math.max(0, p.recoil - dt * 6);
-    if (p.inv > 0) p.inv -= dt; if (p.dome > 0) p.dome -= dt; if (this.over === 'win') { p.beam = 0; return; }
+    if (p.inv > 0) p.inv -= dt; if (p.dome > 0) p.dome -= dt; if (this.over === 'win') { p.beam = 0; for (const s of p.side) if (s) { s.x = damp(s.x, p.x + s.s * (s.def.wide || 2.5), 11, dt); s.y = damp(s.y, p.y - 0.5, 14, dt); } return; }
     // reactor: weapons and shield recharge share one energy pool
     const reg = st.energyRegen * (st.fast && p.energy > st.energyMax * 0.7 ? 1.15 : 1); p.energy = Math.min(st.energyMax, p.energy + reg * dt);
     p.shieldWait -= dt; if (p.shieldWait <= 0 && p.shield < st.shieldMax && p.energy > 6) { const g = Math.min(st.shieldRegen * dt, st.shieldMax - p.shield); p.shield += g; p.energy -= g * 0.7; }
