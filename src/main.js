@@ -1,0 +1,91 @@
+import '@fontsource/alfa-slab-one/latin-400.css'; import '@fontsource/barlow-condensed/latin-500.css'; import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css'; import '@fontsource/special-elite/latin-400.css'; import '@fontsource/big-shoulders-stencil/latin-800.css';
+import './ui/style.css';
+import { Stage } from './render/stage.js';
+import { View } from './render/view.js';
+import { Diorama, dioTex } from './render/diorama.js';
+import { Snaps } from './render/snaps.js';
+import { COMMON_TEX, texFor } from './render/ground.js';
+import { Input } from './core/input.js';
+import { unlock, sfx, music, hush, duck } from './core/audio.js';
+import { settings, saveSettings, newSave, load, store, bank } from './core/save.js';
+import { Sim } from './sim/sim.js';
+import { FRONT, REAR, SIDE } from './sim/weapons.js';
+import { LEVEL, WORLDS, isOpen } from './sim/levels.js';
+import { computeStats } from './sim/upgrades.js';
+import { BRIEF, DEBRIEF, NOTES, CHOICE } from './story/story.js';
+import { Screens } from './ui/screens.js';
+import { Hud } from './ui/hud.js';
+import { damp } from './core/math.js';
+const $ = (id) => document.getElementById(id), STEP = 1 / 60, url = new URLSearchParams(location.search);
+const RANGE = { id: 'range', world: 'w1', name: 'Range', hp: 1, rate: 0.01, speed: 7, terrain: { shape: 'farm', seed: 31, river: 4, water: -2.6 }, look: { biome: 'farm', time: 'day' }, *script(L) { let i = 0; const q = { g: [], time: 9 }; for (;;) { L.hold(['onion', 'eggplant', 'corn'][i % 3], [i % 2 ? 0.45 : -0.45], { ...q, y: 0.62, hpX: 4 }); yield 1; L.line('radish', 5, { stag: 1, spd: 5, w: 0.8 }); yield 2.2; yield* L.stream('radish', 'sweep', 6, { gap: 0.25, mir: i % 2 }); yield 2.4; L.hold('tomato', [-0.5, 0, 0.5], { ...q, time: 6, stag: 1, y: 0.45, death: null }); yield 3.4; i++; } } };
+class App {
+  constructor() { this.mode = 'none'; this.last = 0; this.acc = 0; this.slow = 0; this.fade = 1; this.fadeT = 0; this.sfx = sfx; if (url.get('q')) { settings.quality = url.get('q'); settings.autoQ = false; } }
+  async boot() {
+    const st = (this.stage = new Stage($('c'), settings.quality)); st.onresize = () => this.resized(); this.input = new Input($('c'), st); this.ui = new Screens($('ui'), this); this.hud = new Hud($('hud'), this); this.snaps = new Snaps(st);
+    addEventListener('resize', () => { clearTimeout(this.rz); this.rz = setTimeout(() => st.resize(), 120); }); document.addEventListener('visibilitychange', () => { hush(); if (document.hidden && this.mode === 'game') this.pause(); }); for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, unlock, { passive: true }); const bar = $('bootbar'); await Promise.all([st.loadTextures([...COMMON_TEX, ...texFor('autumn')], (k) => { bar.style.width = 8 + k * 84 + '%'; }), document.fonts.ready]); { const p = { S: 1, st, buildPicks: View.prototype.buildPicks }; p.buildPicks(); this.snaps.pick = p.pick; for (const k in p.pick) st.scene.remove(p.pick[k]); } this.save = load();
+    await this.toTitle(true); bar.style.width = '100%'; $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 600); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
+  }
+  /* ---------- scenes ---------- */
+  drop() { if (this.view) this.view.dispose(); if (this.dio) this.dio.dispose(); this.view = this.dio = this.sim = null; this.stage.cam.clearViewOffset(); this.stage.layout(); this.mode = 'none'; this.input.on = false; document.body.style.cursor = ''; }
+  async black(fn) { this.fadeT = 1; if (this.running) await new Promise((r) => setTimeout(r, 260)); this.fade = 1; await fn(); this.fadeT = 0; }
+  async diorama(id) { const s = this.save; await this.black(async () => { await this.stage.loadTextures(texFor(dioTex(id))); this.drop(); this.dio = new Diorama(this.stage, id, s?.lo, s?.livery); this.mode = 'dio'; }); }
+  async toTitle() { this.ui.clear(); this.hud.hide(); this.save = load(); music('title'); await this.diorama('title'); this.ui.title(); }
+  async begin(diff) { this.save = newSave(diff); store(this.save); this.ui.clear(); await this.ui.intro(); this.ui.sel = '1-1'; this.ui.vb = null; await this.toHub('map'); }
+  async play(s) { this.save = s; const open = Object.keys(LEVEL).filter((k) => isOpen(s, k) && !s.done[k] && !LEVEL[k].secret); this.ui.sel = open[0] || '7-3'; await this.toHub('map'); }
+  async toHub(tab) { this.ui.clear(); this.hud.hide(); music('hangar'); duck(1); await this.black(async () => { await this.stage.loadTextures(texFor('farm')); this.drop(); }); this.ui.hub(tab); }
+  /** live weapon range behind the workshop */
+  range(on) {
+    if (!on) { if (this.mode === 'range') this.drop(); return; } if (this.mode === 'range') return; this.drop(); const st = this.stage; st.view.hw = 9; const v = { hw: 9, top: 12.5, bot: -11 }; this.sim = new Sim({ level: RANGE, loadout: structuredClone(this.save.lo), view: v, seed: 4 }); this.view = new View(st, this.sim, { livery: this.save.livery, shake: 0.2, flash: 0.3 }); this.view.ground.update(0, true); this.mode = 'range'; this.dps = 0; this.dmgAcc = 0; const S = this.sim, h0 = S.hurt.bind(S); S.damage = () => false; S.hurt = (e, n, t, s) => { const b = e.hp; h0(e, n, t, s); this.dmgAcc += Math.max(0, Math.min(b, b - e.hp)); }; for (let i = 0; i < 200; i++) { S.step({ dx: 0, dy: 0, fire: true }); S.events.length = 0; } this.dmgAcc = 0;
+  }
+  refit(lo) { const V = this.view, S = this.sim; if (this.mode !== 'range') return; S.lo = lo; S.st = computeStats(lo); const p = S.p; p.side = [S.mkSide(lo.left, -1), S.mkSide(lo.right, 1)]; for (const s of p.side) if (s) s.y = p.y; p.energy = S.st.energyMax; p.spMax = S.st.spCd; p.sp = 0; p.orbit = 0; S.pb.length = 0; V.refit(this.save.livery); this.dps = 0; }
+  frameRange(el) { this.rangeEl = el; this.placeRange(); }
+  placeRange() { const el = this.rangeEl; if (this.mode !== 'range' || !el || !el.isConnected) return; const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, st = this.stage, vis = (2 * st.D * Math.tan((st.cam.fov * Math.PI) / 360)), px = H / vis, want = Math.min(r.width / 21, r.height / 26), k = Math.max(0.3, Math.min(1.15, want / px)); st.cam.setViewOffset(W * k, H * k, (W * k) / 2 - (r.left + r.width / 2), (H * k) / 2 - (r.top + r.height / 2), W, H); }
+  async sortie(id) {
+    const L = LEVEL[id], s = this.save; this.level = id; const first = !s.seen['b' + id]; if (BRIEF[id].l && (first || !s.done[id])) await this.ui.talk(BRIEF[id].l); s.seen['b' + id] = 1; store(s); await this.launch(id);
+  }
+  async launch(id, retry) {
+    const L = LEVEL[id], s = this.save, W = WORLDS.find((w) => w.id === L.world); sfx('launch'); this.ui.clear(); music(L.mus); if (settings.autoQ && this.wantQ) { settings.quality = this.wantQ; this.wantQ = null; saveSettings(); this.setQuality(); }
+    await this.black(async () => { await this.stage.loadTextures(texFor(L.look.biome)); this.drop(); this.start(L, retry); }); this.hud.toast(L.name, W.place); this.avg = 16; this.nf = 0;
+  }
+  start(L) { const s = this.save, st = this.stage; st.resize(); this.sim = new Sim({ level: L, loadout: structuredClone(s.lo), difficulty: s.diff, view: { ...st.view }, seed: (Math.random() * 1e6) | 0 }); this.view = new View(st, this.sim, { livery: s.livery, shake: settings.shake, flash: settings.flash }); this.view.ground.update(0, true); this.hud.build(this.sim); this.input.reset(); this.input.on = true; this.mode = 'game'; this.paused = false; this.acc = 0; this.ended = false; if (matchMedia('(pointer: fine)').matches) document.body.style.cursor = 'crosshair'; this.warm(); }
+  /** compile shaders and build enemy meshes behind the black, so nothing hitches mid-fight */
+  warm() { try { this.stage.r.compile(this.stage.scene, this.stage.cam); } catch { /* optional */ } }
+  pause() { if (this.mode !== 'game' || this.paused || this.sim.over) return; this.paused = true; this.input.on = false; duck(0.35); document.body.style.cursor = ''; this.ui.pause(); }
+  resume() { if (!this.paused) return; this.paused = false; this.input.reset(); this.input.on = true; duck(1); this.view.opt.shake = settings.shake; this.view.shakeK = settings.shake; this.view.opt.flash = settings.flash; }
+  async abandon() { this.paused = false; bank(this.save, this.sim, false); await this.toHub('map'); }
+  async finish() {
+    const S = this.sim, s = this.save, id = S.level.id; this.ended = true; this.input.on = false; document.body.style.cursor = ''; const won = S.over === 'win', b = bank(s, S, won); this.hud.hide(); duck(won ? 0.6 : 0.35);
+    if (!won) { const r = await this.ui.dead(S, b); if (r === 'retry') return this.launch(id, true); return this.toHub(r); }
+    await this.ui.results(S, b); if (id === '7-3') return this.finale(); if (b.first && DEBRIEF[id]) await this.ui.talk(DEBRIEF[id]); const nx = (LEVEL[id].next || []).find((n) => !s.done[n] && isOpen(s, n)); if (nx) this.ui.sel = nx; else { const o = Object.keys(LEVEL).find((k) => isOpen(s, k) && !s.done[k] && !LEVEL[k].secret); if (o) this.ui.sel = o; } await this.toHub('map');
+  }
+  async finale() { const s = this.save; music('hangar'); await this.ui.talk(CHOICE.l); const need = 170, notes = 12, ok = s.crew >= need && s.notes.length >= notes; const k = await this.ui.choice(ok, `Al needs more people who remember why it matters, and more of the story. Freed ${s.crew} of ${need} people, found ${s.notes.length} of ${notes} papers.`); if (!s.ends.includes(k)) s.ends.push(k); store(s); music(k === 'graft' ? 'title' : 'hangar'); await this.ui.ending(k); await this.toHub('map'); }
+  setQuality() { const st = this.stage; st.setQuality(settings.quality); if (this.mode === 'range') this.placeRange(); }
+  resized() { if (this.mode === 'game') { const S = this.sim; Object.assign(S.view, this.stage.view); this.hud.build(S); this.stage.updateSun(0, this.stage.portrait ? 34 : 40, this.stage.portrait ? -10 : -6); } else if (this.mode === 'range') this.placeRange(); if (this.ui && this.ui.key === 'hub') { clearTimeout(this.hz); this.hz = setTimeout(() => this.ui.key === 'hub' && !document.querySelector('.modal,.dlg') && this.ui.hub(), 160); } }
+  /* ---------- view callbacks ---------- */
+  hurt() { if (navigator.vibrate) try { navigator.vibrate(18); } catch { /* no */ } }
+  bossDown(e) { this.hud.toast(`${e.def.name} is down`); duck(0.5); setTimeout(() => duck(1), 2600); }
+  taunt(say, e) { const [w, t] = Array.isArray(say) ? say : [e.def.who, say]; this.hud.say(w, t, true); }
+  pick(e) { if (e.k === 'note') this.hud.toast('Paper recovered', NOTES[e.note] ? NOTES[e.note].h : ''); else if (e.k === 'secret') this.hud.toast('Coordinates found', 'A hidden sortie is on the map'); else if (e.k === 'fert') this.hud.toast('Fertiliser', 'Weapons up one level for this sortie'); else if (e.k === 'repair') this.hud.toast('Repairs'); }
+  rescue(e) { this.resc = (this.resc || 0) + 1; }
+  event(e) {
+    switch (e.t) { case 'say': this.hud.say(e.who, e.text); break; case 'spawn': if (this.mode === 'game') { const k = e.e.type; if (!this.save.seen[k]) this.save.seen[k] = 1; } break; case 'warnrear': this.hud.toast('Behind you', '', true); break; case 'warnboss': this.hud.toast('Something large', 'Approaching from the north', true); music('boss'); break; case 'lowarmor': sfx('alarm'); if (!this.sim._low) { this.sim._low = 1; this.hud.say('tiller', 'Armour\'s nearly gone, Captain. *Dodge* something.'); } break; case 'laststand': this.hud.toast('Dead man\'s switch', '', true); break; case 'win': this.hud.toast('Sector cleared'); break; }
+  }
+  /* ---------- loop ---------- */
+  loop(now) {
+    this.running = true; requestAnimationFrame((t) => this.loop(t)); let dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000)); this.last = now; if (Math.abs(dt - STEP) < 0.003) dt = STEP; this.tick(dt, now);
+  }
+  tick(dt) {
+    const st = this.stage, S = this.sim; this.fade = this.fadeT > this.fade ? Math.min(1, this.fade + dt * 4.2) : Math.max(this.fadeT, this.fade - dt * 2.2); st.fin.fade.value = this.fade; if (this.fade >= 1 && this.mode === 'none') return;
+    if (this.mode === 'game') {
+      if (this.input.esc()) { this.input.end(); if (!this.paused && !S.over) { this.pause(); return; } } if (this.paused) { this.input.end(); return st.render(); }
+      if (!this.ended) { const inp = this.bot ? this.bot(S) : this.input.read(S); this.acc += dt; let n = 0; while (this.acc >= STEP - 1e-5 && n++ < 4) { S.step(inp); inp.special = false; if (inp.dx === undefined) inp.dx = 0; this.acc -= STEP; } if (n >= 4) this.acc = 0; this.view.focus = settings.hitbox || inp.focus; } else { S.step({ dx: 0, dy: 0 }); }
+      this.view.frame(dt, this); if (!this.ended) { this.hud.update(S, dt); if ((S.over === 'win' && S.endT > 3.4) || (S.over === 'dead' && S.endT > 2.4)) this.finish(); } st.render(); this.input.end(); this.auto(dt);
+    } else if (this.mode === 'range') { const t = S.t, p = S.p; this.acc += dt; let n = 0; while (this.acc >= STEP - 1e-5 && n++ < 4) { S.step({ dx: Math.cos(t * 0.9) * 0.62, dy: Math.cos(t * 0.63) * 0.22 + (p.y < -7.5 ? 0.3 : p.y > -4.5 ? -0.3 : 0), fire: true, special: p.sp >= p.spMax, ptr: null }); this.acc -= STEP; if (S.eb.length) S.eb.length = 0; for (const e of S.enemies) e.free = true; S.picks.length = Math.min(S.picks.length, 30); } if (n >= 4) this.acc = 0; this.dps = damp(this.dps, this.dmgAcc / dt, 0.6, dt); this.dmgAcc = 0; this.view.frame(dt, { sfx() {}, hurt() {}, bossDown() {}, taunt() {}, pick() {}, rescue() {}, event() {} }); st.render(); if ((this.mt = (this.mt || 0) + dt) > 0.2) { this.mt = 0; this.ui.meterUpdate(this.dps, loadOf(S.lo, S), S.st.energyRegen); } }
+    else if (this.mode === 'dio') { this.dio.frame(dt); this.dio.render(); }
+  }
+  /** hold the frame rate: shrink the picture first, then drop a quality tier at the next take-off */
+  auto(dt) { if (!settings.autoQ) return; this.nf++; if (this.nf < 90) return; this.avg += (dt * 1000 - this.avg) * 0.02; const st = this.stage; if (this.nf % 90 === 0) { const sc = st.scale || 1; if (this.avg > 21 && sc > 0.62) { st.scale = sc * 0.86; const v = { ...st.view }; st.resize(); this.avg = 17; if (st.scale < 0.76 && settings.quality !== 'low') this.wantQ = settings.quality === 'high' ? 'mid' : 'low'; } } }
+}
+const loadOf = (lo, S) => { const l = (id) => lo.levels[id] || 1, per = (d, id) => (d ? d.cost(l(id)) / (d.rate ? d.rate(l(id)) * S.st.rate : 1) : 0); return per(FRONT[lo.front], lo.front) + per(REAR[lo.rear], lo.rear) + per(SIDE[lo.left], lo.left) + per(SIDE[lo.right], lo.right); };
+const app = new App(); if (import.meta.env.DEV || url.has('debug')) window.__game = app;
+app.boot().catch((e) => { console.error(e); $('bootmsg').textContent = 'Could not start: ' + (e.message || e) + '. This game needs WebGL 2.'; });

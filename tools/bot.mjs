@@ -3,16 +3,8 @@ import { Sim, DT } from '../src/sim/sim.js';
 import { LEVELS, LEVEL } from '../src/sim/levels.js';
 import { NODES, NODE, newLoadout, unlockCost, levelCost, canUnlock, afford, pay, TIER_CREW, defOf } from '../src/sim/upgrades.js';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true; };
-export function botInput(S, skill = 1) {
-  const p = S.p, v = S.view; const opts = [[0, 0]]; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; opts.push([Math.cos(a), Math.sin(a)]); if (i % 2) opts.push([Math.cos(a) * 0.5, Math.sin(a) * 0.5]); }
-  const near = S.eb.filter((b) => Math.hypot(b.x - p.x, b.y - p.y) < 11); const solid = S.enemies.filter((e) => !e.ground && !e.dead && Math.hypot(e.sx - p.x, e.sy - p.y) < 12);
-  let tx = 0, ty = v.bot * 0.55, best = null, bs = 1e9; for (const e of S.enemies) { if (e.dead || e.sy < p.y + 2 || e.sy > v.top) continue; const s = Math.abs(e.sx - p.x) * 1 + (e.boss ? -3 : 0) + (e.isPart ? -2 : 0) + (e.ground ? 2 : 0) + (v.top - e.sy) * -0.05; if (s < bs) { bs = s; best = e; } } if (best) tx = best.sx;
-  let pk = null, pd = 7; for (const q of [...S.picks, ...S.balloons]) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < pd && q.y < v.top * 0.2) { pd = d; pk = q; } } if (pk) { tx = pk.x; ty = Math.min(pk.y, v.top * 0.1); }
-  const sp = S.st.speed; let bestS = -1e9, bo = opts[0];
-  for (const o of opts) { let sc = 0; for (const h of [0.12, 0.25, 0.42, 0.62]) { const x = Math.max(-v.hw + 1, Math.min(v.hw - 1, p.x + o[0] * sp * h)), y = Math.max(v.bot + 1.4, Math.min(v.top - 2, p.y + o[1] * sp * h)); for (const b of near) { const d = Math.hypot(b.x + b.vx * h - x, b.y + b.vy * h - y) - b.r - 0.42; if (d < 0.9) sc -= (d < 0.1 ? 60 : (0.9 - d) * 14) / (1 + h); } for (const e of solid) { const d = Math.hypot(e.sx + (e.vx2 || 0) * h - x, e.sy - y) - (e.def.wide || e.r) - 0.5; if (d < 1.4) sc -= d < 0.2 ? 70 : (1.4 - d) * 12; } for (const b of S.ebeams) { if (b.x == null) continue; const c = Math.cos(b.a + b.rot * h), s = Math.sin(b.a + b.rot * h), dx = x - b.x, dy = y - b.y; if (dx * c + dy * s > 0 && Math.abs(-dx * s + dy * c) < b.w * 0.5 + 1 && b.t + h > b.warn - 0.3) sc -= 45; } for (const l of S.lobs) if (l.T - l.t < h + 0.45 && Math.hypot(l.x - x, l.y - y) < l.rad + 0.7) sc -= 35; if (h === 0.42) { sc -= Math.abs(x - tx) * 1.1 + Math.abs(y - ty) * 0.8; if (Math.abs(x) > v.hw - 2.5) sc -= 3; } } if (sc > bestS) { bestS = sc; bo = o; } }
-  if (S.r() > skill) bo = S.bo || bo; S.bo = bo;
-  const danger = near.length > 26 || p.armor < S.st.armorMax * 0.4 || S.boss; return { dx: bo[0], dy: bo[1], fire: true, special: danger, ptr: null };
-}
+import { botInput } from '../src/sim/autopilot.js';
+export { botInput };
 export function play(id, lo, difficulty = 'perennial', seed = 1, skill = 1, maxT = 900) {
   const S = new Sim({ level: LEVEL[id], loadout: structuredClone(lo), difficulty, seed }); let inp = null, i = 0, peakB = 0, peakE = 0, dry = 0;
   while (S.t < maxT && !(S.over && S.endT > 4)) { if (i++ % 4 === 0) inp = botInput(S, skill); S.step(inp); S.events.length = 0; peakB = Math.max(peakB, S.eb.length); peakE = Math.max(peakE, S.enemies.length); if (S.p.dry > 0) dry++; if (!Number.isFinite(S.p.x + S.p.energy)) throw new Error('NaN in ' + id); }
