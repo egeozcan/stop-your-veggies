@@ -31,7 +31,7 @@ export class Ground {
         ca=mix(ca,texture2D(a,uv2).rgb,.35);
         float wb=clamp(vSp.x*1.35+(nb.z-na.z)*.55*step(.02,vSp.x)-.12,0.,1.); wb=smoothstep(.3,.62,wb); float wc=smoothstep(.3,.6,clamp(vSp.y*1.4+(nc.z-na.z)*.5*step(.02,vSp.y)-.12,0.,1.));
         ca*=uGn.x; cb*=uGn.y*uSoil; cc*=uGn.z*uSoil; vec3 col=mix(mix(ca,cb,wb),cc,wc); col=mix(vec3(dot(col,vec3(.3,.6,.1))),col,.88); vec3 nn=mix(mix(na,nb,wb),nc,wc); gN=vec3(nn.xy*2.-1.,1.); col*=vColor.rgb*(.72+.36*mac+.24*mac2); gR=.93; gW=0.;
-        if(uCity>.5){ // avenues every 17, streets every 21: tarmac, kerbs, paint, crossings
+        if(uCity>.5&&uCity<1.5){ // avenues every 17, streets every 21: tarmac, kerbs, paint, crossings
           vec2 b=vec2(17.,21.), p=vec2(vP.x,-vP.z), f=mod(p,b), e=min(f,b-f); float ex=e.x, ez=e.y, ed=min(ex,ez), aa=.05; float road=1.-smoothstep(2.6-aa,2.6+aa,ed), wear=texture2D(wn,vP.xz*.09).b, kb=smoothstep(2.6,2.66,ed)*(1.-smoothstep(2.84,2.9,ed));
           vec3 tar=vec3(.115,.125,.14)*(.75+.6*wear); tar=mix(tar,vec3(.05),smoothstep(.62,.7,texture2D(wn,vP.xz*.031+.2).b)*.5); bool av=ex<ez; float u=av?ex:ez, v=av?p.y:p.x, cr=av?ez:ex; float inx=step(cr,2.6); // inside a junction
           float line=(1.-smoothstep(.05,.09,abs(u-.16)))*(av?1.:0.)*(1.-inx); vec3 yl=vec3(.85,.6,.12); tar=mix(tar,yl,line*smoothstep(.25,.5,wear)*.9);
@@ -39,6 +39,12 @@ export class Ground {
           float cw=step(2.75,cr)*step(cr,3.75)*step(.5,fract(u*1.15+.25)); tar=mix(tar,vec3(.82),cw*smoothstep(.28,.5,wear)*.85);
           vec3 lot=col*vec3(.62,.6,.56); float walk=1.-smoothstep(3.5,3.56,ed); vec2 sl=abs(fract(p*.9)-.5); vec3 pav=vec3(.52,.5,.46)*(.8+.4*wear)*(1.-.28*step(.46,max(sl.x,sl.y))); vec3 cit=mix(lot,pav,walk); cit=mix(cit,vec3(.68,.65,.6),kb); cit=mix(cit,tar,road);
           float my=smoothstep(.45,.8,wb*(.35+.65*texture2D(wn,vP.xz*.023).b)*1.5); col=mix(cit,cb*vec3(1.05,1.,.9),my*(.35+.45*(1.-road))); }
+        if(uCity>1.5){ // the gallery floor: marble in diamonds, brass inlay, what is left of the carpet
+          vec2 p=vec2(vP.x,-vP.z); float ax=abs(p.x), wr=texture2D(wn,vP.xz*.07).b, vn=texture2D(wn,vP.xz*.19+wr*.1).b; vec2 d=vec2(p.x+p.y,p.x-p.y)*.27, fd=abs(fract(d)-.5); float ck=mod(floor(d.x)+floor(d.y),2.), gr=smoothstep(.475,.49,max(fd.x,fd.y));
+          vec3 mb=mix(vec3(.66,.62,.56),vec3(.15,.21,.2),ck); mb*=.82+.4*vn; mb=mix(mb,mb*1.35+.05,smoothstep(.02,.0,abs(vn-.5))*.6); mb=mix(mb,vec3(.5,.36,.14),gr*.7);
+          float bd=1.-smoothstep(.06,.1,min(abs(ax-9.4),abs(ax-10.2))); vec3 bdc=mix(mb,vec3(.42,.14,.13)*(.8+.5*vn),step(9.4,ax)*step(ax,10.2)); bdc=mix(bdc,vec3(.95,.66,.2),bd);
+          float torn=smoothstep(.30,.36,texture2D(wn,vP.xz*.021+.13).b+.12*wr), cp=(1.-smoothstep(2.5,2.56,ax))*torn; vec3 cpt=vec3(.5,.05,.09)*(.75+.5*wr); cpt=mix(cpt,vec3(.85,.6,.2),step(2.05,ax)*step(ax,2.25)); vec2 lz=vec2(p.x,mod(p.y,5.)-2.5); cpt=mix(cpt,vec3(.8,.55,.2),(1.-smoothstep(.05,.1,abs(length(lz)-1.1)))*.8); bdc=mix(bdc,cpt,cp);
+          float ms=smoothstep(.55,.74,texture2D(wn,vP.xz*.021+.6).b); bdc=mix(bdc,ca*vec3(.75,1.,.6),ms*.85); float in_=1.-smoothstep(14.3,14.5,ax); col=mix(col,bdc,in_); gR=mix(gR,mix(.22,.9,max(ms,cp)),in_); gN=mix(gN,vec3(gN.xy*.1,1.),in_*(1.-ms)); }
         float cs=texture2D(wn,(vP.xz+vec2(uTime*1.3,uTime*.9))*.0105).b*.6+texture2D(wn,(vP.xz+vec2(-uTime*.6,uTime*1.1))*.021).b*.4; float shade=mix(1.,smoothstep(.34,.62,cs)*.62+.42,uCl);
         float dep=uWat-vSp.z; if(uWat>-900.&&dep>-.25){ float n0=texture2D(wn,vP.xz*.05+uTime*.012).b; float sh=smoothstep(-.12,.05,dep+(n0-.5)*.12); vec3 n1=texture2D(wn,vP.xz*.07*uWk+vec2(uTime*.018,uTime*.026)).xyz*2.-1.; vec3 n2=texture2D(wn,vP.xz*.13*uWk-vec2(uTime*.03,uTime*.012)).xyz*2.-1.; vec3 wc2=mix(uWs,uWd,smoothstep(0.,2.6,dep)); wc2=mix(col*uWs*2.6,wc2,smoothstep(0.,.9,dep)); float foam=smoothstep(.55,.0,abs(dep-.12-.1*sin(uTime*1.1+n0*9.)))*smoothstep(.45,.75,n0+n1.x*.4)*uFm; foam+=smoothstep(.62,.95,n0*.6+n1.y*.5+n2.x*.4)*.35*step(1.3,uWk); wc2=mix(wc2,vec3(.85,.92,.9),clamp(foam,0.,1.)); col=mix(col*.6,wc2,sh); gN=mix(gN,vec3((n1.xy+n2.xy)*.42*min(uWk,1.2),1.),sh); gR=mix(.6,.2+foam*.6,sh); gW=sh; }
         diffuseColor.rgb=col*shade;`)

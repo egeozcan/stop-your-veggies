@@ -14,7 +14,7 @@ import { Sim } from './sim/sim.js';
 import { FRONT, REAR, SIDE, COMBOS } from './sim/weapons.js';
 import { LEVEL, WORLDS, isOpen, tempo } from './sim/levels.js';
 import { computeStats, kitCost, afford, pay } from './sim/upgrades.js';
-import { BRIEF, DEBRIEF, SCENES, NOTES, CHOICE, GRAFT } from './story/story.js';
+import { BRIEF, DEBRIEF, debrief, SCENES, NOTES, CHOICE, GRAFT } from './story/story.js';
 import { Screens } from './ui/screens.js';
 import { Hud } from './ui/hud.js';
 import { damp } from './core/math.js';
@@ -61,11 +61,11 @@ class App {
   async finish() {
     const S = this.sim, s = this.save, id = S.level.id; this.ended = true; this.input.on = false; document.body.style.cursor = ''; const won = S.over === 'win', b = bank(s, S, won); this.hud.hide(); duck(won ? 0.6 : 0.35);
     if (won) s.kit = s.kitFor = null; store(s); if (!won) { const r = await this.ui.dead(S, b); if (r === 'boss') return this.launch(id, true, S.cp); if (r === 'retry') return this.launch(id, true); return this.toHub(r); }
-    await this.ui.results(S, b); if (b.first && DEBRIEF[id]) { this.ui.clear(); music('hangar'); duck(1); if (SCENES[id]) for (const [d, t] of SCENES[id]) if (!(await this.ui.panel(d, '', t))) break; this.ui.clear(); await this.diorama(+id[2] === 3 || id === '1-1' ? 'deck' : 'dock'); await this.ui.talk(DEBRIEF[id]); } const nx = (LEVEL[id].next || []).find((n) => !s.done[n] && isOpen(s, n)); if (nx) this.ui.sel = nx; else { const o = Object.keys(LEVEL).find((k) => isOpen(s, k) && !s.done[k] && !LEVEL[k].secret); if (o) this.ui.sel = o; } await this.toHub('map');
+    await this.ui.results(S, b); if (b.first && DEBRIEF[id]) { this.ui.clear(); music('hangar'); duck(1); if (SCENES[id]) for (const [d, t] of SCENES[id]) if (!(await this.ui.panel(d, '', t))) break; this.ui.clear(); await this.diorama(+id[2] === 3 || id === '1-1' ? 'deck' : 'dock'); await this.ui.talk(debrief(id, s)); } const nx = (LEVEL[id].next || []).find((n) => !s.done[n] && isOpen(s, n)); if (nx) this.ui.sel = nx; else { const o = Object.keys(LEVEL).find((k) => isOpen(s, k) && !s.done[k] && !LEVEL[k].secret); if (o) this.ui.sel = o; } await this.toHub('map');
   }
   /** the last decision: the guns stop, the scene holds, and nobody is in a hurry */
   async decide() {
-    const S = this.sim, s = this.save; this.ended = true; this.input.on = false; document.body.style.cursor = ''; this.hud.hide(); music('title'); duck(0.55); S.over = 'win'; const b = bank(s, S, true); this.ui.clear(); await this.diorama('open'); await this.ui.talk(CHOICE.l); const ok = this.canGraft();
+    const S = this.sim, s = this.save; this.ended = true; this.input.on = false; document.body.style.cursor = ''; this.hud.hide(); music('title'); duck(0.55); S.over = 'win'; const b = bank(s, S, true); s.kit = s.kitFor = null; store(s); this.ui.clear(); await this.diorama('open'); await this.ui.talk(CHOICE.l); const ok = this.canGraft();
     const k = await this.ui.decide(ok, `He asked for ${GRAFT.crew} people and ${GRAFT.notes} papers. He has ${s.crew} and ${s.notes.length}.`); sfx(k === 'graft' ? 'free' : 'emp'); await this.finale(k, S, b);
   }
   canGraft() { const s = this.save; return s.crew >= GRAFT.crew && s.notes.length >= GRAFT.notes; }

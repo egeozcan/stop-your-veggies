@@ -52,6 +52,15 @@ const S = {
     r.h = fbm2(x * 0.02, s * 0.01, 2, o.seed) * 0.6; r.b = walk; r.c = 0; const basin = kind === 0 && d < 3.4; if (basin) { r.h = -2.4; r.b = 0; } r.pool = basin ? 1 : 0;
     r.bed = !walk && !basin ? (d < 4.4 ? 1 : ax > 18 && ax < 32 ? 2 : 3) : 0; r.gk = kind;
   },
+  hall(x, s, o, r) { // a gallery 28 wide, lawns outside it
+    const ax = Math.abs(x); r.h = ax < 14.6 ? 0 : -0.5 + fbm2(x * 0.03, s * 0.03, 2, o.seed) * 0.5; r.b = ax < 14.6 || Math.abs(ax - 19.5) < 1 ? 1 : 0; r.c = 0; r.lane = 0;
+  },
+  canal(x, s, o, r) { // the Grand Canal: a long water with a cross arm every 96
+    const ax = Math.abs(x), l = 96, v = s - Math.floor(s / l) * l, dv = Math.abs(v - l / 2), wat = ax < 7.8 || dv < 7 || Math.hypot(ax, dv) < 11.5; r.pool = wat || dv < 8.4 ? 1 : 0; r.h = wat ? -3.4 : 0.1; r.b = !wat && (ax < 13 || dv < 10 || (ax - 13) % 7.2 > 5.9) ? 1 : 0; r.c = 0;
+  },
+  harbor(x, s, o, r) { // Manhattan on the right, the East River on the left
+    S.city(x, s, o, r); const c = -3.6 + 0.4 * Math.sign(Math.sin(s * 0.21)); if (x < c) { r.h = -4; r.b = r.c = 0; r.street = r.lane = 0; }
+  },
   rings(x, s, o, r) {
     // Garden No. 9: the original gamma garden. Concentric crop rings around a (moving) source.
     const l = 220, k = Math.floor(s / l), ps = (k + 0.5) * l, px = (hashf(k, 4, o.seed) - 0.5) * 20, d = Math.hypot(x - px, s - ps), q = d / 7.5, f = q - Math.floor(q), path = 1 - smooth(0.07, 0.11, Math.min(f, 1 - f));
