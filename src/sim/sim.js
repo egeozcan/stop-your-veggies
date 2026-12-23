@@ -2,7 +2,8 @@
 import { TRICKS } from './officers.js';
 import { landmarks } from './lands.js';
 import { TAU, clamp, lerp, sat, rng, angDiff, spline, damp } from '../core/math.js';
-import { ENEMIES, BK } from './enemies.js';
+import { KIT } from './upgrades.js';
+import { ENEMIES, BK, MANNER } from './enemies.js';
 import { FRONT, REAR, SIDE, SPECIAL, WEAK } from './weapons.js';
 import { BOSSES } from './bosses.js';
 import { makePhrases } from './phrases.js';
@@ -14,9 +15,9 @@ export const DT = 1 / 60;
 export const DIFF = {
   seedling:    { name: 'Seedling',    hp: 0.82, dmg: 0.7, rate: 0.9, spd: 0.88, loot: 1.15, blurb: 'For people who overwater.' },
   perennial:   { name: 'Perennial',   hp: 1,    dmg: 1.07, rate: 1.06, spd: 1,    loot: 1,    blurb: 'The intended fight.' },
-  hardy:       { name: 'Hardy',       hp: 1.1, dmg: 1.2, rate: 1.13, spd: 1.03, loot: 1.1, blurb: 'Survives most winters. Will you?' },
-  invasive:    { name: 'Invasive',    hp: 1.24, dmg: 1.5, rate: 1.27, spd: 1.1, loot: 1.2,  blurb: 'Denser fire, tougher stems.' },
-  monoculture: { name: 'Monoculture', hp: 1.5, dmg: 1.8,  rate: 1.45, spd: 1.2, loot: 1.35, blurb: 'Nothing else survives here.' },
+  hardy:       { name: 'Hardy',       hp: 1.08, dmg: 1.16, rate: 1.08, spd: 1.02, wrath: 1, loot: 1.1, blurb: 'They lead their shots, and the big ones shoot back as they go.' },
+  invasive:    { name: 'Invasive',    hp: 1.2, dmg: 1.36, rate: 1.16, spd: 1.06, wrath: 2, loot: 1.2,  blurb: 'As Hardy, but three shots back, and tougher stems.' },
+  monoculture: { name: 'Monoculture', hp: 1.42, dmg: 1.65,  rate: 1.32, spd: 1.15, wrath: 2, loot: 1.35, blurb: 'Nothing else survives here.' },
 };
 /** the harder settings arrive over the first few levels, while the plane is still bare */
 const LEVEL_ORDER = { '1-1': 1, '1-2': 1, '1-3': 1 };
@@ -27,16 +28,16 @@ const D2 = (e, k) => e.def.trait === k;
 /** Bosses: drawn and hit this much larger than their base model; damage beyond a steady pace is mostly shrugged off. */
 const TOUGH = 1.12, BIG = 1.4, SOFT = 0.7;
 export class Sim {
-  constructor({ level, loadout, difficulty = 'perennial', seed = 1, view, from, tempo, crew = 100 }) { this.crew = crew; this.trailP = []; tempo = this.tempo = tempo || { dmg: 1, hp: 1 };
+  constructor({ level, loadout, difficulty = 'perennial', seed = 1, view, from, tempo, crew = 100 , kit }) { this.crew = crew; this.trailP = []; tempo = this.tempo = tempo || { dmg: 1, hp: 1 };
     this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
     this.hurtBy = {}; this.view = view || { hw: 16, top: 14, bot: -14 }; this.cam = { x: 0, h: 36, y: -12 };
     this.terrain = makeTerrain(level.terrain); this.t = 0; this.scroll = 0; this.speed = level.speed || 6.5; this.speedT = this.speed;
     this.enemies = []; this.pb = []; this.eb = []; this.picks = []; this.ebeams = []; this.lobs = []; this.arcs = []; this.allies = []; this.sq = this.sqT = 0; this.hush = 0; this.balloons = []; this.events = [];
     this.pid = 0; this.wave = null; this.slowT = 0; this.over = null; this.endT = 0; this.boss = null; this.shake = 0;
     this.stats = { score: 0, kills: 0, spawned: 0, res: {}, survivors: 0, notes: [], dmgTaken: 0, chain: 0, best: 0, bossT: 0, secrets: [] }; this.chainT = 0;
-    this.st = computeStats(loadout); const st = this.st; if (loadout.throttle > 0) { st.shieldMax = Math.round(st.shieldMax * 0.75); st.energyRegen *= 1.25; }
+    this.st = computeStats(loadout); const st = this.st; { const K = kit && KIT[kit]; if (K) K.fit(st); this.kit = kit || null; } if (loadout.throttle > 0) { st.shieldMax = Math.round(st.shieldMax * 0.75); st.energyRegen *= 1.25; }
     this.p = { x: 0, y: this.view.bot * 0.62, vx: 0, vy: 0, shield: st.shieldMax, armor: st.armorMax, energy: st.energyMax, shieldWait: 0, inv: 1.5, fireT: 0, rearT: 0, n: 0, fert: 0, sp: 0, spMax: st.spCd, dome: 0, beam: 0, orbit: 0, recoil: 0, dead: false, side: [this.mkSide(loadout.left, -1), this.mkSide(loadout.right, 1)], bank: 0, heat: 0, sticky: 0 };
-    this.p.sp = st.spCd * 0.5;
+    this.p.sp = st.spCd * (this.kit === 'culture' ? 1 : 0.5);
     this.subs = []; this.later = []; this.wind = 0; this.windT = 0; this.quiet = 0; this.worldN = level.secret ? 3 : +level.id[0] || 1; this.lands = landmarks(level, this.terrain); this.L = makePhrases(this); this.script = level.script(this.L, this); if (this.worldN > 1 && level.id !== 's1') this.fork(this.L.pressure()); this.wait = 1.2; this.waitFor = null; this.waitMax = 0;
     this.hpMul = (level.hp || 1) * this.diff.hp * tempo.hp; this.bossMul = (1 + ((level.hp || 1) - 1) * 0.5) * this.diff.hp * (level.bossHp || 1) * tempo.hp; this.lootMul = this.diff.loot * (level.loot || 1) * st.loot; if (from) this.resume(from);
   }
@@ -80,14 +81,16 @@ export class Sim {
 
   /* ---------- helpers used by weapons / enemies ---------- */
   shot(k, x, y, a, spd, dmg, o) { const b = { k, x, y, a, spd, dmg: dmg * (this._dm || 1), r: 0.4, life: 1.6, t: 0, pierce: 0, type: this._type || 'kinetic', id: ++this.pid, ...o }; if (this._mod) this._mod(b); b.vx = Math.cos(b.a) * b.spd; b.vy = Math.sin(b.a) * b.spd; this.pb.push(b); }
-  bullet(k, x, y, a, spd, o = {}) { if (this.eb.length > 420) return; const d = BK[k], s = spd * this.diff.spd * (this.level.bspd || 1); this.eb.push({ k, x, y, a, vx: Math.cos(a) * s, vy: Math.sin(a) * s, spd: s, r: d.r, dmg: (o.dmg || d.dmg) * this.dmgK, t: 0, life: 9, by: this._by, id: ++this.pid, ...o }); }
+  bullet(k, x, y, a, spd, o = {}) { if (this.eb.length > 420) return; const d = BK[k], s = spd * this.diff.spd * (this.level.bspd || 1), b = { k, x, y, a, vx: Math.cos(a) * s, vy: Math.sin(a) * s, spd: s, r: d.r, dmg: (o.dmg || d.dmg) * this.dmgK, t: 0, life: 9, by: this._by, id: ++this.pid, ...o }; this.eb.push(b); const M = MANNER[this._army]; if (M && M.on.includes(k) && !o.hom && !o.fuse && !o.hang && !o.wv && !o.curve && o.floaty == null && !o.drag && !o.acc && !o.grav && !o.bnc && !o.plain) M.set(b, this); if (b.still0) { b.vx *= 0.01; b.vy *= 0.01; } }
   ring(k, x, y, n, spd, rot = 0, o) { for (let i = 0; i < n; i++) this.bullet(k, x, y, rot + (i / n) * TAU, spd, o); }
   fan(k, x, y, a, n, spread, spd, o) { for (let i = 0; i < n; i++) this.bullet(k, x, y, a + (n > 1 ? (i / (n - 1) - 0.5) * spread : 0), spd, o); }
   target() { const p = this.p; for (const s of p.side) if (s && s.def.decoy && this.r() < 0.4) return s; return p; }
-  aim(x, y) { const t = this.target(); return Math.atan2(t.y - y, t.x - x); }
+  aim(x, y) { const t = this.target(), q = this.diff.wrath && t === this.p ? this.diff.wrath * 0.3 * Math.min(1, Math.hypot(t.x - x, t.y - y) / 12) : 0; return Math.atan2(t.y + (t.vy || 0) * q - y, t.x + (t.vx || 0) * q - x); }
   laser(e, o) { const b = { e, ox: 0, oy: 0, a: DOWN, w: 0.7, warn: 1, dur: 1, dmg: 20, t: 0, rot: 0, len: 60, ...o }; b.dmg *= this.dmgK; this.ebeams.push(b); this.sfx('warn'); return b; }
   lob(x, y, tx, ty, t, rad, dmg, k) { this.lobs.push({ x0: x, y0: y, x: tx, y: ty, t: 0, T: t, rad, dmg: dmg * this.dmgK, k, by: this._by, id: ++this.pid }); }
   repair(n) { const p = this.p; p.armor = Math.min(this.st.armorMax, p.armor + n); }
+  /** the bee only patches: never past half, and never in the middle of a beating */
+  patch(n) { const p = this.p, m = this.st.armorMax * 0.5; if (p.armor >= m || p.shieldWait > 0) return false; p.armor = Math.min(m, p.armor + n); }
   clearBullets(fx) { if (fx) for (const b of this.eb) this.emit('fizz', { x: b.x, y: b.y, k: b.k }); this.eb.length = 0; this.lobs.length = 0; for (const b of this.ebeams) b.t = 1e9; }
   /** point defence: goes for whatever is about to hit the plane */
   intercept(d, R, n) { let c = 0; const p = this.p, q = this.eb.filter((b) => Math.hypot(b.x - d.x, b.y - d.y) < R).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)); for (const b of q) { { b.life = 0; this.emit('zap', { x0: d.x, y0: d.y, x1: b.x, y1: b.y, c: 1 }); this.emit('fizz', { x: b.x, y: b.y, k: b.k }); if (++c >= n) break; } } if (c) this.sfx('zap'); return c > 0; }
@@ -136,6 +139,7 @@ export class Sim {
     if (e.link) for (const q of this.enemies) if (!q.dead && q.link === e.link && q.li > e.li && q.move === 'path') { q.move = 'chase'; q.turn = 1.3; q.spd = 9; q.age = 0; q.va = q.ang; q.life = 5; }
     if (e === this.captain) { this.clearBullets(true); this.shake = 1.1; this.emit('capdown', { e }); for (const q of this.enemies) if (!q.dead && !q.def.struct && q !== e) this.after(0.05 + this.r() * 0.4, () => this.kill(q)); }
     if (d.split) for (let i = 0; i < d.split.n; i++) { const a = (i / d.split.n) * TAU + 0.4; this.spawn(d.split.type, { x: e.sx + Math.cos(a), y: e.sy + Math.sin(a), ang: a, free: true }); }
+    if (this.diff.wrath && !e.struct && !d.struct && !d.wallish && (d.hp || 0) >= 24 && e.sy > this.view.bot * 0.2 && !e.isPart && !d.phases) { const { sx, sy, type } = e, n = this.diff.wrath > 1 ? 3 : 1, A = d.army, K = { veg: 'juice', wood: 'chip', thorn: 'needle', wet: 'acid', fungi: 'spore', flower: 'petal', root: 'void' }[A]; if (K) this.after(0.1, () => { if (this.over) return; this._by = type; this._army = A; this.fan(K, sx, sy, this.aim(sx, sy), n, 0.5, 9.5); }); }
     if (d.boom) { this.blast(e.sx, e.sy, 4.2, 45, 'fire', e); this.shake = Math.max(this.shake, 0.5); }
     if (d.survivors) { this.balloons.push({ x: e.sx, y: e.sy, t: 0, n: this.r.int(3, 6) + (this.st.rescue || 0), id: ++this.pid }); this.sfx('free'); }
     if (e.secret) { this.picks.push({ k: 'secret', v: e.secret, x: e.sx, y: e.sy, vx: 0, vy: 2, t: 0, id: ++this.pid }); }
@@ -157,9 +161,9 @@ export class Sim {
 
   damage(n, x, y, by) {
     const p = this.p; if (p.dead || p.inv > 0 || p.dome > 0 || this.over) return false; this.stats.dmgTaken += n; if (by) { this.lastBy = by; this.hurtBy[by] = (this.hurtBy[by] || 0) + n; } p.shieldWait = this.st.shieldWait * ((this.lo.throttle | 0) < 0 ? 0.6 : 1); this.stats.chain = Math.floor(this.stats.chain / 2);
-    if (p.shield > 0) { const a = Math.min(p.shield, n); p.shield -= a; n -= a; this.emit('shieldhit', { x, y }); if (p.shield <= 0) this.emit('shielddown', {}); if (this.st.thornmail) { this._type = 'blade'; for (let i = 0; i < 10; i++) this.shot('tracer', p.x, p.y, (i / 10) * TAU, 36, 7, {}); } }
-    if (n > 0) { p.armor -= n; p.inv = Math.max(p.inv, 0.12); this.emit('armorhit', { x, y, n }); this.shake = Math.max(this.shake, 0.25 + n * 0.02); if (p.armor <= this.st.armorMax * 0.25) this.emit('lowarmor', {}); }
-    if (p.armor <= 0) { if (this.st.lastStand && !p.usedLast) { p.usedLast = true; p.armor = this.st.armorMax * 0.35; p.inv = 2; this.clearBullets(true); this.emit('laststand', {}); } else { p.armor = 0; p.dead = true; this.over = 'dead'; this.endT = 0; this.emit('dead', { x: p.x, y: p.y }); } }
+    if (p.shield > 0) { const a = Math.min(p.shield, n); p.shield -= a; n -= a; this.emit('shieldhit', { x, y }); if (p.shield <= 0) { this.emit('shielddown', {}); if (this.st.tiers.Sh === 3 && !(p.burstT > this.t)) { p.burstT = this.t + 10; p.inv = Math.max(p.inv, 0.5); for (const b of this.eb) if (Math.hypot(b.x - p.x, b.y - p.y) < 8) { b.life = 0; this.emit('fizz', { x: b.x, y: b.y, k: b.k }); } this.emit('trait', { k: 'burst' }); } } if (this.st.thornmail) { this._type = 'blade'; for (let i = 0; i < 10; i++) this.shot('tracer', p.x, p.y, (i / 10) * TAU, 36, 7, {}); } }
+    if (n > 0) { if (this.st.tiers.A === 3) n = Math.min(n, 13); p.armor -= n; p.inv = Math.max(p.inv, 0.12); this.emit('armorhit', { x, y, n }); this.shake = Math.max(this.shake, 0.25 + n * 0.02); if (this.kit === 'patch' && !p.patched && p.armor > 0 && p.armor < this.st.armorMax * 0.34) { p.patched = 1; p.armor += this.st.armorMax * 0.4; this.emit('trait', { k: 'patch' }); } if (p.armor <= this.st.armorMax * 0.25) this.emit('lowarmor', {}); }
+    if (p.armor <= 0) { if (this.st.lastStand && !p.usedLast) { p.usedLast = true; p.armor = this.st.armorMax * 0.2; p.shield = 0; p.shieldWait = 5; p.inv = 1.6; this.clearBullets(true); this.emit('laststand', {}); } else { p.armor = 0; p.dead = true; this.over = 'dead'; this.endT = 0; this.emit('dead', { x: p.x, y: p.y }); } }
     return true;
   }
 
@@ -170,14 +174,14 @@ export class Sim {
     if (this.over) { this.endT += raw; if (this.over === 'win') { this.magnet = true; } }
     else this.runScript(dt); this.sq = damp(this.sq, this.boss || this.captain ? this.sqT : 0, 1.1, dt); if (this.hush > 0) this.hush -= dt; if (this.allies.length) this.stepAllies(dt);
     if (this.chainT > 0) { this.chainT -= dt; if (this.chainT <= 0) this.stats.chain = 0; }
-    this.stepPlayer(inp, raw); this.stepEnemies(dt); this.stepBullets(raw, dt); this.stepMisc(raw, dt); this.stepChoice(raw);
+    this.stepPlayer(inp, raw); this.stepEnemies(dt); this.stepBullets(raw, dt); this.stepMisc(raw, dt); 
     this.shake = Math.max(0, this.shake - raw * 1.6);
     const alive = (a) => { let j = 0; for (let i = 0; i < a.length; i++) if (!a[i].dead) a[j++] = a[i]; a.length = j; };
     alive(this.enemies); let j = 0; for (const b of this.pb) if (b.life > 0) this.pb[j++] = b; this.pb.length = j; j = 0; for (const b of this.eb) if (b.life > 0) this.eb[j++] = b; this.eb.length = j;
   }
   /** the last decision is flown, not clicked: hold the plane over one of two marks */
-  offer() { const v = this.view; this.clearBullets(true); this.quiet = true; this.p.inv = 1e9; this.choice = { t: 0, o: [{ k: 'winter', x: -v.hw * 0.52, y: 3.5, r: 3, v: 0 }, { k: 'graft', x: v.hw * 0.52, y: 3.5, r: 3, v: 0, lock: this.graftOk === false }] }; this.emit('choice', {}); }
-  stepChoice(dt) { const c = this.choice, p = this.p; if (!c || this.picked) return; c.t += dt; for (const o of c.o) { const on = Math.hypot(p.x - o.x, p.y - o.y) < o.r; if (on && o.lock) { if (!o.told) { o.told = 1; this.emit('locked', {}); } continue; } if (!on) o.told = 0; o.v = clamp(o.v + (on ? dt / 1.7 : -dt), 0, 1); if (o.v >= 1) { this.picked = o.k; this.emit('picked', { k: o.k, x: o.x, y: o.y }); this.shake = 1; } } }
+  /** the field goes quiet and the story takes over; whoever is running the game sets `picked` */
+  offer() { this.clearBullets(true); this.quiet = true; this.p.inv = 1e9; this.choice = true; for (const q of this.picks) if (q.k !== 'secret') this.collect(q); this.picks.length = 0; this.emit('choice', {}); }
   /** the walls of the arena move in: q is the share of each side that is taken away */
   squeeze(q, kind) { if (kind) this.sqK = kind; if (q > this.sqT + 0.05) { this.sfx('warn'); this.shake = Math.max(this.shake, 0.4); } this.sqT = q * Math.min(1, this.view.hw / 15); }
   /** friends: the Scarecrow with her deck guns, or a swarm of seedlings that have changed their minds */
@@ -230,7 +234,7 @@ export class Sim {
     // reactor: weapons and shield recharge share one energy pool
     const reg = st.energyRegen * (st.fast && p.energy > st.energyMax * 0.7 ? 1.15 : 1); p.energy = Math.min(st.energyMax, p.energy + reg * dt);
     const thr = this.lo.throttle | 0; p.shieldWait -= dt; if (p.shieldWait <= 0 && p.shield < st.shieldMax && thr < 2) { const juice = thr < 0 ? 1 : clamp(p.energy / (st.energyMax * 0.3), 0, 1), g = Math.min(st.shieldRegen * (thr < 0 ? 1.7 : 1) * juice * dt, st.shieldMax - p.shield); p.starve = juice < 0.35; p.shield += g; p.energy = Math.max(0, p.energy - g * 0.5); } else p.starve = false;
-    const full = st.valve && p.shield >= st.shieldMax - 0.5; p.valve = full; const frate = st.rate * (full ? 0.8 : 1) * (thr > 0 ? 0.77 : thr < 0 ? 1.13 : 1); if (p.red > 0) p.red -= dt; this._dm = st.dmg * (st.fast && p.energy > st.energyMax * 0.7 ? 1.2 : 1) * (st.rhythm ? 1 + Math.min(this.stats.chain, 30) * 0.01 : 1); const pay = (c) => { if (p.energy < c) { p.dry = 0.3; return false; } p.energy -= c; return true; }; if (p.dry > 0) p.dry -= dt;
+    const full = st.valve && p.shield >= st.shieldMax - 0.5; p.valve = full; const frate = st.rate * (full ? 0.8 : 1) * (thr > 0 ? 0.77 : thr < 0 ? 1.13 : 1); if (p.red > 0) p.red -= dt; this._dm = st.dmg * (this.kit === 'brass' ? 1.12 : 1) * (st.fast && p.energy > st.energyMax * 0.7 ? 1.2 : 1) * (st.rhythm ? 1 + Math.min(this.stats.chain, 30) * 0.01 : 1); const pay = (c) => { if (p.energy < c && st.tiers.R === 3 && !(p.scramT > this.t)) { p.scramT = this.t + 15; p.energy = st.energyMax * 0.6; this.emit('trait', { k: 'scram' }); } if (p.energy < c) { p.dry = 0.3; return false; } p.energy -= c; return true; }; if (p.dry > 0) p.dry -= dt;
     const F = FRONT[this.lo.front], fire = (inp.fire = inp.fire && !this.choice), M = MODS[this.lo.front]?.[this.lo.mods?.[this.lo.front]] || {}, Mc = M.cost || 1, Mr = M.rate || 1; const l = this.lvl(this.lo.front); p.beam = 0;
     if (F.beam) { if (fire && (p.beamOn ? p.energy > 1 : p.energy > 14)) { p.beamOn = true; pay(F.cost(l) * Mc * dt); const bd = F.beamDef(l); if (M.beam) { bd.w *= M.beam.w; bd.dps *= M.beam.dps; } bd.dps *= thr > 0 ? 1.3 : thr < 0 ? 0.9 : 1; this.playerBeam(bd, dt); } else p.beamOn = false; }
     else { p.fireT -= dt; if (fire && p.fireT <= 0) { if (pay(F.cost(l) * Mc * (Mr > 1 ? 1 + (Mr - 1) * 0.7 : Mr))) { this._type = F.type; this._mod = M.shot; this._arc = M.arc; F.fire(this, p, l); this._mod = this._arc = null; if (M.extra) M.extra(this, p, l); p.fireT = Math.max(0, p.fireT + F.rate(l) * Mr * frate); } else p.fireT = 0.08; } if (p.fireT < -0.1) p.fireT = 0; }
@@ -254,7 +258,7 @@ export class Sim {
   stepEnemies(dt) {
     const v = this.view, p = this.p; this.remember();
     for (const e of this.enemies) {
-      if (e.dead) continue; this._by = e.isPart ? e.parent.type : e.type; e.flash -= dt; if (e.flash2 > 0) e.flash2 -= dt;
+      if (e.dead) continue; this._by = e.isPart ? e.parent.type : e.type; this._army = (e.isPart ? e.parent : e).def.army; e.flash -= dt; if (e.flash2 > 0) e.flash2 -= dt;
       if (e.burn > 0 && (e.burnT -= dt) > 0) { this.hurt(e, e.burn * dt * (e.boss ? 0.8 : 1), 'fire'); e.flash = Math.max(0, e.flash - 0.07); if (e.dead) continue; } else e.burn = 0;
       if (e.rad > 0) e.rad -= dt; if (e.cold > 0) e.cold -= dt * 6; if (e.stun > 0) e.stun -= dt;
       let k = 1; if (e.frozen > 0) { e.frozen -= dt; k = 0; } else if (e.stun > 0) k = 0.15; else if (e.cold > 0) k = 1 - 0.5 * sat(e.cold / 30);
@@ -404,17 +408,23 @@ export class Sim {
       }
     }
     this.pt = (this.pt || 0) + raw;
+    const hb = this.st.tiers.E === 3 && Math.hypot(p.vx, p.vy) > this.st.speed * 0.6 ? 0.24 : 0.42;
     for (const b of this.eb) {
       b.t += dt; b.life -= dt;
       if (b.hom && b.t < b.homT) { const a = Math.atan2(b.vy, b.vx), na = a + clamp(angDiff(a, Math.atan2(p.y - b.y, p.x - b.x)), -b.hom * dt, b.hom * dt); b.vx = Math.cos(na) * b.spd; b.vy = Math.sin(na) * b.spd; b.a = na; }
       if (b.drag) { const k = Math.exp(-b.drag * dt); b.vx *= k; b.vy *= k; } if (b.acc) { b.vx += Math.cos(b.a) * b.acc * dt; b.vy += Math.sin(b.a) * b.acc * dt; } if (b.curve) { const c = Math.cos(b.curve * dt), s = Math.sin(b.curve * dt), x = b.vx; b.vx = x * c - b.vy * s; b.vy = x * s + b.vy * c; b.a += b.curve * dt; }
       if (b.floaty != null) { b.vy += (-3.2 - b.vy) * dt * 0.9; b.vx += Math.sin(b.t * 2 + b.floaty) * dt * 4; } if (b.grav) b.vy -= b.grav * dt;
       if (b.wv) { const c = Math.cos(b.t * 7) * b.wv * dt; b.x -= Math.sin(b.a) * c; b.y += Math.cos(b.a) * c; } if (b.hang && b.t > b.hang.t) { b.a = Math.atan2(p.y - b.y, p.x - b.x); const q = b.hang.spd * this.diff.spd; b.vx = Math.cos(b.a) * q; b.vy = Math.sin(b.a) * q; b.drag = 0; b.hang = null; this.emit('fizz', { x: b.x, y: b.y, k: b.k }); }
+      if (b.dart && (b.dart -= dt) <= 0) { b.dart = 0; const q = b.spd * 1.5; b.vx = Math.cos(b.a) * q; b.vy = Math.sin(b.a) * q; this.emit('fizz', { x: b.x, y: b.y, k: b.k }); }
+      if (b.ret && b.t > b.ret) { b.life = b.ret * 1.02; b.ret = 0; b.vx *= -1; b.vy *= -1; this.emit('fizz', { x: b.x, y: b.y, k: b.k }); }
+      if (b.grow) b.r = BK[b.k].r * Math.min(2.1, 1 + b.t * b.grow);
+      if (b.sett && b.t > b.sett) { if (!b.still) { b.still = 1; b.life = 2.6 + (b.id % 5) * 0.25; } const q = Math.exp(-2.6 * dt); b.vx = b.vx * q + Math.sin(b.t * 1.4 + b.id) * 0.9 * dt; b.vy = b.vy * q - 1.7 * dt; b.r = BK[b.k].r * 1.12; }
+      if (b.dig != null) { const u = b.t - b.dig; if (u > 0 && u < 0.62 && !b.under) { b.under = 1; this.emit('fizz', { x: b.x, y: b.y, k: b.k }); } if (u > 0.62) { b.under = 0; b.dig = null; const w = Math.atan2(p.y - b.y, p.x - b.x), q = b.a + clamp(angDiff(b.a, w), -0.42, 0.42); b.a = q; b.vx = Math.cos(q) * b.spd; b.vy = Math.sin(q) * b.spd; this.emit('fizz', { x: b.x, y: b.y, k: b.k }); } }
       if (b.fuse && (b.fuse.t -= dt) <= 0) { b.life = 0; this.ring(b.fuse.k, b.x, b.y, b.fuse.n, b.fuse.spd, b.id); this.emit('pop', { x: b.x, y: b.y, k: b.k }); continue; }
       b.x += b.vx * dt; b.y += b.vy * dt; if (b.bnc && Math.abs(b.x) > v.hw - 0.3) { b.bnc--; b.x = Math.sign(b.x) * (v.hw - 0.3); b.vx *= -1; b.a = Math.atan2(b.vy, b.vx); this.emit('fizz', { x: b.x, y: b.y, k: b.k }); } if (b.y < v.bot - 2 || b.y > v.top + 5 || Math.abs(b.x) > v.hw + 4) { b.life = 0; continue; }
-      if (p.dead) continue; const d = Math.hypot(b.x - p.x, b.y - p.y);
+      if (p.dead || b.under) continue; const d = Math.hypot(b.x - p.x, b.y - p.y);
       if (p.dome > 0 && d < 3.1) { b.life = 0; this._type = 'kinetic'; this.shot('tracer', b.x, b.y, Math.atan2(-b.vy, -b.vx), 34, 14, {}); this.emit('fizz', { x: b.x, y: b.y, k: b.k }); continue; }
-      if (d < b.r + 0.42) { if (this.damage(b.dmg, b.x, b.y, b.by)) { if (BK[b.k].sticky) p.sticky = 0.9; } b.life = 0; } else if (d < b.r + 1.25 && !b.gz) { b.gz = 1; this.stats.score += 5; this.stats.graze = (this.stats.graze || 0) + 1; if (this.st.nerve) { p.shield = Math.min(this.st.shieldMax, p.shield + 1.6); p.energy = Math.min(this.st.energyMax, p.energy + 4); p.sp = Math.min(p.spMax, p.sp + 0.2); } p.sp = Math.min(p.spMax, p.sp + 0.12); this.emit('graze', { x: b.x, y: b.y }); }
+      if (d < b.r + hb) { if (this.damage(b.dmg, b.x, b.y, b.by)) { if (BK[b.k].sticky) p.sticky = 0.9; } b.life = 0; } else if (d < b.r + 1.25 && !b.gz) { b.gz = 1; this.stats.score += 5; this.stats.graze = (this.stats.graze || 0) + 1; if (this.st.nerve) { p.shield = Math.min(this.st.shieldMax, p.shield + 1.6); p.energy = Math.min(this.st.energyMax, p.energy + 4); p.sp = Math.min(p.spMax, p.sp + 0.2); } p.sp = Math.min(p.spMax, p.sp + 0.12); this.emit('graze', { x: b.x, y: b.y }); }
     }
   }
   stepMisc(raw, dt) {

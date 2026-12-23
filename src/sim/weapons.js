@@ -11,7 +11,7 @@ export const WEAK = {
   wet:    { shock: 1.85, frost: 1.25, fire: 0.5, kinetic: 0.85 },
   fungi:  { fire: 1.7, shock: 1.3, kinetic: 0.75, rad: 0.45 },
   flower: { blade: 1.6, rad: 1.5, frost: 1.2, kinetic: 0.8, shock: 0.75 },
-  root:   { rad: 1.6, fire: 1.2, kinetic: 0.8, frost: 0.7 },
+  root:   { rad: 1.4, fire: 1.2, kinetic: 0.8, frost: 0.7 },
 };
 /** two kinds of harm on one plant: the first primes it, the second sets it off */
 export const COMBOS = [
@@ -62,7 +62,7 @@ export const SIDE = {
   ladybug: { name: 'Ladybird', type: 'blade', blurb: 'Snaps up the shot that was about to hit you, then needs a moment to chew.', rate: (l) => 2.3 - l * 0.2, cost: (l) => 0.7 + l * 0.12, fire(S, d, l) { return S.intercept(d, 4.2 + l * 0.35, l > 4 ? 2 : 1); } },
   scarecrow: { name: 'Scarecrow Decoy', type: 'kinetic', blurb: 'Two aimed shots in five go to him instead. He has never complained.', rate: () => 0.5, cost: () => 0.4, wide: 3.6, decoy: true, fire(S, d, l) { S.shot('tracer', d.x, d.y + 0.6, U, 44, 3 + l * 1.2, { r: 0.35 }); } },
   stag: { name: 'Stag Cannon', type: 'kinetic', blurb: 'Two seconds of silence, then an argument-ending slug.', rate: (l) => 1.9 - l * 0.09, cost: (l) => 3 + l * 0.7, fire(S, d, l) { S.shot('slug', d.x, d.y + 0.9, U, 52, 30 + l * 13, { r: 0.8, pierce: 2 + l }); S.sfx('slug'); } },
-  honeybee: { name: 'Honeybee', blurb: 'A defector. Patches your hull in flight.', rate: () => 1, cost: (l) => 0.6, fire(S, d, l) { S.repair(0.45 + l * 0.22); } },
+  honeybee: { name: 'Honeybee', blurb: 'A defector. Patches your hull while nobody is shooting at it, up to half.', rate: () => 1, cost: (l) => 0.6, fire(S, d, l) { return S.patch(0.5 + l * 0.25); } },
 };
 export const SPECIAL = {
   burn: { name: 'Controlled Burn', cd: 24, blurb: 'A wall of fire rolls up the field, erasing bullets.', use(S, p) { S.wave = { y: p.y, spd: 26, kind: 'fire', dmg: 120, hit: new Set() }; S.sfx('burnwave'); S.emit('special', { k: 'burn' }); } },

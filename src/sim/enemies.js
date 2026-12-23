@@ -8,6 +8,17 @@ export const BK = {
   star:   { r: 0.4,  dmg: 10, c: 0xfff27a, s: 5 }, void:   { r: 0.42, dmg: 11, c: 0xea8aff, s: 3 }, ice:    { r: 0.4,  dmg: 9,  c: 0xd08aff, s: 5 },
   big:    { r: 0.95, dmg: 18, c: 0xff5a3a, s: 1 }, chip:   { r: 0.32, dmg: 8,  c: 0xff9a3a, s: 2 },
 };
+/** How each army's shots fly. Vegetables shoot straight; nobody else does.
+ *  wood: falls like a leaf. thorn: hangs a moment, then darts. wet: bubbles that swell. fungi: drifts to a stop and lingers.
+ *  flower: curls. root: goes under, comes up somewhere closer. */
+export const MANNER = {
+  wood: { on: ['chip', 'seed', 'big'], set(b, S) { b.wv = (b.id % 2 ? 1 : -1) * 6; } },
+  thorn: { on: ['needle', 'seed'], set(b) { b.dart = 0.42; b.vx *= 0.32; b.vy *= 0.32; } },
+  wet: { on: ['acid', 'petal', 'ice', 'spore'], set(b) { b.grow = 0.42; b.bub = 1; b.vx *= 0.88; b.vy *= 0.88; } },
+  fungi: { on: ['spore', 'void'], set(b, S) { b.sett = 0.95 + S.r() * 0.75; b.vx *= 1.12; b.vy *= 1.12; } },
+  flower: { on: ['petal', 'star'], set(b, S) { b.curve = (Math.floor(S.t * 2.5) % 2 ? 1 : -1) * 0.4; } },
+  root: { on: ['void', 'acid', 'petal'], set(b, S) { b.dig = 0.62 + (b.id % 3) * 0.06; } },
+};
 const E = {};
 const add = (army, list) => { for (const [k, v] of Object.entries(list)) E[k] = { army, r: 1, score: 50, g: [], ...v }; };
 
