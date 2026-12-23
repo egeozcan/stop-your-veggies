@@ -34,7 +34,7 @@ export function setpieces(S, L) {
       yield* piece(function* () {
         let got = 0, out = 0; banner('Stockades', 'Bullets bounce off. A falling birch does not'); say('tiller', 'That timber\'s a foot thick. Fell a birch on it, Captain. They come down straight.'); L.goal('Stockades', () => [`${got} of ${n} crushed`, got / n]);
         for (let r = 0; r < n / 2; r++) {
-          const pens = L.g('stockade', [-0.52, 0.52], { inv: true }); out += 2; for (const e of pens) e.crush = () => { got++; S.stats.score += 1500; };
+          const pens = L.g('stockade', [-0.52, 0.52], { inv: true }); out += 2; for (const e of pens) e.h += 1.7, e.crush = () => { got++; S.stats.score += 1500; };
           const T0 = S.t, sp = S.speedT; while (S.t - T0 < 17 && pens.some((e) => up(e) && e.sy > bot() * 0.45)) { if (S.enemies.filter((e) => up(e) && e.type === 'birch').length < 1) { L.hold('birch', [S.r.sign() * 0.5], { y: 0.8, time: 14, strafe: 0.62, enter: null, hpX: 0.6, gx: [{ p: 'helix', amp: 13, burst: 6, gap: 0.12, every: 2.8, first: 1.2, spd: 8, b: 'chip' }] }); if (S.r() < 0.45) S.fork(L.rain('samara', 5, 0.25, { spd: 7, sway: 4 })); } if (pens[0].sy < top() * 0.45) S.speedT = 2.2; yield 0.3; } S.speedT = sp;
         }
         if (got >= n) { banner('Timber', 'All of them out. The trees will be talking about this for a century'); L.gift('fert', 0); } else if (got) say('player', 'Mind your heads down there. It\'s raining trees.'); yield* until(1);
