@@ -1,4 +1,5 @@
 // Local save. One campaign, plus settings that outlive it.
+import { KEY } from '../story/story.js';
 import { newLoadout } from '../sim/upgrades.js';
 const K = 'syv.save.1', KS = 'syv.set.1';
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -14,6 +15,7 @@ export const saveSettings = () => put(KS, settings);
 export function bank(save, sim, won) {
   const st = sim.stats, id = sim.level.id, k = (won ? 1 : 0.4) * (save.done[id] ? 0.6 : 1), got = {}; for (const r of RES_KEYS) { const n = Math.floor((st.res[r] || 0) * k); if (n) { save.res[r] += n; got[r] = n; } }
   const b = (save.best[id] = save.best[id] || { crew: 0, score: 0, kill: 0, rank: null }); let crew = 0; if (won) { crew = Math.max(0, st.survivors - b.crew); b.crew = Math.max(b.crew, st.survivors); save.crew += crew; }
+  const key = won && KEY[id]; let found = false; if (key && !save.notes.includes(key) && !st.notes.includes(key)) { st.notes.push(key); found = true; }
   const fresh = st.notes.filter((n) => !save.notes.includes(n)); save.notes.push(...fresh); const sec = st.secrets.filter((n) => !save.secrets.includes(n)); save.secrets.push(...sec); const ratio = st.spawned ? st.kills / st.spawned : 1; save.time += sim.t; const first = won && !save.done[id];
-  if (won) { save.done[id] = 1; b.score = Math.max(b.score, st.score); b.kill = Math.max(b.kill, ratio); save.score = Object.values(save.best).reduce((a, c) => a + c.score, 0); } store(save); return { got, crew, fresh, sec, ratio, first };
+  if (won) { save.done[id] = 1; b.score = Math.max(b.score, st.score); b.kill = Math.max(b.kill, ratio); save.score = Object.values(save.best).reduce((a, c) => a + c.score, 0); } store(save); return { got, crew, fresh, sec, ratio, first, found };
 }

@@ -96,6 +96,8 @@ export const RANKS = [['S', 0.96, 'Bumper crop'], ['A', 0.85, 'Clean harvest'], 
 /** what the Graft ending asks for */
 /** which sortie hides which papers */
 export const NOTE_AT = {'1-1': ['n1'], '1-2': ['n2'], '1-3': ['n3'], '2-1': ['n4'], '2-2': ['n5'], '2-3': ['n6'], '3-1': ['n7'], '3-2': ['n8'], '3-3': ['n9'], '4-1': ['n10'], '4-2': ['n11'], '4-3': ['n12'], '5-1': ['n13'], '5-2': ['n14'], '5-3': ['n15'], '6-1': ['n16'], '6-2': ['n17'], '6-3': ['n18'], '7-1': ['n19'], '7-2': ['n20'], '7-3': [], 's1': [], 's2': [], 's3': []};
+/** papers that somebody goes back for if you flew past them: the story leans on these */
+export const KEY = { '2-3': 'n6', '5-2': 'n14', '6-3': 'n18', '7-1': 'n19' };
 export const GRAFT = { crew: 170, notes: 12 };
 export const CHOICE = { l: [['mother', 'i only wanted everyone to stay.'], ['al', 'She is open, Captain. The heart is right there. There are two ways to do this.'], ['tiller', 'Winterkill. Drop the core down her throat and pull the rods. It\'ll kill every green thing on earth. It\'ll be cold for a long time. But people will be *people*.'], ['al', 'Or plant me. I am a cutting of her. I will take. I can teach her what the boy taught me. That people come back, if you let them leave.'], ['sallow', 'There would be nothing left of you, Al. Not as you are.'], ['al', '*A seed is a very small way of saying goodbye.* Your decision, Captain. It was always going to be a pilot\'s.']] };
 export const ENDS = {

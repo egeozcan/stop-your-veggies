@@ -1,6 +1,6 @@
 // The research tree. Nodes cost materials; tiers also need freed people to build them.
 import { FRONT, REAR, SIDE, SPECIAL, MODS } from './weapons.js';
-export const TIER_CREW = [0, 0, 12, 42, 100, 160];
+export const TIER_CREW = [0, 0, 12, 40, 75, 130];
 const W = (slot, id, tier, col, row, req, res) => ({ id, slot, tier, col, row, req, res, kind: 'weapon' });
 const Y = (id, tier, col, row, req, cost, name, blurb, extra) => ({ id, slot: 'sys', tier, col, row, req, cost, kind: 'system', name, blurb, ...extra });
 export const NODES = [
@@ -47,7 +47,7 @@ export const forkOn = (lo, id) => { const n = NODE[id]; if (!lo.owned.includes(i
 export { MODS };
 export function levelCost(n, to) {
   const k = SM[n.slot] * (0.85 + n.tier * 0.09), c = { scrap: Math.round(L0[to] * k) }; const rs = (n.res && n.res.length ? n.res : ['scrap']).filter((r) => r !== 'uranium' && r !== 'scrap');
-  if (n.id === 'pulse') c.caps = Math.round(L1[to] * 0.7); rs.forEach((r) => { c[r] = Math.round((L1[to] * k) / rs.length); }); if (to === 6) c.uranium = 8 + n.tier * 2; else if (to === 5) c.uranium = 3 + n.tier; else if (to === 4 && n.tier > 2) c.uranium = 2; return c;
+  if (n.id === 'pulse') c.caps = Math.round(L1[to] * 0.7); rs.forEach((r) => { c[r] = Math.round((L1[to] * k) / rs.length); }); if (to >= 5 && !c.spore) { c.scrap = Math.round(c.scrap * 0.7); c.spore = Math.round(L1[to] * k * 0.5); } if (to === 6) c.uranium = 8 + n.tier * 2; else if (to === 5) c.uranium = 3 + n.tier; else if (to === 4 && n.tier > 2) c.uranium = 2; return c;
 }
 export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right: null, special: 'burn', throttle: 0, mods: {}, levels: { pulse: 1, burn: 1 }, owned: ['pulse', 'burn'] });
 export function computeStats(lo) {
@@ -64,4 +64,4 @@ export function canUnlock(save, n) { // -> null if ok, else reason
 export const afford = (save, c) => Object.entries(c).every(([k, v]) => (save.res[k] || 0) >= v);
 export const pay = (save, c) => { for (const [k, v] of Object.entries(c)) save.res[k] -= v; };
 /** how the reactor is run: a standing order from the workshop, free to change */
-export const THROTTLE = [[-1, 'Shields first', 'Shields recharge 70% faster, sooner after a hit, and never wait for the reactor. Guns fire 13% slower.'], [0, 'Balanced', 'Shields slow down when the reactor runs low, and stop when it is empty.'], [1, 'Red line', 'Guns fire 25% faster and never stop: a dry reactor burns your shield instead. Shields recharge at half speed.']];
+export const THROTTLE = [[-1, 'Shields first', 'Shields recharge 70% faster, sooner after a hit, and never wait for the reactor. Guns fire 13% slower.'], [0, 'Balanced', 'Shields slow down when the reactor runs low, and stop when it is empty.'], [1, 'Red line', 'Guns fire 30% faster and the reactor gives 25% more. The field coils only hold three quarters of a shield.']];

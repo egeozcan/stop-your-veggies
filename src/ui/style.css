@@ -144,3 +144,13 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 @media (max-height:520px){.modal .paper.sc>.row:last-child{margin-inline:-20px;padding-inline:20px;gap:9px}.modal .paper.sc>.row:last-child .btn{flex:1 1 0;padding-inline:6px;white-space:nowrap}}
 @media (max-height:520px){.modal .paper{max-width:740px}.modal .paper.sc>.row:last-child .btn{font-size:18px}}
 .cbs{display:grid;gap:4px}.cb{font:500 16px/1.2 var(--ff);padding-left:18px;position:relative;color:#5a4c30}.cb::before{content:'';position:absolute;left:0;top:4px;width:9px;height:9px;border:2px solid currentColor;transform:rotate(45deg)}.cb b{font-weight:800;color:var(--ink)}.cb span{display:none}.cb.on{color:#2c6a2a}.cb.on::before{background:#2c6a2a}.cb.on span{display:block;color:#5a4c30}
+.netw{flex:1;min-height:0;min-width:0;position:relative;display:flex}.netw .net{flex:1;min-width:0}
+.netw::before,.netw::after{content:'';position:absolute;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s}.netw::before{left:0;right:0;bottom:0;height:44px;background:linear-gradient(#0000,#17271f 85%)}.netw.mdn::before{opacity:1}
+.netw::after{left:50%;bottom:7px;width:13px;height:13px;border:solid var(--must);border-width:0 4px 4px 0;transform:translateX(-50%) rotate(45deg)}.netw.mdn::after{opacity:1}.netw.mrt:not(.mdn)::after{opacity:1;left:auto;right:9px;bottom:50%;transform:rotate(-45deg)}
+.net rect.fk{fill:#e0a92c1c;stroke:#e0a92c;stroke-width:1.5;stroke-dasharray:5 4}.orp{position:absolute;z-index:3;transform:translate(-50%,-50%);background:var(--must);color:#17241d;font:800 13px/1 var(--ff);font-style:normal;padding:2px 7px 3px;border-radius:9px;pointer-events:none}
+.node .cr,.flat .node .cr{left:2px;right:auto;top:2px;bottom:auto;font-size:12px;line-height:1;padding:1px 4px 2px}.flat .node .cr{top:auto;bottom:2px}
+@media (max-aspect-ratio:1/1){#hud.port .bossb small{display:none}#hud.port .bossb b{font-size:17px;line-height:1}#hud.port .bossb .b{height:9px;margin-top:3px}#hud.port .bossb em{font-size:13px;margin-top:1px}}
+@media (max-aspect-ratio:1/1) and (max-width:560px){.node{font-size:13px;letter-spacing:-.01em}.node img{width:38px;height:38px}.range{height:clamp(130px,22vh,430px)}}
+@media (min-aspect-ratio:1/1){.cine .txt{max-width:min(1240px,92vw)}.cine p{font-size:clamp(16px,1.65vw,23px);line-height:1.42}.cine::after{height:17vh}.cine .txt{margin-bottom:-15.5vh}}
+@media (max-aspect-ratio:1/1) and (max-width:560px){.shop .det .act .btn{font-size:16px;padding-inline:8px;white-space:nowrap}}
+@media (max-aspect-ratio:1/1) and (max-width:560px) and (max-height:740px){.shop .det{max-height:47%}}

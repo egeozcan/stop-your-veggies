@@ -8,6 +8,8 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 export const tex = {}; // filled by stage: skin, bark, metal normal maps
 
 /** aux attribute = [glow, bark weight, metalness, sway] */
+/** a profile drawn from the top down comes out inside out: turn it back */
+function turn(g) { const I = g.index.array, N = g.attributes.normal.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } for (let i = 0; i < N.length; i++) N[i] = -N[i]; }
 export class Kit {
   constructor(seed = 1) { this.parts = []; this.r = rng(seed * 991 + 7); }
   /** add geometry with options {c, c2, axis, col(fn), glow, bark, metal, sway, p, r, s, noise, namp} */
@@ -23,7 +25,7 @@ export class Kit {
     const p = o.p || [0, 0, 0], r = o.r || [0, 0, 0], s = o.s == null ? [1, 1, 1] : typeof o.s === 'number' ? [o.s, o.s, o.s] : o.s; _m.compose(_v.set(...p).clone(), _q.setFromEuler(_e.set(...r)), new THREE.Vector3(...s)); g.applyMatrix4(_m); if (o.m) g.applyMatrix4(o.m); this.parts.push(g); return this;
   }
   /** lathe: profile [[radius,y],...] */
-  lathe(prof, o = {}) { const pts = smoothProfile(prof, o.smooth ?? 5).map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)); const g = new THREE.LatheGeometry(pts, o.seg || 20); if (o.def) deform(g, o.def); return this.add(g, o); }
+  lathe(prof, o = {}) { const pts = smoothProfile(prof, o.smooth ?? 5).map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)); const g = new THREE.LatheGeometry(pts, o.seg || 20); let vol = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; vol += (b.y - a.y) * (a.x * a.x + a.x * b.x + b.x * b.x); } if (vol < 0) turn(g); if (o.def) deform(g, o.def); return this.add(g, o); }
   /** loose foliage: n leaf blades lying on a set of blobs [[x,y,z,r],...], shaded like the blob they sit on */
   foliage(blobs, n, len, o = {}) {
     const P = [], N = [], I = [], T = [], r = this.r, q = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), tot = blobs.reduce((a, b) => a + b[3] * b[3], 0);
@@ -100,7 +102,7 @@ export function plantMat(o = {}) {
         vec3 sy=mix(mix(texture2D(tSkin,vOP.xz).xyz,texture2D(tBark,vOP.xz).xyz,vAux.y),texture2D(tMetal,vOP.xz*.9).xyz,vAux.z);
         vec3 sz=mix(mix(texture2D(tSkin,vOP.xy).xyz,texture2D(tBark,vOP.xy).xyz,vAux.y),texture2D(tMetal,vOP.xy*.9).xyz,vAux.z);
         gTri=vec3(0.,sx.xy*2.-1.)*vec3(1.,1.,1.)*bw.x+vec3(sy.x*2.-1.,0.,sy.y*2.-1.)*bw.y+vec3(sz.xy*2.-1.,0.)*bw.z;
-        float cav=sx.z*bw.x+sy.z*bw.y+sz.z*bw.z;${o.plain ? 'float pk=max(vAux.y,vAux.z); gTri*=pk; cav=mix(.68,cav,pk);' : ''} diffuseColor.rgb*=mix(.62+.62*cav,.8+.3*cav,vAux.z); diffuseColor.rgb*=uTint;${o.back ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.72)*1.02;' : ''}`)
+        float cav=sx.z*bw.x+sy.z*bw.y+sz.z*bw.z;${o.plain ? 'float pk=max(vAux.y,vAux.z); gTri*=pk; cav=mix(.68,cav,pk);' : ''} diffuseColor.rgb*=mix(.62+.62*cav,.8+.3*cav,vAux.z); diffuseColor.rgb*=uTint;${o.back ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.68)*vec3(1.02,1.01,1.03);' : ''}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(roughness*(1.15-.35*cav),.36+.25*(1.-cav),vAux.z); roughnessFactor=mix(roughnessFactor,.92,vAux.y);`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor=vAux.z*.6;`)
       .replace('#include <normal_fragment_maps>', `normal=normalize(normal+(viewMatrix*vec4(gTri,0.)).xyz*mix(.5,.9,vAux.y));`)

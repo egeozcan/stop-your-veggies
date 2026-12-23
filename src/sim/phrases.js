@@ -101,6 +101,8 @@ export function makePhrases(S) {
     boss(id) { S.emit('warnboss', { id }); S.sfx('siren'); const b = S.spawnBoss(id); S.bossName = b?.def?.name || S.boss?.def?.name; return b; },
     /** the Scarecrow comes past with her deck guns going and throws you something */
     airship(x = -0.35) { S.emit('banner', { a: 'The Scarecrow', b: 'Friendly guns' }); S.sfx('horn'); S.ally('airship', { x }); },
+    trawler() { S.emit('banner', { a: 'Trawler off the stern', b: 'See her across. She takes hits meant for you' }); S.sfx('horn'); S.boat(); },
+    dusters() { S.emit('banner', { a: 'The Farm Bureau', b: 'People you dug up, flying whatever they could find' }); S.sfx('horn'); S.dusters(); },
     seedlings(n = 24) { S.emit('banner', { a: 'The seedlings', b: 'They have picked a side' }); S.sfx('power'); S.ally('sprout', { n }); },
     speed(s) { S.speedT = s; }, say(who, text) { S.emit('say', { who, text }); },
     gift(k, x = 0) { const e = S.spawn('crate', { x: x * hw() * 1.1, gift: k }); return e; },
