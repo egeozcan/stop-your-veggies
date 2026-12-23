@@ -1,4 +1,5 @@
 // The whole fight, with no rendering or DOM in it. Runs in the browser at 60 Hz and headless in tools/bot.mjs.
+import { landmarks } from './lands.js';
 import { TAU, clamp, lerp, sat, rng, angDiff, spline, damp } from '../core/math.js';
 import { ENEMIES, BK } from './enemies.js';
 import { FRONT, REAR, SIDE, SPECIAL, WEAK } from './weapons.js';
@@ -31,7 +32,7 @@ export class Sim {
     this.st = computeStats(loadout); const st = this.st;
     this.p = { x: 0, y: this.view.bot * 0.62, vx: 0, vy: 0, shield: st.shieldMax, armor: st.armorMax, energy: st.energyMax, shieldWait: 0, inv: 1.5, fireT: 0, rearT: 0, n: 0, fert: 0, sp: 0, spMax: st.spCd, dome: 0, beam: 0, orbit: 0, recoil: 0, dead: false, side: [this.mkSide(loadout.left, -1), this.mkSide(loadout.right, 1)], bank: 0, heat: 0, sticky: 0 };
     this.p.sp = st.spCd * 0.5;
-    this.subs = []; this.later = []; this.wind = 0; this.windT = 0; this.quiet = 0; this.worldN = level.secret ? 3 : +level.id[0] || 1; this.L = makePhrases(this); this.script = level.script(this.L, this); if (this.worldN > 1 && level.id !== 's1') this.fork(this.L.pressure()); this.wait = 1.2; this.waitFor = null; this.waitMax = 0;
+    this.subs = []; this.later = []; this.wind = 0; this.windT = 0; this.quiet = 0; this.worldN = level.secret ? 3 : +level.id[0] || 1; this.lands = landmarks(level, this.terrain); this.L = makePhrases(this); this.script = level.script(this.L, this); if (this.worldN > 1 && level.id !== 's1') this.fork(this.L.pressure()); this.wait = 1.2; this.waitFor = null; this.waitMax = 0;
     this.hpMul = (level.hp || 1) * this.diff.hp; this.bossMul = (1 + ((level.hp || 1) - 1) * 0.5) * this.diff.hp * (level.bossHp || 1); this.lootMul = this.diff.loot * (level.loot || 1) * st.loot;
   }
   mkSide(id, s) { return id ? { id, s, def: SIDE[id], x: s * 2.4, y: -8, t: 0.4 + (s > 0 ? 0.09 : 0) } : null; }
@@ -47,7 +48,7 @@ export class Sim {
     if (def.layers) e.layer = def.layers;
     if (def.thorns) e.thorn = Array.from({ length: def.thorns.n }, (_, i) => ({ a: (i / def.thorns.n) * TAU, hp: def.thorns.hp * this.hpMul }));
     if (e.path) { const k = e.path + (e.mir ? 'm' : '') + this.view.hw + this.view.top; let s = pathCache.get(k); if (!s) { s = spline(this.L.PATHS[e.path].map(([x, y]) => [x * this.view.hw * (e.mir ? -1 : 1), y < 0 ? -y * this.view.bot : y * this.view.top])); pathCache.set(k, s); } e.sp = s; e.d = 0; s.pos(0, e); e.x += e.ox || 0; e.y += e.oy || 0; }
-    if (e.ground) { e.gx = o.x || 0; e.gs = this.scroll + this.groundLead() + (o.dgs || 0); e.h = this.terrain.height(e.gx, e.gs); this.project(e); }
+    if (e.ground) { e.gx = o.x || 0; e.gs = this.scroll + this.groundLead() + (o.dgs || 0); if (!e.gv) for (const l of this.lands) if (Math.abs(e.gs - l.s) < l.r + e.r && Math.abs(e.gx - l.x) < l.r + e.r) { if (l.x) e.gx = l.x - Math.sign(l.x) * (l.r + e.r); else e.gs = l.s + l.r + e.r; } e.h = this.terrain.height(e.gx, e.gs); this.project(e); }
     else { e.sx = e.x; e.sy = e.y; }
     if (!def.struct && !o.free) this.stats.spawned++;
     this.enemies.push(e); this.emit('spawn', { e }); return e;
@@ -262,6 +263,7 @@ export class Sim {
     if (D.trait === 'bomb' && !e.did && this.worldN > 1 && e.sy > p.y + 4 && e.sy < v.top - 1 && Math.abs(e.sx - p.x) < 1.1) { e.did = 1; this.bullet('seed', e.sx, e.sy, DOWN, 7.5); this.sfx('eshoot', e.sx); }
     if (D.inflate && !e.dead) { const n = Math.hypot(p.x - e.x, p.y - e.y); if (n < D.inflate.near) e.inf = (e.inf || 0) + dt / D.inflate.t; else e.inf = Math.max(0, (e.inf || 0) - dt); if (e.inf >= 1) this.kill(e); }
     if (D.shutter) { const T = D.shutter[0] + D.shutter[1], q = (e.age + e.seed * T) % T; const op = q > D.shutter[0] ? 1 : 0; if (op && !e.wasOpen) { e.wasOpen = 1; for (const g of e.guns) if (g.open) g.t = g.first || 0.2; } if (!op) e.wasOpen = 0; e.open = damp(e.open, op, 7, dt); e.isOpen = op; }
+    if (D.mimic && !e.woke && Math.hypot(p.x - e.x, p.y - e.y) < 6.2 && e.age > 0.6) { e.woke = 1; e.isOpen = 1; e.move = 'chase'; e.turn = 2.4; e.spd = 9; e.va = e.ang = this.aim(e.x, e.y); e.life = 6; e.age = 0; this.ring('void', e.sx, e.sy, 10, 6, 0.3); this.sfx('dive', e.sx); } if (D.mimic) e.open = damp(e.open || 0, e.woke ? 1 : 0, 10, dt);
     if (D.cloak) { const T = D.cloak[0] + D.cloak[1], q = (e.age + e.seed) % T; const c = q > D.cloak[0] ? 1 : 0; e.cloak = damp(e.cloak, c, 6, dt); e.isOpen = !c; }
   }
   guns(e, dt) {
@@ -298,6 +300,13 @@ export class Sim {
     if (b.entering > 0) { b.y = damp(b.y, b.ty, 1.6, dt); if (Math.abs(b.y - b.ty) < 0.35) { b.entering = 0; b.inv = false; b.wait = 0.5; if (def.enter) def.enter(b, this); this.emit('bossready', { e: b }); } b.sx = b.x; b.sy = b.y; return; }
     if (b.invT > 0) { b.invT -= dt; b.inv = true; } else b.inv = !!(ph.shielded && b.parts.some((q) => !q.dead && ph.shielded.includes(q.k)));
     this.stats.bossT += dt; const px = b.x; const hw = Math.max(1, v.hw - def.r - 0.5);
+    const mv = ph.mv ?? def.mv; if (mv) { // footwork: every captain of industry has their own
+      const m = (b.mt = (b.mt || 0) + dt), y0 = (b.y0 ??= b.ty); b.shakeX = 0; b.spdY = 7;
+      if (mv === 'eight') { b.tx = Math.sin(m * 0.55) * hw * 0.75; b.ty = y0 + Math.sin(m * 1.1) * 2.4; }
+      else if (mv === 'orbit') { b.tx = Math.cos(m * 0.6) * hw * 0.6; b.ty = y0 - 1.4 + Math.sin(m * 0.6) * 3; }
+      else if (mv === 'edges') { const n = Math.floor(m / 3.4); b.tx = (n % 2 ? 0.8 : -0.8) * hw; b.ty = y0 - (n % 4 > 1 ? 3.2 : 0); }
+      else if (mv === 'charge') { const q = m % 9; if (q > 6 && q < 7) { b.shakeX = 1; b.ty = y0 + 1.4; b.tx = b.cx ?? (b.cx = this.p.x, this.emit('lane', { x: clamp(b.cx, -hw, hw), w: def.r * 0.9, t: 1.3 }), this.sfx('warn'), b.cx); } else if (q >= 7 && q < 7.9) { b.tx = b.cx ?? b.tx; b.ty = v.bot * 0.42; b.spdY = 24; } else { b.cx = null; b.ty = y0; } }
+    }
     b.x += clamp((clamp(b.tx, -hw, hw) - b.x) * 2, -b.spdX, b.spdX) * dt; b.y += clamp((b.ty - b.y) * 2, -(b.spdY || 7), b.spdY || 7) * dt; b.vx2 = (b.x - px) / (dt || 1); b.sx = b.x; b.sy = b.y;
     if (def.phases && b.phase < def.phases.length - 1 && !def.gate && b.hp < b.max * ph.until) { this.nextPhase(b); return; }
     if (!b.script) b.script = ph.script(b, this); b.wait = (b.wait || 0) - dt * lerp(1, this.diff.rate, 0.6); let g = 0; while (b.wait <= 0 && g++ < 40) { const n = b.script.next(); if (n.done) { b.script = ph.script(b, this); b.wait += 0.2; } else b.wait += n.value || 0; }

@@ -151,6 +151,8 @@ const BARS = {
     function* (L) { L.g('topiary', [-0.4, 0.4]); L.hold('rose', [-0.5, 0.5], { time: 8 }); yield 8; },
   ],
   root: [
+    function* (L) { yield* L.train(['worm', 'wormseg', 'wormseg', 'wormseg', 'wormseg', 'wormseg'], 'zig', { spd: 7 }); yield 6; },
+    function* (L) { L.hold('moonvine', [-0.5, 0.5], { time: 9 }); L.hold('mimic', [0], { time: 9 }); yield 8; },
     function* (L) { yield* L.stream('rootling', 'loop', 14, { both: true, gap: 0.11 }); yield 1; L.g('tendril', [-0.5, 0.5]); L.hold('mandrake', [0], { time: 8 }); yield 6; },
     function* (L) { L.hold('graft', [0], { time: 9 }); yield 3; yield* L.stream('chili', 'cross', 6, { both: true, gap: 0.3 }); yield 5; },
     function* (L) { yield* L.logs(['p', -0.5, 0.5], 0.4); yield 1; L.hold('morel', [-0.5, 0.5], { time: 8 }); L.g('tendril', [0]); yield 7; },
