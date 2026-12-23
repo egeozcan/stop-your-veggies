@@ -2,11 +2,11 @@
 // Enemy bullets: colour families are consistent so players can learn them.
 export const BK = {
   pea:    { r: 0.36, dmg: 9,  c: 0x8dff3a, s: 0 }, juice:  { r: 0.36, dmg: 9,  c: 0xff4530, s: 0 }, kernel: { r: 0.36, dmg: 8,  c: 0xffd23a, s: 0 },
-  popcorn:{ r: 0.6,  dmg: 11, c: 0xfff0b8, s: 1 }, flame:  { r: 0.42, dmg: 10, c: 0xff8a1f, s: 0 }, needle: { r: 0.26, dmg: 9,  c: 0xd8ffb0, s: 2 },
+  popcorn:{ r: 0.6,  dmg: 11, c: 0xffc45a, s: 1 }, flame:  { r: 0.42, dmg: 10, c: 0xff8a1f, s: 0 }, needle: { r: 0.26, dmg: 9,  c: 0xeaff3c, s: 2 },
   spore:  { r: 0.42, dmg: 9,  c: 0xffd84a, s: 3 }, acid:   { r: 0.45, dmg: 12, c: 0xc8ff20, s: 0 }, petal:  { r: 0.36, dmg: 9,  c: 0xff7ab8, s: 4 },
-  seed:   { r: 0.3,  dmg: 9,  c: 0xffb46a, s: 2 }, tracer: { r: 0.26, dmg: 8,  c: 0x7fe8ff, s: 2 }, sap:    { r: 0.42, dmg: 8,  c: 0xffb000, s: 0, sticky: 1 },
-  star:   { r: 0.4,  dmg: 10, c: 0xfff27a, s: 5 }, void:   { r: 0.42, dmg: 11, c: 0xf2b0ff, s: 3 }, ice:    { r: 0.4,  dmg: 9,  c: 0x9fd8ff, s: 5 },
-  big:    { r: 0.95, dmg: 18, c: 0xff5a3a, s: 1 }, chip:   { r: 0.32, dmg: 8,  c: 0xffc27a, s: 2 },
+  seed:   { r: 0.3,  dmg: 9,  c: 0xff8a3a, s: 2 }, tracer: { r: 0.26, dmg: 8,  c: 0xff6ad8, s: 2 }, sap:    { r: 0.42, dmg: 8,  c: 0xffb000, s: 0, sticky: 1 },
+  star:   { r: 0.4,  dmg: 10, c: 0xfff27a, s: 5 }, void:   { r: 0.42, dmg: 11, c: 0xea8aff, s: 3 }, ice:    { r: 0.4,  dmg: 9,  c: 0xd08aff, s: 5 },
+  big:    { r: 0.95, dmg: 18, c: 0xff5a3a, s: 1 }, chip:   { r: 0.32, dmg: 8,  c: 0xff9a3a, s: 2 },
 };
 const E = {};
 const add = (army, list) => { for (const [k, v] of Object.entries(list)) E[k] = { army, r: 1, score: 50, g: [], ...v }; };

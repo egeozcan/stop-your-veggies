@@ -53,8 +53,8 @@ export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right
 export function computeStats(lo) {
   const h = (id) => forkOn(lo, id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
   return {
-    energyMax: 60 + R * 22, energyRegen: 23 * [1, 1.33, 1.7, 2.15][R], shieldMax: 32 + [0, 18, 40, 68][Sh], shieldRegen: 3.4 + Sh * 1.9, shieldWait: [2.6, 2.6, 2.3, 1.7][Sh],
-    armorMax: 62 + [0, 25, 55, 95][A], speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015), dmg: h('gun1') ? 1.08 : 1, rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
+    energyMax: 60 + R * 22, energyRegen: 23 * [1, 1.33, 1.7, 2.15][R], shieldMax: 35 + [0, 16, 35, 57][Sh], shieldRegen: 3.4 + Sh * 1.9, shieldWait: [2.6, 2.6, 2.3, 1.7][Sh],
+    armorMax: 68 + [0, 22, 46, 74][A], speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015), dmg: h('gun1') ? 1.08 : 1, rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
     loot: 1 + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.2 : 0), breeder: h('breeder'), fast: h('fast'), nerve: h('nerve'), rhythm: h('rhythm'), prow: h('prow'), valve: h('valve'), thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.7 : 1), tiers: { R, Sh, A, E },
   };
 }
@@ -64,4 +64,4 @@ export function canUnlock(save, n) { // -> null if ok, else reason
 export const afford = (save, c) => Object.entries(c).every(([k, v]) => (save.res[k] || 0) >= v);
 export const pay = (save, c) => { for (const [k, v] of Object.entries(c)) save.res[k] -= v; };
 /** how the reactor is run: a standing order from the workshop, free to change */
-export const THROTTLE = [[-1, 'Shields first', 'Shields recharge half again as fast. Guns fire 8% slower.'], [0, 'Balanced', 'By the book.'], [1, 'Red line', 'Guns fire 15% faster and never stop. When the reactor runs dry they burn your shield.']];
+export const THROTTLE = [[-1, 'Shields first', 'Shields recharge 70% faster, sooner after a hit, and never wait for the reactor. Guns fire 13% slower.'], [0, 'Balanced', 'Shields slow down when the reactor runs low, and stop when it is empty.'], [1, 'Red line', 'Guns fire 25% faster and never stop: a dry reactor burns your shield instead. Shields recharge at half speed.']];
