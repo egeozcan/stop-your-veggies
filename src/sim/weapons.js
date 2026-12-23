@@ -26,9 +26,9 @@ export const ARMY_NAMES = { veg: 'Vegetable', wood: 'Timber', thorn: 'Thorn', we
 
 export const FRONT = {
   pulse: { name: 'Twin Pulse Cannon', type: 'kinetic', stat: [3, 3, 5], blurb: 'Factory standard. Points forward, asks no questions.', rate: () => 0.125, cost: (l) => 0.8 + l * 0.22,
-    fire(S, p, l) { const n = Math.min(1 + l, 6), d = [4.6, 4.8, 5.1, 5.6, 6.3, 7.2, 7.9][l - 1]; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('pulse', p.x + o * 0.52, p.y + 1.4 - Math.abs(o) * 0.22, U - o * (l > 3 ? 0.025 : 0), 46, d, { r: 0.4 }); } S.sfx('pulse'); } },
+    fire(S, p, l) { const n = Math.min(1 + l, 6), d = [4.6, 4.9, 5.3, 6, 6.9, 8, 8.8][l - 1]; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('pulse', p.x + o * 0.52, p.y + 1.4 - Math.abs(o) * 0.22, U - o * (l > 3 ? 0.025 : 0), 46, d, { r: 0.4 }); } S.sfx('pulse'); } },
   vulcan: { name: 'Hedgetrimmer Vulcan', type: 'kinetic', stat: [3, 4, 4], blurb: 'Six barrels of topiary. Sweeps a widening fan.', rate: (l) => 0.055 - l * 0.002, cost: (l) => 0.5 + l * 0.13,
-    fire(S, p, l) { const k = p.n++, sw = 0.09 + l * 0.035; for (const s of [-1, 1]) S.shot('tracer', p.x + s * 0.55, p.y + 1.2, U + Math.sin(k * 0.55) * sw * s + S.r.range(-0.025, 0.025), 54, 3.35 + l * 0.6, { r: 0.33 }); if (l >= 3) S.shot('tracer', p.x, p.y + 1.6, U + S.r.range(-sw, sw), 54, 3.35 + l * 0.6, { r: 0.33 }); if (k % 2 === 0) S.sfx('vulcan'); } },
+    fire(S, p, l) { const k = p.n++, sw = 0.09 + l * 0.035; for (const s of [-1, 1]) S.shot('tracer', p.x + s * 0.55, p.y + 1.2, U + Math.sin(k * 0.55) * sw * s + S.r.range(-0.025, 0.025), 54, 3.4 + l * 0.68, { r: 0.33 }); if (l >= 3) S.shot('tracer', p.x, p.y + 1.6, U + S.r.range(-sw, sw), 54, 3.4 + l * 0.68, { r: 0.33 }); if (k % 2 === 0) S.sfx('vulcan'); } },
   rocksalt: { name: 'Rock Salt Scattergun', type: 'kinetic', stat: [5, 5, 2], blurb: 'Old farm remedy. Devastating at conversational distance.', rate: (l) => 0.42 - l * 0.012, cost: (l) => 4.2 + l * 0.95,
     fire(S, p, l) { const n = 9 + l * 3; for (let i = 0; i < n; i++) { const a = U + ((i + 0.5) / n - 0.5) * (0.62 + l * 0.05) + S.r.range(-0.03, 0.03); S.shot('salt', p.x + Math.cos(a) * 0.4, p.y + 1.3, a, S.r.range(38, 52), 4.1 + l * 0.42, { r: 0.33, life: S.r.range(0.3, 0.43) }); } p.recoil = 1; S.sfx('salt'); } },
   flame: { name: 'Slash & Burn', type: 'fire', stat: [5, 3, 1], blurb: 'Traditional agricultural practice. Burns through whole ranks.', rate: () => 0.045, cost: (l) => 0.5 + l * 0.13,
@@ -36,15 +36,15 @@ export const FRONT = {
   saw: { name: 'Mulcher Blades', type: 'blade', stat: [4, 4, 4], blurb: 'Lawn-tractor blades that ricochet off the edge of the fight.', rate: (l) => 0.5 - l * 0.02, cost: (l) => 4.6 + l * 1.25,
     fire(S, p, l) { const n = l < 2 ? 1 : l < 4 ? 2 : l < 6 ? 3 : 4; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('saw', p.x + o * 1.1, p.y + 1.3, U - o * (0.34 / n), 24, 6.6 + l * 0.7, { r: 0.8, pierce: 6 + l * 2, tick: 0.085, bounce: 1 + (l >> 2), fall: 0.55, life: 2.2 }); } S.sfx('saw'); } },
   arc: { name: 'Arc Weeder', type: 'shock', stat: [3, 5, 3], blurb: 'Finds its own target, then finds that target\'s friends.', rate: (l) => 0.2 - l * 0.006, cost: (l) => 1.8 + l * 0.5,
-    fire(S, p, l) { S.arc(p.x, p.y + 1.5, 10.6 + l * 3.0, 2 + l, 13.5 + l * 1.4, U, 1.05); S.sfx('arc'); } },
-  lance: { name: 'Drought Lance', type: 'fire', stat: [5, 1, 5], blurb: 'A continuous beam of July. Dries up shots as well as plants, and drinks reactor output like water.', beam: true, cost: (l) => 17 + l * 4.6,
-    beamDef: (l) => ({ w: 0.5 + l * 0.11, dps: 134 + l * 40, burn: 3 + l }) },
+    fire(S, p, l) { S.arc(p.x, p.y + 1.5, 10.6 + l * 3.0 + Math.max(0, l - 3) * 1.6, 2 + l, 13.5 + l * 1.4, U, 1.05); S.sfx('arc'); } },
+  lance: { name: 'Drought Lance', type: 'fire', stat: [5, 1, 5], blurb: 'A continuous beam of July. The white core dries up shots, but every one of them costs you reactor.', beam: true, cost: (l) => 17 + l * 4.6,
+    beamDef: (l) => ({ w: 0.5 + l * 0.1, dps: 146 + l * 37, burn: 3 + l, dry: 0.75 }) },
   rockets: { name: 'Locust Rockets', type: 'kinetic', stat: [4, 4, 3], blurb: 'Small, hungry and biblical. Homes on anything green.', rate: (l) => 0.34 - l * 0.012, cost: (l) => 2.7 + l * 0.65,
     fire(S, p, l) { const n = 1 + l; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('rocket', p.x + o * 0.5, p.y + 0.6, U - o * 0.34, 15, 9.2 + l * 1.0, { r: 0.4, hom: 3.1, acc: 42, vmax: 38, splash: 1.7 + l * 0.12, life: 2.2 }); } S.sfx('rocket'); } },
   frost: { name: 'First Frost', type: 'frost', stat: [3, 3, 4], blurb: 'Slows, then stops. Frozen targets take +50% damage and shatter over their neighbours.', rate: (l) => 0.17 - l * 0.006, cost: (l) => 1.3 + l * 0.4,
     fire(S, p, l) { const n = l < 2 ? 1 : l < 5 ? 3 : 5; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('ice', p.x + o * 0.4, p.y + 1.5, U - o * 0.11, 40, (n > 1 ? 5.7 : 10) + l * 0.75, { r: 0.42, cold: n > 1 ? 8 : 13, pierce: l > 2 ? 1 : 0 }); } S.sfx('ice'); } },
   gamma: { name: 'Gamma Repeater', type: 'rad', stat: [5, 4, 3], blurb: 'What woke them up can put them down. Orbs irradiate everything near.', rate: (l) => 0.62 - l * 0.02, cost: (l) => 6 + l * 1.3,
-    fire(S, p, l) { const n = l < 4 ? 1 : 2; for (let i = 0; i < n; i++) S.shot('gamma', p.x + (n > 1 ? (i - 0.5) * 2 : 0), p.y + 1.6, U + (n > 1 ? (0.5 - i) * 0.12 : 0), 15, 7 + l * 1.5, { r: 0.75, aura: 3.6 + l * 0.35, tick: 0.12, auraDmg: (2.6 + l * 0.62) / (n > 1 ? 1.5 : 1), rad: 1, pierce: 99, life: 2.6 }); S.sfx('gamma'); } },
+    fire(S, p, l) { const n = l < 4 ? 1 : 2; for (let i = 0; i < n; i++) S.shot('gamma', p.x + (n > 1 ? (i - 0.5) * 2 : 0), p.y + 1.6, U + (n > 1 ? (0.5 - i) * 0.12 : 0), 15, 7 + l * 1.6, { r: 0.75, aura: 3.6 + l * 0.35, tick: 0.12, auraDmg: (2.7 + l * 0.7) / (n > 1 ? 1.5 : 1), rad: 1, pierce: 99, life: 2.6 }); S.sfx('gamma'); } },
 };
 export const REAR = {
   tail: { name: 'Tail Gun', type: 'kinetic', blurb: 'They come up behind you. They always come up behind you.', rate: () => 0.16, cost: (l) => 0.5 + l * 0.12, fire(S, p, l) { const n = Math.min(l, 3) + 1; for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2; S.shot('tracer', p.x + o * 0.4, p.y - 1.2, -U + o * 0.13, 44, 3.6 + l * 0.95, { r: 0.35 }); } } },
@@ -86,7 +86,7 @@ export const MODS = {
   flame:    { a: { name: 'Blue Flame', blurb: 'Hot, narrow and long.', cost: 1.2, shot: (o) => { o.grow *= 0.35; o.dmg *= 1.4; o.life *= 1.35; o.tint = [0.25, 0.5, 1]; } }, b: { name: 'Napalm', blurb: 'Sticks. Things keep burning long after you leave.', shot: (o) => { o.burn *= 4; o.dmg *= 0.65; o.grow *= 1.5; } } },
   arc:      { a: { name: 'Party Line', blurb: 'Four more jumps per bolt.', arc: { jumps: 4, dmg: 0.85 } }, b: { name: 'Stun Coil', blurb: 'What it touches forgets what it was doing.', cost: 1.15, arc: { stun: 0.4, dmg: 0.95 } } },
   frost:    { a: { name: 'Black Ice', blurb: 'Freezes in half the time.', shot: (o) => { o.cold *= 2.1; o.dmg *= 0.82; } }, b: { name: 'Hailstones', blurb: 'Big ice. Bruises first, chills second.', rate: 1.35, shot: (o) => { o.dmg *= 1.6; o.cold *= 0.6; o.r *= 1.4; o.vs = 1.6; } } },
-  lance:    { a: { name: 'Heatwave', blurb: 'Twice the width, less bite.', beam: { w: 2.1, dps: 0.72 } }, b: { name: 'Burning Glass', blurb: 'A needle of noon. Drinks even more.', cost: 1.25, beam: { w: 0.65, dps: 1.45 } } },
+  lance:    { a: { name: 'Heatwave', blurb: 'Twice the width, less bite. All of it dries up shots.', beam: { w: 2.1, dps: 0.66, dry: 0.8 } }, b: { name: 'Burning Glass', blurb: 'A needle of noon. Drinks even more.', cost: 1.25, beam: { w: 0.65, dps: 1.45 } } },
   gamma:    { a: { name: 'Half-Life', blurb: 'Orbs crawl, and stay.', shot: (o) => { o.spd *= 0.5; o.life *= 1.9; } }, b: { name: 'Critical Mass', blurb: 'A wider, meaner glow.', cost: 1.35, shot: (o) => { o.aura *= 1.4; o.auraDmg *= 1.25; o.vs = 1.35; } } },
 };
 // Reactor strain, tuned in one place. Each level asks for less than it gives, so tuning a gun always pays.

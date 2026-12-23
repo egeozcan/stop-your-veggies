@@ -26,7 +26,7 @@ const pathCache = new Map();
 
 const D2 = (e, k) => e.def.trait === k;
 /** Bosses: drawn and hit this much larger than their base model; damage beyond a steady pace is mostly shrugged off. */
-const TOUGH = 1.12, BIG = 1.4, SOFT = 0.5;
+const RES_K = new Set(['scrap', 'resin', 'caps', 'silica', 'spore', 'uranium']); const TOUGH = 1.12, BIG = 1.4, SOFT = 0.3;
 export class Sim {
   constructor({ level, loadout, difficulty = 'perennial', seed = 1, view, from, tempo, crew = 100 , kit }) { this.crew = crew; this.trailP = []; tempo = this.tempo = tempo || { dmg: 1, hp: 1 };
     this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } if (this.diff.wrath && +level.id[0] < 3) this.diff.wrath = +level.id[0] < 2 ? 0 : this.diff.wrath - 1; this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
@@ -147,7 +147,7 @@ export class Sim {
     if (e.gift) this.drop(e.gift, 1, e.sx, e.sy);
     if (d.drop) for (const [k, v] of Object.entries(d.drop)) { let n = v * this.lootMul * (e.free && !e.isPart ? 0.4 : 1) * (k === 'uranium' ? 1 : 1 + Math.min(c, 40) / 80); n = Math.floor(n + this.r()); while (n > 0) { const s = n >= 10 ? 5 : n >= 3 ? 2 : 1; this.drop(k, s, e.sx, e.sy); n -= s; } }
   }
-  drop(k, v, x, y, id) { const a = this.r() * TAU, s = this.r.range(1.5, 5.5); this.picks.push({ k, v, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s + 1, t: 0, id: ++this.pid, note: id }); }
+  drop(k, v, x, y, id) { if (!id && RES_K.has(k)) for (const q of this.picks) if (q.k === k && q.v < 12 && !q.note && Math.abs(q.x - x) < 3.6 && Math.abs(q.y - y) < 3.6) { q.v += v; return; } const a = this.r() * TAU, s = this.r.range(1.5, 5.5); this.picks.push({ k, v, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s + 1, t: 0, id: ++this.pid, note: id }); }
   bossDown(b) {
     if (b.dead) return; const def = b.def;
     if (def.phases && b.phase < def.phases.length - 1 && def.gate) { this.nextPhase(b); return; }
@@ -212,7 +212,7 @@ export class Sim {
     for (let i = this.later.length - 1; i >= 0; i--) if ((this.later[i].t -= dt) <= 0) this.later.splice(i, 1)[0].fn();
     for (let i = this.subs.length - 1; i >= 0; i--) { const q = this.subs[i]; q.w -= dt; let g = 0; while (q.w <= 0 && g++ < 40) { const n = q.it.next(); if (n.done) { this.subs.splice(i, 1); break; } q.w += +n.value || 0; } }
     // the director: when the screen is empty the next wave does not wait its turn
-    if (!this.waitFor && this.wait > 0) { const th = this.threat(), lo = this.worldN < 2 ? 0.4 : 1.7; if (th < lo) dt *= th < 0.4 ? 4 : 2.2; }
+    if (!this.waitFor && this.wait > 0) { const th = this.threat(), lo = this.worldN < 2 ? 1 : 2.3; if (th < lo) dt *= th < 0.7 ? 4 : 2.6; }
     if (this.waitFor) { this.waitMax -= dt; const busy = this.waitFor === 'boss' ? this.boss : this.waitFor === 'pick' ? !this.picked : this.waitFor === 'captain' ? this.captain && !this.captain.dead && !this.captain.gone : this.enemies.some((e) => !e.ground && !e.def.wallish); if (busy && this.waitMax > 0) return; this.waitFor = null; this.wait = 0.4; }
     this.wait -= dt; let guard = 0;
     while (this.wait <= 0 && guard++ < 50) {
@@ -236,7 +236,7 @@ export class Sim {
     const thr = this.lo.throttle | 0; p.shieldWait -= dt; if (p.shieldWait <= 0 && p.shield < st.shieldMax && thr < 2) { const juice = thr < 0 ? 1 : clamp(p.energy / (st.energyMax * 0.3), 0, 1), g = Math.min(st.shieldRegen * (thr < 0 ? 1.7 : 1) * juice * dt, st.shieldMax - p.shield); p.starve = juice < 0.35; p.shield += g; p.energy = Math.max(0, p.energy - g * 0.5); } else p.starve = false;
     const full = st.valve && p.shield >= st.shieldMax - 0.5; p.valve = full; const frate = st.rate * (full ? 0.8 : 1) * (thr > 0 ? 0.77 : thr < 0 ? 1.13 : 1); if (p.red > 0) p.red -= dt; this._dm = st.dmg * (this.kit === 'brass' ? 1.12 : 1) * (st.fast && p.energy > st.energyMax * 0.7 ? 1.2 : 1) * (st.rhythm ? 1 + Math.min(this.stats.chain, 30) * 0.01 : 1); const pay = (c) => { if (p.energy < c && st.tiers.R === 3 && !(p.scramT > this.t)) { p.scramT = this.t + 15; p.energy = st.energyMax * 0.6; this.emit('trait', { k: 'scram' }); } if (p.energy < c) { p.dry = 0.3; return false; } p.energy -= c; return true; }; if (p.dry > 0) p.dry -= dt;
     const F = FRONT[this.lo.front], fire = (inp.fire = inp.fire && !this.choice), M = MODS[this.lo.front]?.[this.lo.mods?.[this.lo.front]] || {}, Mc = M.cost || 1, Mr = M.rate || 1; const l = this.lvl(this.lo.front); p.beam = 0;
-    if (F.beam) { if (fire && (p.beamOn ? p.energy > 1 : p.energy > 14)) { p.beamOn = true; pay(F.cost(l) * Mc * dt); const bd = F.beamDef(l); if (M.beam) { bd.w *= M.beam.w; bd.dps *= M.beam.dps; } bd.dps *= thr > 0 ? 1.3 : thr < 0 ? 0.9 : 1; this.playerBeam(bd, dt); } else p.beamOn = false; }
+    if (F.beam) { if (fire && (p.beamOn ? p.energy > 1 : p.energy > 14)) { p.beamOn = true; pay(F.cost(l) * Mc * dt); const bd = F.beamDef(l); if (M.beam) { bd.w *= M.beam.w; bd.dps *= M.beam.dps; bd.dry = M.beam.dry || bd.dry; } bd.dps *= thr > 0 ? 1.3 : thr < 0 ? 0.9 : 1; this.playerBeam(bd, dt); } else p.beamOn = false; }
     else { p.fireT -= dt; if (fire && p.fireT <= 0) { if (pay(F.cost(l) * Mc * (Mr > 1 ? 1 + (Mr - 1) * 0.7 : Mr))) { this._type = F.type; this._mod = M.shot; this._arc = M.arc; F.fire(this, p, l); this._mod = this._arc = null; if (M.extra) M.extra(this, p, l); p.fireT = Math.max(0, p.fireT + F.rate(l) * Mr * frate); } else p.fireT = 0.08; } if (p.fireT < -0.1) p.fireT = 0; }
     if (st.glide) { p.tipT = (p.tipT || 0) - dt; if (fire && p.tipT <= 0) { p.tipT = 0.2 * frate; this._type = 'kinetic'; for (const q of [-1, 1]) this.shot('tracer', p.x + q * 2.35, p.y + 0.4, Math.PI / 2, 40, 2.6 + st.tiers.R * 0.9, {}); } }
     const Rr = REAR[this.lo.rear]; if (Rr) { const rl = this.lvl(this.lo.rear); this._type = Rr.type; if (Rr.orbit) { if (pay(Rr.cost(rl) * dt)) this.playerOrbit(Rr.orbDef(rl), dt); else p.orbit = 0; } else { p.rearT -= dt; if (fire && p.rearT <= 0) { if (pay(Rr.cost(rl))) Rr.fire(this, p, rl); p.rearT = Math.max(0, p.rearT + Rr.rate(rl) * frate); } } }
@@ -247,7 +247,7 @@ export class Sim {
   remember() { const p = this.p, T = this.trailP; T.push({ x: p.x, y: p.y, sp: p.spUsed }); p.spUsed = 0; if (T.length > 120) T.shift(); }
   playerBeam(b, dt) {
     const p = this.p; p.beam = b.w; for (const e of this.enemies) if (this.hittable(e) && e.sy > p.y && Math.abs(e.sx - p.x) < e.r + b.w) { this.hurt(e, b.dps * dt * this._dm, 'fire', { x: p.x, y: e.sy - e.r * 0.7 }); e.burn = Math.max(e.burn, b.burn); e.burnT = 1.2; if (this.r() < 0.25) this.emit('hit', { x: p.x + this.r.range(-0.3, 0.3), y: e.sy - e.r * 0.6, k: 'flame' }); }
-    for (const q of this.eb) if (q.y > p.y + 1 && Math.abs(q.x - p.x) < b.w * 0.8 && q.k !== 'big') { q.life = 0; this.emit('fizz', { x: q.x, y: q.y, k: q.k }); }
+    for (const q of this.eb) if (q.y > p.y + 1 && Math.abs(q.x - p.x) < b.w * b.dry && q.k !== 'big' && p.energy > 3) { q.life = 0; p.energy -= 0.5; this.emit('fizz', { x: q.x, y: q.y, k: q.k }); }
     if ((p.n++ & 7) === 0) this.sfx('beam');
   }
   playerOrbit(o, dt) {
@@ -268,7 +268,7 @@ export class Sim {
       else if (e.boss) this.stepBoss(e, d);
       else { this.moveEnemy(e, d); if (!e.dead && k > 0.5 && !(e.under && e.cloak > 0.4)) this.guns(e, d); }
       if (e.dead) continue;
-      if (e === this.captain) { e.guard = Math.min(e.max * 0.08, (e.guard ?? e.max * 0.08) + (e.max / 12) * dt); if (e.brace) e.brace = Math.max(0, e.brace - dt * 0.8); if (!e.act && e.y < v.top) { e.act = 1; const T = TRICKS[e.type]; if (T) this.fork(T(e, this, this.L)); } }
+      if (e === this.captain) { e.guard = Math.min(e.max * 0.08, (e.guard ?? e.max * 0.08) + (e.max / 14) * dt); if (e.brace) e.brace = Math.max(0, e.brace - dt * 0.8); if (!e.act && e.y < v.top) { e.act = 1; const T = TRICKS[e.type]; if (T) this.fork(T(e, this, this.L)); } }
       if (e === this.captain && !e.half && e.hp < e.max * 0.5) { e.half = 1; for (const g of e.guns) g.every *= 0.72; this.clearBullets(true); this.emit('phase', { e, say: e.taunt }); if (e.onhalf) this.fork(e.onhalf(this.L, this)); }
       if (e.def.heal && k > 0.5) { e.healT = (e.healT || 0) - d; for (const o of this.enemies) if (o !== e && !o.boss && !o.isPart && o.hp < o.max && Math.hypot(o.sx - e.sx, o.sy - e.sy) < e.def.heal.r) { o.hp = Math.min(o.max, o.hp + e.def.heal.hps * this.hpMul * d); if (e.healT <= 0) this.emit('heal', { x0: e.sx, y0: e.sy, x1: o.sx, y1: o.sy }); } if (e.healT <= 0) e.healT = 0.35; }
       if (e.thorn) { const T = e.def.thorns; for (const q of e.thorn) if (q.hp > 0) { q.a += d * 1.9; q.x = e.sx + Math.cos(q.a) * T.R; q.y = e.sy + Math.sin(q.a) * T.R; if (!p.dead && Math.hypot(q.x - p.x, q.y - p.y) < 1.1) { this.damage(12 * this.dmgK, q.x, q.y, e.type); q.hp = 0; } } }
@@ -386,7 +386,7 @@ export class Sim {
     const def = b.def, ph = def.phases[b.phase], v = this.view;
     if (b.entering > 0) { b.y = damp(b.y, b.ty, 1.6, dt); if (Math.abs(b.y - b.ty) < 0.35) { b.entering = 0; b.inv = false; b.wait = 0.5; if (def.enter) def.enter(b, this); this.emit('bossready', { e: b }); } b.sx = b.x; b.sy = b.y; return; }
     if (b.invT > 0) { b.invT -= dt; b.inv = true; } else b.inv = !!(ph.shielded && b.parts.some((q) => !q.dead && ph.shielded.includes(q.k)));
-    this.stats.bossT += dt; { const n = def.gate ? 1 : 1, T = (def.secs || 45) * 0.55; b.guard = Math.min(b.max * 0.08, b.guard + (b.max / (def.gate ? T / def.phases.length : T)) * dt * n); } const px = b.x; const hw = Math.max(1, v.hw - b.r - 0.5);
+    this.stats.bossT += dt; { const n = def.gate ? 1 : 1, T = Math.max(30, (def.secs || 45) * 0.62); b.guard = Math.min(b.max * 0.08, b.guard + (b.max / (def.gate ? T / def.phases.length : T)) * dt * n); } const px = b.x; const hw = Math.max(1, v.hw - b.r - 0.5);
     const mv = ph.mv ?? def.mv; if (mv) { // footwork: every captain of industry has their own
       const m = (b.mt = (b.mt || 0) + dt), y0 = (b.y0 ??= b.ty); b.shakeX = 0; b.spdY = 7;
       if (mv === 'eight') { b.tx = Math.sin(m * 0.55) * hw * 0.75; b.ty = y0 + Math.sin(m * 1.1) * 2.4; }

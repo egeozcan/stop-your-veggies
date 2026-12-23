@@ -50,7 +50,7 @@ export function unlockCost(n) {
   if (n.kind === 'system') return n.cost; if (!n.res) return {}; const c = { scrap: Math.round(U0[n.tier] * SM[n.slot]) };
   n.res.forEach((r) => { c[r] = r === 'uranium' ? 8 : Math.round((U1[n.tier] * SM[n.slot]) / Math.max(1, n.res.filter((q) => q !== 'uranium').length)); }); return c;
 }
-const L0 = [0, 0, 32, 62, 110, 170, 290], L1 = [0, 0, 10, 34, 80, 140, 240];
+const L0 = [0, 0, 32, 62, 104, 150, 250], L1 = [0, 0, 10, 34, 88, 165, 290];
 export const MAXLV = 6;
 /** a modification costs the gun's own exotics; owned as 'gun+a' / 'gun+b' */
 export function modCost(n) { const rs = (n.res || ['caps']).filter((r) => r !== 'uranium' && r !== 'scrap'); return { scrap: 40 + n.tier * 15, ...Object.fromEntries((rs.length ? rs : ['caps']).map((r) => [r, Math.round((45 + n.tier * 14) / Math.max(1, rs.length))])), uranium: 1 + n.tier }; }
@@ -69,7 +69,7 @@ export function computeStats(lo) {
   const h = (id) => forkOn(lo, id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
   return {
     energyMax: 60 + R * 22, energyRegen: 23 * [1, 1.33, 1.7, 2.15][R], shieldMax: Math.round((35 + [0, 16, 35, 57][Sh]) * (h('snap') ? 0.8 : 1)), shieldRegen: 3.4 + Sh * 1.9, shieldWait: h('snap') ? 0.5 : [2.6, 2.6, 2.3, 1.7][Sh],
-    armorMax: 68 + [0, 22, 46, 74][A] + (h('glide') ? 12 : h('swept') ? -10 : 0), hit: h('swept') ? 0.32 : h('glide') ? 0.5 : 0.42, swept: h('swept'), glide: h('glide'), snap: h('snap'), mirror: h('mirror'), speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015) * (h('swept') ? 1.16 : h('glide') ? 0.9 : 1), dmg: h('gun1') ? 1.08 : 1, rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
+    armorMax: 68 + [0, 22, 46, 74][A] + (h('glide') ? 12 : h('swept') ? -10 : 0), hit: h('swept') ? 0.32 : h('glide') ? 0.5 : 0.42, swept: h('swept'), glide: h('glide'), snap: h('snap'), mirror: h('mirror'), speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015) * (h('swept') ? 1.16 : h('glide') ? 0.9 : 1), dmg: (h('gun1') ? 1.08 : 1) * (lo.jars === 'salt' ? 1.05 : 1), rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
     loot: 1 + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.2 : 0), breeder: h('breeder'), fast: h('fast'), nerve: h('nerve'), rhythm: h('rhythm'), prow: h('prow'), valve: h('valve'), thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.7 : 1), tiers: { R, Sh, A, E },
   };
 }

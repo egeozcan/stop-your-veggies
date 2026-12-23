@@ -181,3 +181,7 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 @media (max-height:520px){.card>.stores .kits button{min-height:32px}}
 @media (max-width:700px) and (min-aspect-ratio:1/1){.tabs button{font-size:16px;padding:8px 6px;white-space:nowrap}.bar .res{gap:3px 7px}.bar .res span{font-size:15px;gap:1px;flex:none}.bar .res img{width:16px;height:16px}.mn{font-size:14px;padding:4px 8px}.kits button{font-size:13px!important}.kits button img{width:16px;height:16px}}
 @media (max-width:460px){.det .btn.sm{font-size:16px;letter-spacing:.02em;padding-inline:10px}}
+.mcue{right:50%;transform:translateX(50%);bottom:-10px;border:1px solid #c8b78a}
+@media (max-height:520px){.logo b{font-size:clamp(46px,17vh,84px)}.logo small{font-size:clamp(20px,7vh,36px)}.title .menu{margin-top:14px}}
+#hud:not(.touch):not(.port) .pz{right:auto;left:calc(var(--cw) - 52px);top:12px;width:38px;height:38px;font-size:15px}
+@media (max-aspect-ratio:1/1){.arch .list{max-height:56%}.bossb{background:linear-gradient(#0c1512d9,#0c1512a6);box-shadow:0 0 0 5px #0c1512a6}}
