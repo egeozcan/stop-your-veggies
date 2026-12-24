@@ -161,3 +161,12 @@ export function briefing(id, save) {
   return id === '7-1' && j ? [...l, ...(j === 'kept' ? [['mother', 'there are nine thousand of mine on your balloon. they are humming. i did not teach them that.'], ['player', 'Nobody did.']] : [['mother', 'i counted my little ones. i am nine thousand short.'], ['player', '...I know.']])] : l;
 }
 export function debrief(id, save) { const d = DEBRIEF[id]; if (id === '7-1') return [...d, ...['s1', 's2'].flatMap((k) => (save.done[k] ? LATER[k] : []))]; return LATER[id] && save.done['7-1'] ? [...d, ...LATER[id]] : d; }
+
+/** how somebody looks while saying it. Most lines need no help; these do */
+const FACES = {
+  grim: /Ten minutes|feel better|That\'s an army|that's an army|rock salt\. It|Winterkill|Forty-one|had a word with her|No\. Bring her down|Take him and|I do not know it|remembers planting|scales and no centre|There would be nothing left|broke|counted my|They have been singing|worst|Did you see\?|I know\.$|like that written/,
+  worry: /what is it|Doc\?$|Al\?$|Harrow|red awning|ballast tanks|four miles under|taken him down|What did he read|Is he alive|turn round|Oh, \*Al|copy next|finish that sentence|happens on Boxing|How would|in the dark|have been a coward|night I left|^\.\.\.$|small ones/,
+  warm: /You\'re back|coming \*back|two dollars|on the way home|She waved|absolutely would|salute|Every night|read to the plants|I\'m Wren|good shelves|warm there|be better at this|best two years|framing it|hang it in|everything now|I grew up|thirsty|He \*meant|told it sorry|landing dream|bicycle|his spokes|hug/,
+};
+const plain = ['player', 'tiller', 'sallow', 'teddy'];
+export function faceFor(who, text) { if (!plain.includes(who)) return who; for (const k in FACES) if (FACES[k].test(text)) return who + ':' + k; return who; }

@@ -88,7 +88,7 @@ export function setpieces(S, L) {
     /* ---- 6-1: un, deux, trois, soleil ---- */
     *statues(rounds = 6) {
       yield* piece(function* () {
-        say('queen', 'A game, little fly. When my ladies turn their backs you may move. When they *look*, you are a statue.'); const xs = hw() > 11 ? [-0.55, 0, 0.55] : [-0.5, 0.5], F = xs.map((x) => S.spawn('sunflower', { x: x * hw(), y: top() + 3, move: 'hover', hx: x * hw(), hy: top() * 0.72, strafe: 0, hold: 90, hpX: 2.4, gx: [], inv: true, open: 0 })); let look = 0; const live = () => F.filter(up);
+        say('queen', 'A game, little fly. When our ladies *look*, you are a statue.'); const xs = hw() > 11 ? [-0.55, 0, 0.55] : [-0.5, 0.5], F = xs.map((x) => S.spawn('sunflower', { x: x * hw(), y: top() + 3, move: 'hover', hx: x * hw(), hy: top() * 0.72, strafe: 0, hold: 90, hpX: 2.4, gx: [], inv: true, open: 0 })); let look = 0; const live = () => F.filter(up);
         L.goal('Grandmother\'s footsteps', () => [look ? 'Stand still' : 'Move', live().reduce((s, e) => s + e.hp / e.max, 0) / F.length, look]); yield* until(1.8);
         for (let r = 0; r < rounds && live().length && !S.over; r++) {
           const walk = 2.7 - Math.min(r, 4) * 0.12, t0 = S.t; look = 0; S.still = 0; for (const f of live()) { f.inv = true; f.open = 0; }

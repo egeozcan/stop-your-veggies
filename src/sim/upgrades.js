@@ -64,7 +64,7 @@ export function unlockCost(n) {
   if (n.kind === 'system') return n.cost; if (!n.res) return {}; const c = { scrap: Math.round(U0[n.tier] * SM[n.slot]) };
   n.res.forEach((r) => { c[r] = r === 'uranium' ? 8 : Math.round((U1[n.tier] * SM[n.slot]) / Math.max(1, n.res.filter((q) => q !== 'uranium').length)); }); return c;
 }
-const L0 = [0, 0, 32, 62, 104, 200, 370], L1 = [0, 0, 10, 34, 88, 190, 360];
+const L0 = [0, 0, 32, 62, 110, 260, 520], L1 = [0, 0, 10, 34, 92, 240, 480];
 export const MAXLV = 6;
 /** a modification costs the gun's own exotics; owned as 'gun+a' / 'gun+b' */
 export function modCost(n) { const rs = (n.res || ['caps']).filter((r) => r !== 'uranium' && r !== 'scrap'); return { scrap: 40 + n.tier * 15, ...Object.fromEntries((rs.length ? rs : ['caps']).map((r) => [r, Math.round((45 + n.tier * 14) / Math.max(1, rs.length))])), uranium: 1 + n.tier }; }

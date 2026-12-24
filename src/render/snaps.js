@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Kit, plantMat } from './kit.js';
 import { model } from './view.js';
-import { CREW } from './models/bust.js';
+import { CREW, faceOf } from './models/bust.js';
 import { buildShip, front, buildSide } from './models/ship.js';
 import { computeStats, newLoadout, NODE } from '../sim/upgrades.js';
 const H = Math.PI / 2, P = Math.PI;
@@ -49,9 +49,9 @@ export class Snaps {
   }
   /** kind:id -> canvas data url */
   get(key, size = key[0] === 'w' ? 288 : 160) {
-    if (this.cache[key]) return this.cache[key]; this.init(); const [kind, id] = key.split(':'), k = new Kit(5), g = new THREE.Group(), own = []; let R = 1.5, view = [0.0, 0.25, 1], cy = 0, zoom = 1;
+    if (this.cache[key]) return this.cache[key]; this.init(); const [kind, id, mood] = key.split(':'), k = new Kit(5), g = new THREE.Group(), own = []; let R = 1.5, view = [0.0, 0.25, 1], cy = 0, zoom = 1;
     const mesh = (geo, o = true) => { const m = new THREE.Mesh(geo, this.mat); g.add(m); if (o) own.push(geo); return m; };
-    if (kind === 'who') { if (CREW[id]) { CREW[id](k); g.add(new THREE.Mesh(k.build({ ao: 0.5 }), this.skin)); own.push(g.children[0].geometry); R = 1.5; cy = CREW[id].cy ?? -0.1; view = [0.3, 0.05, 1]; } else if (BUST[id]) { BUST[id](k); mesh(k.build()); R = 1.5; cy = -0.25; view = [0.25, 0.1, 1]; } else { const [t, z, dy, vy] = PLANT[id]; zoom = z; R = this.addModel(t, g); if (PLANT[id][4]) { const h = new THREE.Group(); this.addModel(PLANT[id][4], h); h.position.set(0, 0.7, 2.1); h.scale.setScalar(1.05); g.add(h); } cy = dy; view = [0, vy ?? 0.78, 0.85]; } }
+    if (kind === 'who') { if (CREW[id]) { CREW[id](k, faceOf(mood)); g.add(new THREE.Mesh(k.build({ ao: 0.5 }), this.skin)); own.push(g.children[0].geometry); R = 1.5; cy = CREW[id].cy ?? -0.1; view = [0.3, 0.05, 1]; } else if (BUST[id]) { BUST[id](k); mesh(k.build()); R = 1.5; cy = -0.25; view = [0.25, 0.1, 1]; } else { const [t, z, dy, vy] = PLANT[id]; zoom = z; R = this.addModel(t, g); if (PLANT[id][4]) { const h = new THREE.Group(); this.addModel(PLANT[id][4], h); h.position.set(0, 0.7, 2.1); h.scale.setScalar(1.05); g.add(h); } cy = dy; view = [0, vy ?? 0.78, 0.85]; } }
     else if (kind === 'en') { R = this.addModel(id, g) * 0.92; view = [0.15, 1.05, 0.75]; }
     else if (kind === 'res') { const geo = this.pick[id]; mesh(geo.geometry, false); R = id === 'uranium' ? 0.52 : 0.55; view = [0.4, 0.5, 1]; }
     else { const n = NODE[id]; if (n.slot === 'side') { mesh(buildSide(id)); R = 0.95; view = [0.25, 1, 0.55]; } else if (id === 'scythe') { k.ring(3, () => k.torus(0.55, 0.13, { c: 0xe0ecf0, metal: 0.8, arc: 2.4, r: [Math.PI / 2, 0, 0.6] }), { R: 0.75 }); k.ball(0.3, { c: 0x4a5054, metal: 1 }); mesh(k.build()); R = 1.35; view = [0, 1, 0.6]; } else if (TAIL[id]) { TAIL[id](k); mesh(k.build()); R = 1.36; view = [0.3, 0.3, 1]; } else if (n.slot === 'front') { // the gun by itself, with whatever it throws

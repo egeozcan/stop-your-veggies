@@ -5,6 +5,8 @@ import { BIOMES, buildProp } from './props.js';
 import { rng, sat, clamp } from '../core/math.js';
 
 const GAIN = { grass: 2.3, soil: 1.9, forest: 1.9, swamp: 2.1, roots: 1.8, sand: 0.72, snow: 0.72, rock: 1.1, cracked: 0.85, gravel: 0.85, mycel: 1.1 };
+/** the land sits back a little, so that whatever is trying to kill you sits forward */
+const CALM = [0.88, 0.8];
 const propCache = new Map();
 export const texFor = (biome) => { const b = BIOMES[biome]; return [...new Set(b.tex.flatMap((t) => [t + '_c.webp', t + '_n.webp']))]; };
 export const COMMON_TEX = ['skin_n.webp', 'bark_n.webp', 'metal_n.webp', 'water_n.webp', 'atlas.png', 'cloud.webp'];
@@ -14,12 +16,12 @@ export class Ground {
   constructor(stage, level, T) { this.bare = !!level.look.bare; this.lands = level.id ? landmarks(level, T) : [];
     this.st = stage; this.T = T; this.biome = level.look.biome; this.B = BIOMES[this.biome]; this.grp = new THREE.Group(); stage.scene.add(this.grp); this.seed = level.terrain.seed || 1; const q = stage.q; this.q = q;
     this.len = 30; const D = stage.D, back = 22; this.w = stage.portrait ? 30 : clamp(26 * stage.aspect + 6, 34, 62); this.zNear = -back; this.zFar = stage.portrait ? 74 : 62; this.nx = Math.round((this.w * 2) / q.chunkRes); this.ns = Math.round(this.len / q.chunkRes); this.chunks = new Map();
-    this.mat = this.makeMat(); this.pmat = plantMat({ inst: true, rough: 0.8, ds: 0.6, tint: this.B.ptint ? new THREE.Color(...this.B.ptint) : new THREE.Color(0xd8d8e0).multiplyScalar(this.B.dim ?? 1).getHex(), back: true, env: 1.9 }); this.inst = {}; this.dirty = true; this.scale = q.props;
+    this.mat = this.makeMat(); this.pmat = plantMat({ inst: true, rough: 0.8, ds: 0.6, tint: this.B.ptint ? new THREE.Color(...this.B.ptint).multiplyScalar(CALM[0]) : new THREE.Color(0xd8d8e0).multiplyScalar((this.B.dim ?? 1) * CALM[0]).getHex(), back: true, env: 1.9 }); this.inst = {}; this.dirty = true; this.scale = q.props;
     this.makeClouds(); this.update(0, true);
   }
   makeMat() {
     const B = this.B, T = this.T, t = this.st.time, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.7 });
-    const U = (this.U = { a: { value: tex[B.tex[0] + '_c.webp'] }, an: { value: tex[B.tex[0] + '_n.webp'] }, b: { value: tex[B.tex[1] + '_c.webp'] }, bn: { value: tex[B.tex[1] + '_n.webp'] }, c: { value: tex[B.tex[2] + '_c.webp'] }, cn: { value: tex[B.tex[2] + '_n.webp'] }, wn: { value: tex['water_n.webp'] }, uScroll: { value: 0 }, uTime: uni.time, uUv: { value: 1 / (B.uv || 13) }, uWat: { value: T.waterY }, uWs: { value: new THREE.Color(B.water?.[0] || 0) }, uWd: { value: new THREE.Color(B.water?.[1] || 0) }, uCl: { value: t.ca }, uGlow: { value: new THREE.Color(B.glowC || 0xff5a18) }, uWk: { value: B.waveK || 1 }, uSk: { value: this.T.o.shape === 'garden' ? 0 : 1 }, uGk: { value: B.glowK ?? 2.4 }, uSoil: { value: new THREE.Vector3(...(B.tex[1] === 'soil' ? [0.82, 1.05, 1.12] : [1, 1, 1])) }, uCity: { value: B.city || 0 }, uFm: { value: B.foam ?? 0.8 }, uDim: { value: new THREE.Vector2(B.dim ?? 1, B.dsat ?? 1) }, uGn: { value: new THREE.Vector3(...B.tex.map((k) => GAIN[k] || 1)) } });
+    const U = (this.U = { a: { value: tex[B.tex[0] + '_c.webp'] }, an: { value: tex[B.tex[0] + '_n.webp'] }, b: { value: tex[B.tex[1] + '_c.webp'] }, bn: { value: tex[B.tex[1] + '_n.webp'] }, c: { value: tex[B.tex[2] + '_c.webp'] }, cn: { value: tex[B.tex[2] + '_n.webp'] }, wn: { value: tex['water_n.webp'] }, uScroll: { value: 0 }, uTime: uni.time, uUv: { value: 1 / (B.uv || 13) }, uWat: { value: T.waterY }, uWs: { value: new THREE.Color(B.water?.[0] || 0) }, uWd: { value: new THREE.Color(B.water?.[1] || 0) }, uCl: { value: t.ca }, uGlow: { value: new THREE.Color(B.glowC || 0xff5a18) }, uWk: { value: B.waveK || 1 }, uSk: { value: this.T.o.shape === 'garden' ? 0 : 1 }, uGk: { value: B.glowK ?? 2.4 }, uSoil: { value: new THREE.Vector3(...(B.tex[1] === 'soil' ? [0.82, 1.05, 1.12] : [1, 1, 1])) }, uCity: { value: B.city || 0 }, uFm: { value: B.foam ?? 0.8 }, uDim: { value: new THREE.Vector2((B.dim ?? 1) * CALM[0], (B.dsat ?? 1) * CALM[1]) }, uGn: { value: new THREE.Vector3(...B.tex.map((k) => GAIN[k] || 1)) } });
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 sp; varying vec4 vSp; varying vec3 vP; uniform float uScroll; varying float vNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSp=sp; vP=vec3(position.x,position.y,position.z-0.); vNy=normal.y;');
