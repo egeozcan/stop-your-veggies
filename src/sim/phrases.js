@@ -40,6 +40,8 @@ export function makePhrases(S) {
     /** V formation flying straight down */
     vee(type, n = 5, o = {}) { const c = (o.x || 0) * hw(), g = o.gapX || 2.4, up = o.up; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; S.spawn(type, { ...o, x: c + k * g, y: up ? v().bot - 2 - Math.abs(k) * 1.5 : top() + 2.5 + Math.abs(k) * 1.6 * (o.inv ? -1 : 1) + (o.inv ? n : 0), move: 'drift', vy: up ? o.spd || 9 : -(o.spd || 8), sway: o.sway || 0 }); } },
     line(type, n = 6, o = {}) { const w = (o.w || 0.85) * hw(); for (let i = 0; i < n; i++) S.spawn(type, { ...o, x: n > 1 ? -w + (2 * w * i) / (n - 1) : 0, y: top() + 2.5 + (o.stag ? (i % 2) * 2.4 : 0), move: o.move || 'drift', vy: -(o.spd || 6) }); },
+    /** three reels come down, stop one after the other, and pay out */
+    fruitMachine(kinds = ['lemon', 'cherry', 'grapes']) { const m = Math.min(1, hw() / 13); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) L.one(kinds[S.r.int(0, kinds.length - 1)], { x: ((c - 1) * 7 * m) / hw(), y: (top() + 3 + r * 4 + c * 5) / top(), move: 'hover', hx: ((c - 1) * 7 * m) / hw(), hy: 0.78 - r * 0.29, hold: 6.5 - c * 0.5, spd: 13, habit: 'post', strafe: 0, exit: 1, hpX: 0.75, gx: [{ p: 'aimed', n: 1, burst: 2, gap: 0.25, every: 2.6, first: 1.2 + c * 0.7, spd: 8, b: 'juice' }] }); },
     /** heavies that enter, hold station, and leave */
     hold(type, xs, o = {}) {
       const a = Array.isArray(xs) ? xs : [xs], cyc = ENTER[S.army] || ENTER.veg, early = S.level.id === '1-1', en = o.enter !== undefined ? o.enter : o.from != null || early ? null : cyc[(S.hc = (S.hc || 0) + 1) % cyc.length];
@@ -136,10 +138,16 @@ const LIGHT = {
   fungi: [function* (L) { yield* L.toss(5, 0.25); }, st('sporeling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 16 }), st('sporeling', 'dropin', 10), function* (L) { yield* L.rain('puffball', 2, 0.4, { spd: 7 }); }, st('sporeling', 'hook', 10)],
   flower: [function* (L) { L.contra([-0.45, 0, 0.45]); yield 1; }, st('daisy', 'side', 8), st('bee', 'cross', 5, { gap: 0.22, spd: 15 }), st('lavender', 'side', 4, { gap: 0.3 }), st('daisy', 'dropin', 9), st('bee', 'boomer', 4, { gap: 0.25 })],
   root: [function* (L) { L.hold('hand', [0], { time: 7 }); yield 1; }, st('rootling', 'side', 10), st('zombie', 'cross', 2, { gap: 0.6, spd: 17 }), st('rootling', 'dropin', 10), function* (L) { yield* L.dives('cattail', 3, 0.35, { track: true }); }, st('rootling', 'hook', 10, { both: true }), function* (L) { yield* L.logs(['p'], 0.4); }],
+  fruit: [st('banana', 'boomer', 7, { gap: 0.2 }), function* (L) { yield* L.rain('cherry', 4, 0.35, { spd: 8 }); }, st('grape', 'dropin', 9), st('banana', 'cross', 7), st('cherry', 'side', 5, { gap: 0.3 })],
 };
 
 /** Songbook: self-contained encounters per army, 6-10 s each. */
 const BARS = {
+  fruit: [
+    function* (L) { L.fruitMachine(); yield 7.5; yield* L.stream('banana', 'boomer', 6, { both: true, gap: 0.25, spd: 15 }); yield 2; },
+    function* (L) { L.g('grenadier', [-0.55, 0.55]); yield* L.rain('cherry', 9, 0.3, { spd: 8, sway: 3 }); L.hold('grapes', [0], { time: 7 }); yield 5; },
+    function* (L) { L.carousel('cherry', 7, { core: 'grapes', R: 5.5 }); yield 5; L.hold('lemon', [-0.5, 0.5], { time: 6 }); yield 4; },
+  ],
   veg: [
     function* (L) { yield* L.skippers(6, 0.35); yield 1.6; L.hold('peapod', [-0.5, 0.5], { time: 6 }); yield 3.5; },
     function* (L) { L.line('radish', 7, { stag: 1, spd: 8 }); yield 1.2; L.hold('tomato', [-0.6, 0.6], { time: 6 }); yield 3; yield* L.dives('carrot', 4, 0.3, { track: true }); yield 2; },

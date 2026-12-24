@@ -144,6 +144,10 @@ add('fruit', {
   lemon:    { habit: 'dash', hp: 30, r: 1.1, score: 130, drop: { caps: 1.4 }, g: [{ p: 'rand', n: 3, spread: 1.6, every: 0.7, first: 0.6, spd: 8, b: 'acid' }], name: 'Bitter Lemon' },
   banana:   { hp: 20, r: 1, score: 110, drop: { silica: 1 }, spin: 7, name: 'Bananarang' },
   melon:    { habit: 'mirror', hp: 150, r: 1.9, score: 420, drop: { silica: 3, caps: 3, scrap: 3 }, g: [{ p: 'spray', n: 2, burst: 16, gap: 0.06, spread: 1.4, every: 3, first: 1, spd: 10, b: 'juice' }], death: { p: 'ring', n: 20, spd: 7, b: 'juice' }, name: 'Melon Mortar' },
+  grapes:   { habit: 'strafe', hp: 95, r: 1.6, score: 300, drop: { silica: 2, caps: 2 }, g: [{ p: 'down', n: 3, spread: 0.5, burst: 2, gap: 0.3, every: 1.9, first: 0.7, spd: 8.5, b: 'void' }], split: { type: 'grape', n: 7 }, name: 'Grapes of Wrath' },
+  grape:    { hp: 10, r: 0.6, score: 40, drop: { caps: 0.4 }, spin: 5, turn: 2.6, spd: 8, life: 7, name: 'Loose Grape' },
+  cherry:   { hp: 16, r: 0.95, score: 90, drop: { caps: 0.8 }, trail: 'fire', death: { p: 'ring', n: 8, spd: 6.5, b: 'juice' }, name: 'Cherry Bombs' },
+  grenadier:{ hp: 110, r: 1.5, score: 320, ground: true, drop: { silica: 2, scrap: 2 }, g: [{ p: 'lob', n: 3, every: 2.5, first: 0.6, spread: 6, t: 1.3, rad: 2.1, dmg: 16, b: 'seed' }], name: 'Pineapple Grenadier' },
 });
 export const ENEMIES = E;
 export const RES = {

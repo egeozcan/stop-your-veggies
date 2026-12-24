@@ -32,6 +32,8 @@ export class Hud {
   mkGoal() { return (this.goEl = h('div.goalb', { hidden: true }, h('div', (this.gn = h('span')), (this.gt = h('b'))), h('div.b', (this.gb = h('i'))))); }
   hide() { this.root.hidden = true; this.root.replaceChildren(); }
   set(k, v, f) { if (this.v[k] !== v) { this.v[k] = v; f(v); } }
+  /** good news goes to the edge of the field, out of the way of the flying */
+  tag(t, sub) { const p = this.toastEl?.parentElement; if (!p) return; const e = h('div.tag', { role: 'status', html: '' }); e.innerHTML = `<b>${rich(t)}</b>` + (sub ? `<small>${rich(sub)}</small>` : ''); this.tagEl?.remove(); this.tagEl = e; p.append(e); e.onanimationend = () => e.remove(); }
   toast(t, sub, warn) { const e = this.toastEl; if (!e) return; e.innerHTML = rich(t) + (sub ? `<small>${rich(sub)}</small>` : ''); e.className = 'toast' + (warn ? ' warn' : ''); void e.offsetWidth; e.classList.add('on'); }
   say(who, text, now) { if (now) { this.q.length = 0; this.cur = null; } if (this.q.length > 7) this.q.shift(); this.q.push([who, text, now ? 9 : 0]); }
   /** a story line waits for a lull, but not for long */

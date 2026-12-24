@@ -255,3 +255,12 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 .spc.rdy span small{color:#ffe9c4}.spc span small{color:#c9bf9c}
 @media (min-width:1000px) and (min-height:760px){.card{zoom:1.12}.det{zoom:1.1}.con .sect span{font-size:17px}}
 .warnl.soft{color:#4a4428;border-left-color:#7a8a3a}
+
+/* pickups and good news: a luggage tag at the edge of the field */
+.tag{position:absolute;left:calc(var(--cw) + 10px);bottom:30%;max-width:min(210px,38vw);padding:7px 12px 8px;background:#0b120ee0;border-left:4px solid var(--must);color:var(--paper);text-align:left;pointer-events:none;animation:tagin 3.3s both}.tag b{display:block;font:400 20px/1.05 var(--fd);color:var(--must)}.tag small{display:block;font:400 15px/1.25 var(--ft);margin-top:3px}
+@keyframes tagin{0%{opacity:0;transform:translateX(-24px)}7%,86%{opacity:1;transform:none}to{opacity:0;transform:translateX(-10px)}}
+@media (max-aspect-ratio:1/1),(max-height:520px){.tag{padding:5px 9px 6px}.tag b{font-size:17px}.tag small{font-size:14px}}
+.thrs{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px!important}.thrs p{grid-column:1/-1;margin:2px 0 0}.thrs button{padding:5px 12px 6px!important}
+.slots button{padding-inline:clamp(3px,1vw,9px)}@media (max-width:560px){.slots button{font-size:16px;letter-spacing:0;padding-inline:3px}}
+/* a phone on its side: the price, the swap and the buttons share two lines, so the gun's two modifications fit above them */
+@media (max-height:520px){.shop .det .mods{grid-template-columns:1fr 1fr;gap:5px;margin-top:3px}.mod{padding:4px 7px;font-size:13px;line-height:1.15;gap:2px}.mod b{font-size:15px}.mod small{font-size:13px}.mod .cost span{font-size:13px}.mod .cost img{width:16px;height:16px}.shop .det h3{font-size:19px}.shop .det p{font-size:13.5px;line-height:1.2}.shop .det .vs{font-size:14px}.shop .det .dr{width:100%;justify-self:stretch}.brt{display:flex;align-items:center;justify-content:space-between;min-height:30px;padding:2px 7px;margin-top:0;font-size:13px}.brt b{font-size:13px;letter-spacing:0}.brt span{flex-wrap:nowrap}.brt img{width:16px;height:16px}.shop .dr .cost img{width:18px;height:18px}}
