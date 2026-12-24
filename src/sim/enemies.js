@@ -53,6 +53,8 @@ add('wood', {
   birch:    { habit: 'stomp', hp: 150, r: 1.9, score: 380, drop: { resin: 4, scrap: 3 }, g: [{ p: 'helix', amp: 13, burst: 8, gap: 0.12, every: 2.6, first: 0.9, spd: 9, b: 'chip' }, { p: 'laser', every: 5, first: 2.6, warn: 0.9, dur: 0.7, w: 0.8, dmg: 20 }], name: 'Birch Artillery' },
 });
 add('thorn', {
+  barricade: { hp: 400, r: 1.6, score: 300, drop: { scrap: 3, silica: 1 }, wallish: 1, ram: 20, name: 'Railroad Barricade' },
+  nitro:    { hp: 9999, r: 1.35, score: 0, drop: {}, roll: true, ram: 16, name: 'Nitro' },
   ironhorse:{ heavy: 1, hp: 640, r: 2.4, score: 1400, face: 'dir', drop: { scrap: 14, silica: 10, uranium: 0.6 }, g: [{ p: 'aimed', n: 3, spread: 0.34, every: 1.9, first: 0.8, spd: 11, b: 'needle' }], name: 'The 4:15' },
   cholla:   { trait: 'stick', hp: 15, r: 0.9, score: 70, drop: { silica: 0.5, scrap: 0.4 }, move: 'leap', name: 'Jumping Cholla' },
   tumble:   { hp: 20, r: 1.15, score: 60, drop: { silica: 0.5, scrap: 0.5 }, move: 'bounce', roll: 1, name: 'Tumbleweed' },
@@ -66,6 +68,7 @@ add('thorn', {
   aloe:     { habit: 'hide', hp: 170, r: 1.8, score: 360, drop: { silica: 4, scrap: 3 }, heal: { r: 7, hps: 9 }, g: [{ p: 'spiral', n: 4, every: 0.2, first: 0.8, step: -0.2, spd: 6.8, b: 'acid' }], name: 'Aloe Matron' },
 });
 add('wet', {
+  maw:      { hp: 9999, r: 2.2, score: 0, drop: {}, face: 'dir', ram: 17, name: 'The Youngest' },
   kelpsub:  { heavy: 1, habit: 'surface', hp: 760, r: 2.4, score: 1400, drop: { scrap: 14, spore: 6, silica: 6, uranium: 0.6 }, g: [{ p: 'mine', every: 2.6, first: 0.8, spd: 2.6, b: 'acid', fuse: { t: 1.5, n: 8, k: 'acid', spd: 6 } }, { p: 'aimed', n: 1, burst: 5, gap: 0.12, every: 2.3, first: 1.4, spd: 10, b: 'pea' }], name: 'Das Unterkraut' },
   duckweed: { hp: 13, r: 0.95, score: 55, drop: { spore: 0.25, silica: 0.2 }, move: 'raft', g: [{ p: 'down', n: 1, every: 5, first: 3, spd: 7, b: 'acid' }], name: 'Duckweed Raft' },
   nurse:    { hp: 95, r: 1.4, score: 260, drop: { spore: 2 }, spin: 0.6, g: [{ p: 'aimed', n: 1, every: 2.4, first: 1.6, spd: 7, b: 'acid' }], name: 'Water Lily Nurse' },
@@ -80,6 +83,8 @@ add('wet', {
   urchin:   { habit: 'creep', hp: 45, r: 1.1, score: 130, drop: { silica: 1.4 }, spin: 1, death: { p: 'ring', n: 16, spd: 8, b: 'needle' }, name: 'Water Chestnut Mine' },
 });
 add('fungi', {
+  hypha:    { hp: 8, r: 1.2, score: 30, drop: {}, wallish: 1, ram: 14, name: 'Connection' },
+  mycheart: { hp: 330, r: 1.5, score: 700, drop: { spore: 2, scrap: 2 }, wallish: 1, ram: 18, name: 'Taproot of the Family' },
   capcopter:{ heavy: 1, hp: 700, r: 2.4, score: 1500, drop: { scrap: 14, spore: 12, uranium: 0.6 }, g: [{ p: 'aimed', n: 1, burst: 14, gap: 0.075, every: 3.1, first: 0.9, spd: 12.5, b: 'tracer' }, { p: 'fan', n: 6, spread: 2.2, every: 3.4, first: 2.2, spd: 6, b: 'spore' }], name: 'Made Man\'s Chopper' },
   earthstar:{ hp: 13, r: 0.95, score: 70, drop: { spore: 0.5, scrap: 0.3 }, move: 'toss', spin: 4, name: 'Earthstar' },
   sporeling:{ gait: 'bob', trait: 'haunt', hp: 7, r: 0.7, score: 30, drop: { spore: 0.25 }, name: 'Sporeling' },

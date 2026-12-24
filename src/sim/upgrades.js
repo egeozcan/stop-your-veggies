@@ -80,10 +80,10 @@ export function levelCost(n, to, lo) {
 }
 export const newLoadout = () => ({ front: 'pulse', rear: null, left: null, right: null, special: 'burn', throttle: 0, mods: {}, levels: { pulse: 1, burn: 1 }, owned: ['pulse', 'burn'] });
 export function computeStats(lo) {
-  const h = (id) => forkOn(lo, id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
+  const f = (id) => (lo.owned.includes(id) && lo.refit?.[id]) || '', fR = f('reactor1'), fS = f('shield1'), fA = f('armor1'), h = (id) => forkOn(lo, id), n = (p) => [1, 2, 3].filter((i) => h(p + i)).length; const R = n('reactor'), Sh = n('shield'), A = n('armor'), E = n('engine');
   return {
-    energyMax: 60 + R * 22, energyRegen: 16.5 * [1.16, 1.44, 1.88, 2.3][R], shieldMax: Math.round((35 + [0, 16, 33, 52][Sh]) * (h('snap') ? 0.8 : 1)), shieldRegen: 3.4 + Sh * 1.9, shieldWait: h('snap') ? 0.5 : [2.6, 2.6, 2.3, 1.7][Sh],
-    armorMax: 68 + [0, 22, 43, 67][A] + (h('glide') ? 12 : h('swept') ? -10 : 0) + (lo.sun === 'cut' ? 16 : 0), hit: h('swept') ? 0.32 : h('glide') ? 0.5 : 0.42, swept: h('swept'), glide: h('glide'), snap: h('snap'), mirror: h('mirror'), speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015) * (h('swept') ? 1.16 : h('glide') ? 0.9 : 1), dmg: (h('gun1') ? 1.08 : 1) * (lo.jars === 'salt' ? 1.05 : 1), rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
+    energyMax: Math.round((60 + R * 22) * (fR === 'a' ? 0.8 : fR === 'b' ? 1.6 : 1)), energyRegen: 16.5 * [1.16, 1.44, 1.88, 2.3][R] * (fR === 'a' ? 1.22 : fR === 'b' ? 0.88 : 1), shieldMax: Math.round((35 + [0, 16, 33, 52][Sh]) * (h('snap') ? 0.8 : 1) * (fS === 'a' ? 1.34 : fS === 'b' ? 0.8 : 1)), shieldRegen: (3.4 + Sh * 1.9) * (fS === 'b' ? 1.6 : 1), shieldWait: (h('snap') ? 0.5 : [2.6, 2.6, 2.3, 1.7][Sh]) * (fS === 'b' ? 0.65 : 1) + (fS === 'a' ? 1 : 0), scales: fA === 'b', fR, fS, fA,
+    armorMax: 68 + [0, 22, 43, 67][A] + (fA === 'a' ? 24 : fA === 'b' ? -10 : 0) + (h('glide') ? 12 : h('swept') ? -10 : 0) + (lo.sun === 'cut' ? 16 : 0), hit: h('swept') ? 0.32 : h('glide') ? 0.5 : 0.42, swept: h('swept'), glide: h('glide'), snap: h('snap'), mirror: h('mirror'), speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015) * (fA === 'a' ? 0.92 : 1) * (h('swept') ? 1.16 : h('glide') ? 0.9 : 1), dmg: (h('gun1') ? 1.08 : 1) * (lo.jars === 'salt' ? 1.05 : 1), rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
     art: h(lo.art || 'shark') ? lo.art : null, loot: 1 + (h('clover') ? 0.25 : 0) + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.2 : 0), lead: h('gun1'), spcool: h('spcool'), breeder: h('breeder'), fast: h('fast'), nerve: h('nerve'), rhythm: h('rhythm'), prow: h('prow'), valve: h('valve'), thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.7 : 1) * (h('checker') ? 0.67 : 1), tiers: { R, Sh, A, E },
   };
 }
@@ -100,5 +100,11 @@ export function barter(save, c) {
 export const RIBBON = 1.25, ribbonCost = (n) => ({ scrap: 620, spore: 170, uranium: 18, ...(n.res?.find((r) => r !== 'spore' && r !== 'uranium') ? { [n.res.find((r) => r !== 'spore' && r !== 'uranium')]: 120 } : { caps: 120 }) });
 export const swap = (save, c, give) => { for (const [k, v] of Object.entries(give)) save.res[k] -= v; for (const [k, v] of Object.entries(c)) if ((save.res[k] || 0) < v) save.res[k] = v; };
 export const pay = (save, c) => { for (const [k, v] of Object.entries(c)) save.res[k] -= v; };
+/** refits: the same machine, bolted together one way or the other. Open from the first step of each line, and free to change on the deck */
+export const REFIT = {
+  reactor1: { a: { name: 'Long Rods', blurb: '22% more output, but a fifth less in the tank. For guns that never stop.' }, b: { name: 'Deep Pool', blurb: 'Holds 60% more, fills 12% slower. For guns that hit in bursts.' } },
+  shield1: { a: { name: 'Hard Field', blurb: 'A third more shield. It waits another second before it comes back.' }, b: { name: 'Quick Field', blurb: 'A fifth less shield. It comes back sooner, and 60% faster.' } },
+  armor1: { a: { name: 'Slab Sides', blurb: '24 more armour. 8% slower.' }, b: { name: 'Seed Scales', blurb: '10 less armour. Every seven seconds, the next hit on the hull glances off.' } },
+};
 /** how the reactor is run: a standing order from the workshop, free to change */
 export const THROTTLE = [[-1, 'Shields first', 'Shields recharge 70% faster, sooner after a hit, and never wait for the reactor. Guns fire 13% slower.'], [0, 'Balanced', 'Shields slow down when the reactor runs low, and stop when it is empty.'], [1, 'Red line', 'Guns fire 30% faster and the reactor gives 25% more. The field coils only hold three quarters of a shield.']];

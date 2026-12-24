@@ -1,5 +1,6 @@
 // The middle of a sortie, when it stops being a sortie: one fight per world with a rule nobody has explained yet.
 import { TAU, clamp } from '../core/math.js';
+import { finales } from './finales.js';
 const DOWN = -Math.PI / 2;
 
 export function setpieces(S, L) {
@@ -108,5 +109,6 @@ export function setpieces(S, L) {
         for (const e of S.enemies) if (up(e) && !e.boss && !e.isPart && !e.inv && !e.def.struct && e.sy < top() + 2) { e.frozen = Math.max(e.frozen, 3.2); S.emit('chill', { e }); } for (const b of S.eb) { b.life = 0; S.emit('fizz', { x: b.x, y: b.y, k: b.k }); }
       }
     },
+    ...finales({ S, L, hw, top, bot, up, until, say, banner, piece }),
   };
 }

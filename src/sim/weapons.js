@@ -5,14 +5,14 @@ const U = Math.PI / 2;
 
 /** Damage type multipliers per army. The briefing shows these, so loadouts matter. */
 export const WEAK = {
-  veg:    { blade: 1.43, kinetic: 1.22, fire: 1.11, rad: 0.79 },
-  wood:   { fire: 1.54, blade: 1.36, kinetic: 0.83, shock: 0.62 },
-  thorn:  { frost: 1.68, kinetic: 1.22, rad: 1.11, shock: 0.83, fire: 0.57, blade: 0.79 },
-  wet:    { shock: 1.72, frost: 1.32, fire: 0.57, kinetic: 0.83 },
-  fungi:  { fire: 1.58, shock: 1.36, kinetic: 0.79, rad: 0.53 },
-  flower: { blade: 1.65, rad: 1.43, frost: 1.25, kinetic: 0.87, fire: 0.79 },
-  root:   { rad: 1.47, fire: 1.2, kinetic: 1.18, shock: 1.1, blade: 1.11, frost: 0.68 },
-  fruit:  { blade: 1.43, kinetic: 1.22, frost: 1.22, shock: 0.79, rad: 0.79 },
+  veg:    { blade: 1.6, kinetic: 1.2, fire: 1.1, rad: 0.62 },
+  wood:   { fire: 1.8, blade: 1.45, kinetic: 0.78, frost: 0.85, shock: 0.45 },
+  thorn:  { frost: 1.95, kinetic: 1.2, rad: 1.15, shock: 0.75, fire: 0.42, blade: 0.65 },
+  wet:    { shock: 2.0, frost: 1.4, fire: 0.42, kinetic: 0.8 },
+  fungi:  { fire: 1.85, shock: 1.45, kinetic: 0.76, rad: 0.42 },
+  flower: { blade: 1.9, rad: 1.6, frost: 1.25, kinetic: 0.8, fire: 0.65 },
+  root:   { rad: 1.7, fire: 1.25, kinetic: 1.1, shock: 1.1, blade: 1.05, frost: 0.5 },
+  fruit:  { blade: 1.6, kinetic: 1.2, frost: 1.25, shock: 0.65, rad: 0.62 },
 };
 /** two kinds of harm on one plant: the first primes it, the second sets it off */
 export const COMBOS = [
