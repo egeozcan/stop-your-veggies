@@ -9,7 +9,8 @@ The plants woke up and put us in rows. You fly the *Perennial*, a nuclear-powere
 - If a boss gets you, you can go back to that fight instead of the start of the level, and every sector has a beacon halfway
 - Every front gun changes shape at level five: the pulse bolts fuse, the saw grows a third blade, the lance splits into three. Hull parts pick up traits too
 - Every army has its own way of shooting: leaves flutter, needles hang and dart, bubbles swell, spores settle and linger, roots come up somewhere else
-- Weaknesses matter: the right gun does about twice the damage, and the workshop measures yours against the army you are about to meet
+- Weaknesses matter, and so do habits: the workshop measures your guns against the army you are about to meet, and every sortie won mostly with one kind of gun breeds plants that mind it less until you fly something else
+- Every sortie is graded on what you killed, what you let hit you, your best chain and whether it took a second go; good grades bring home more salvage
 - Some plants do not shoot at all: parasols open an umbrella over their friends, urchins string a live wire, dandelions blow you off your line, dying birches fall on you, sundews eat your salvage until you take it back
 - Every army also has one plant that moves like nothing else: beets skip, dogwood packs run you down from the side, poppies do the opposite of whatever you do
 - Keep hitting a boss and it staggers: a few seconds when everything gets through

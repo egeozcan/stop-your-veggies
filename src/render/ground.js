@@ -14,7 +14,7 @@ export class Ground {
   constructor(stage, level, T) { this.bare = !!level.look.bare; this.lands = level.id ? landmarks(level, T) : [];
     this.st = stage; this.T = T; this.biome = level.look.biome; this.B = BIOMES[this.biome]; this.grp = new THREE.Group(); stage.scene.add(this.grp); this.seed = level.terrain.seed || 1; const q = stage.q; this.q = q;
     this.len = 30; const D = stage.D, back = 22; this.w = stage.portrait ? 30 : clamp(26 * stage.aspect + 6, 34, 62); this.zNear = -back; this.zFar = stage.portrait ? 74 : 62; this.nx = Math.round((this.w * 2) / q.chunkRes); this.ns = Math.round(this.len / q.chunkRes); this.chunks = new Map();
-    this.mat = this.makeMat(); this.pmat = plantMat({ inst: true, rough: 0.8, ds: 0.6, tint: new THREE.Color(0xd8d8e0).multiplyScalar(this.B.dim ?? 1).getHex(), back: true, env: 1.9 }); this.inst = {}; this.dirty = true; this.scale = q.props;
+    this.mat = this.makeMat(); this.pmat = plantMat({ inst: true, rough: 0.8, ds: 0.6, tint: this.B.ptint ? new THREE.Color(...this.B.ptint) : new THREE.Color(0xd8d8e0).multiplyScalar(this.B.dim ?? 1).getHex(), back: true, env: 1.9 }); this.inst = {}; this.dirty = true; this.scale = q.props;
     this.makeClouds(); this.update(0, true);
   }
   makeMat() {

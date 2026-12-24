@@ -100,7 +100,7 @@ export const NOTES = {
   n19: { d: '10 April 1961', a: 'T. Halloran', h: 'To Wren', t: 'Wren, if you\'re up there, stay up there. It doesn\'t hurt. She\'s not a monster, she\'s a kid with a planet. She thinks this is a *hug*. If anyone could just get her to listen the way the runt listens. I love you. Fly.' },
   n20: { d: 'Undated', a: 'Mother Root', h: 'What she keeps', t: 'one watering can. one boy, sleeping. one page forty-one. *courage is being afraid and going out to feed the hens anyway.* i have read it nine million times. nobody will tell me what a hen is.' },
 };
-export const RANKS = [['S', 0.96, 'Bumper crop'], ['A', 0.85, 'Clean harvest'], ['B', 0.68, 'Fair yield'], ['C', 0.45, 'Patchy'], ['D', 0, 'Mostly weeds']];
+export const RANKS = [['S', 90, 'Bumper crop'], ['A', 76, 'Clean harvest'], ['B', 60, 'Fair yield'], ['C', 42, 'Patchy'], ['D', 0, 'Mostly weeds']];
 /** what the Graft ending asks for */
 /** which sortie hides which papers */
 export const NOTE_AT = {'1-1': ['n1'], '1-2': ['n2'], '1-3': ['n3'], '2-1': ['n4'], '2-2': ['n5'], '2-3': ['n6'], '3-1': ['n7'], '3-2': ['n8'], '3-3': ['n9'], '4-1': ['n10'], '4-2': ['n11'], '4-3': ['n12'], '5-1': ['n13'], '5-2': ['n14'], '5-3': ['n15'], '6-1': ['n16'], '6-2': ['n17'], '6-3': ['n18'], '7-1': ['n19'], '7-2': ['n20'], '7-3': [], 's1': [], 's2': [], 's3': []};

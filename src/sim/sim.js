@@ -18,9 +18,9 @@ export const DT = 1 / 60;
 export const DIFF = {
   seedling:    { name: 'Seedling',    hp: 0.82, dmg: 0.7, rate: 0.9, spd: 0.88, loot: 1.15, blurb: 'For people who overwater.' },
   perennial:   { name: 'Perennial',   hp: 1,    dmg: 1.07, rate: 1.06, spd: 1,    loot: 1,    blurb: 'The intended fight.' },
-  hardy:       { name: 'Hardy',       hp: 1.12, dmg: 1.2, rate: 1.12, spd: 1.03, wrath: 1, loot: 1.1, blurb: 'They lead their shots, and the big ones shoot back as they go.' },
-  invasive:    { name: 'Invasive',    hp: 1.2, dmg: 1.33, rate: 1.16, spd: 1.05, wrath: 2, loot: 1.2,  blurb: 'As Hardy, but three shots back, and tougher stems.' },
-  monoculture: { name: 'Monoculture', hp: 1.32, dmg: 1.45,  rate: 1.28, spd: 1.13, wrath: 2, loot: 1.35, blurb: 'Nothing else survives here.' },
+  hardy:       { name: 'Hardy',       hp: 1.16, dmg: 1.29, rate: 1.15, spd: 1.05, wrath: 1, loot: 1.1, blurb: 'They lead their shots, and the big ones shoot back as they go.' },
+  invasive:    { name: 'Invasive',    hp: 1.24, dmg: 1.4, rate: 1.2, spd: 1.08, wrath: 2, loot: 1.2,  blurb: 'As Hardy, but three shots back, and tougher stems.' },
+  monoculture: { name: 'Monoculture', hp: 1.33, dmg: 1.48,  rate: 1.28, spd: 1.13, wrath: 2, loot: 1.35, blurb: 'Nothing else survives here.' },
 };
 /** the harder settings arrive over the first few levels, while the plane is still bare */
 const LEVEL_ORDER = { '1-1': 1, '1-2': 1, '1-3': 1 };
@@ -29,15 +29,16 @@ const pathCache = new Map();
 
 const D2 = (e, k) => e.def.trait === k;
 /** Bosses: drawn and hit this much larger than their base model; damage beyond a steady pace is mostly shrugged off. */
-const HELP = { veg: 'radish', wood: 'samara', thorn: 'burr', wet: 'midge', fungi: 'sporeling', flower: 'bee', root: 'rootling', fruit: 'lemon' }, ARMY_N = ['', 'veg', 'wood', 'thorn', 'wet', 'fungi', 'flower', 'root'], LEAD = new Set(['pulse', 'brass', 'tracer', 'salt', 'sting', 'ice', 'gamma']), RES_K = new Set(['scrap', 'resin', 'caps', 'silica', 'spore', 'uranium']); const TOUGH = 1.12, BIG = 1.4, SOFT = 0.1, RAY = 2.3;
+const HELP = { veg: 'radish', wood: 'samara', thorn: 'burr', wet: 'midge', fungi: 'sporeling', flower: 'bee', root: 'rootling', fruit: 'lemon' }, ARMY_N = ['', 'veg', 'wood', 'thorn', 'wet', 'fungi', 'flower', 'root'], LEAD = new Set(['pulse', 'brass', 'tracer', 'salt', 'sting', 'ice', 'gamma']), RES_K = new Set(['scrap', 'resin', 'caps', 'silica', 'spore', 'uranium']); /** how much of each kind of harm a generation of survivors learns to shrug off */
+export const BRED = 0.06; const TOUGH = 1.12, BIG = 1.4, SOFT = 0.1, RAY = 2.3;
 export class Sim {
-  constructor({ level, loadout, difficulty = 'perennial', seed = 1, view, from, tempo, crew = 100 , kit }) { this.crew = crew; this.trailP = []; tempo = this.tempo = tempo || { dmg: 1, hp: 1 };
-    this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } if (this.diff.wrath && +level.id[0] < 3) this.diff.wrath = +level.id[0] < 2 ? 0 : this.diff.wrath - 1; this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
+  constructor({ level, loadout, difficulty = 'perennial', seed = 1, view, from, tempo, crew = 100, kit, bred }) { this.crew = crew; this.trailP = []; tempo = this.tempo = tempo || { dmg: 1, hp: 1 };
+    this.bred = bred || {}; this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } if (this.diff.wrath && +level.id[0] < 3) this.diff.wrath = +level.id[0] < 2 ? 0 : this.diff.wrath - 1; this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
     this.hurtBy = {}; this.view = view || { hw: 16, top: 14, bot: -14 }; this.cam = { x: 0, h: 36, y: -12 };
     this.terrain = makeTerrain(level.terrain); this.t = 0; this.scroll = 0; this.speed = level.speed || 6.5; this.speedT = this.speed0 = this.speed;
     this.enemies = []; this.pb = []; this.eb = []; this.picks = []; this.ebeams = []; this.lobs = []; this.arcs = []; this.allies = []; this.sq = this.sqT = 0; this.hush = 0; this.balloons = []; this.events = [];
     this.pid = 0; this.wave = null; this.slowT = 0; this.over = null; this.endT = 0; this.boss = null; this.shake = 0;
-    this.stats = { score: 0, kills: 0, spawned: 0, res: {}, survivors: 0, notes: [], dmgTaken: 0, chain: 0, best: 0, bossT: 0, secrets: [] }; this.chainT = 0;
+    this.stats = { score: 0, kills: 0, spawned: 0, res: {}, survivors: 0, notes: [], by: {}, dmgTaken: 0, chain: 0, best: 0, bossT: 0, secrets: [] }; this.chainT = 0;
     this.st = computeStats(loadout); const st = this.st; { const K = kit && KIT[kit]; if (K) K.fit(st); this.kit = kit || null; } if (loadout.throttle > 0) { st.shieldMax = Math.round(st.shieldMax * 0.75); st.energyRegen *= 1.25; }
     this.p = { x: 0, y: this.view.bot * 0.62, vx: 0, vy: 0, shield: st.shieldMax, armor: st.armorMax, energy: st.energyMax, shieldWait: 0, inv: 1.5, fireT: 0, rearT: 0, n: 0, fert: 0, sp: 0, spMax: st.spCd, dome: 0, beam: 0, orbit: 0, recoil: 0, dead: false, side: [this.mkSide(loadout.left, -1), this.mkSide(loadout.right, 1)], bank: 0, heat: 0, sticky: 0 };
     this.p.sp = st.spCd * (this.kit === 'culture' ? 1 : 0.5);
@@ -116,12 +117,12 @@ export class Sim {
   }
   hurt(e, dmg, type, src) {
     if (e.dead) return; if (!(e.rx > this.t) && !e.inv) this.react(e, type); if (e.dead) return;
-    const w = (WEAK[e.def.army] || {})[type] || 1; dmg *= w;
+    const w = (WEAK[e.def.army] || {})[type] || 1; dmg *= w * (1 - BRED * (this.bred[type] || 0));
     if (e.frozen > 0) dmg *= 1.5; if (e.rad > 0) dmg *= 1.12; if (e.weak > this.t) dmg *= 2.6;
     if (e.inv) { if (this.r() < 0.2) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); return; }
     if (e.def.shutter && e.open < 0.4) { dmg *= 0.15; if (this.r() < 0.4) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); }
     const B = e.boss || e === this.captain ? e : e.parent; if (B && B === e) { if (B.shut) { dmg *= 0.12; B.soak = (B.soak || 0) + dmg; if (this.r() < 0.3) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); } const ok = Math.min(dmg, Math.max(0, B.guard)); B.guard -= ok; if (!B.shut) this.shove(B, (dmg - ok) * 0.9 + dmg * (type === 'kinetic' ? 0.4 : 0.08)); const over = dmg - ok; if (B.boss && over > 0) this.crack(B, over, src); dmg = ok + over * (B.boss ? (B.reel > this.t ? 0.4 : w > 1.25 ? 0.2 : SOFT) * this.pace(B) : B.reel > this.t ? 0.2 : w > 1.25 ? 0.09 : 0.05); }
-    e.hp -= dmg; e.flash = 0.07; e.weakHit = w > 1.05; if (e.parent) { e.parent.hp -= dmg * 0.35; e.parent.flash2 = 0.05; }
+    if (e.hp > 0) this.stats.by[type] = (this.stats.by[type] || 0) + Math.min(e.hp, dmg); e.hp -= dmg; e.flash = 0.07; e.weakHit = w > 1.05; if (e.parent) { e.parent.hp -= dmg * 0.35; e.parent.flash2 = 0.05; }
     if (e.layer && e.hp < (e.max * (e.layer - 1)) / e.def.layers && e.hp > 0) { e.layer--; e.r *= 0.86; this.ring('juice', e.sx, e.sy, 8, 6.5, this.r() * 6); this.emit('peel', { e }); }
     if (e.leaving) { e.hp = Math.max(1, e.hp); return; } if (e.hp <= 0 && e.boss && e.flee) { e.hp = 1; return; }
     if (e.hp <= 0) { if (e.boss) this.bossDown(e); else this.kill(e, type); }
@@ -244,7 +245,7 @@ export class Sim {
     for (let i = this.later.length - 1; i >= 0; i--) if ((this.later[i].t -= dt) <= 0) this.later.splice(i, 1)[0].fn();
     for (let i = this.subs.length - 1; i >= 0; i--) { const q = this.subs[i]; q.w -= dt; let g = 0; while (q.w <= 0 && g++ < 40) { const n = q.it.next(); if (n.done) { this.subs.splice(i, 1); break; } q.w += +n.value || 0; } }
     // the director: when the screen is empty the next wave does not wait its turn
-    if (!this.waitFor && this.wait > 0) { const th = this.threat(), lo = this.worldN < 2 ? 1 : this.worldN === 4 || this.worldN === 5 ? 3.4 : 2.3; if (th < lo) dt *= th < 0.7 ? 4 : 2.6; }
+    if (!this.waitFor && this.wait > 0) { const th = this.threat(), lo = this.worldN < 2 ? 1 : this.worldN === 4 || this.worldN === 5 ? 3.4 : 2.3; if (th < lo) dt *= th < 0.7 ? 5.5 : 2.6; }
     if (this.waitFor) { this.waitMax -= dt; const busy = this.waitFor === 'boss' ? this.boss : this.waitFor === 'pick' ? !this.picked : this.waitFor === 'captain' ? this.captain && !this.captain.dead && !this.captain.gone : this.enemies.some((e) => !e.ground && !e.def.wallish); if (busy && this.waitMax > 0) return; this.waitFor = null; this.wait = 0.4; }
     this.wait -= dt; let guard = 0;
     while (this.wait <= 0 && guard++ < 50) {
