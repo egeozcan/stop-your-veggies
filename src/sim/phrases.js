@@ -108,7 +108,7 @@ export function makePhrases(S) {
     captain(type, name, title, o = {}) {
       S.quiet = 1; S.emit('warncap', { name }); S.sfx('siren'); const { loot, half, taunt, ...rest } = o;
       const e = S.spawn(type, { scale: 1.75, hpX: 9, ...rest, x: 0, y: top() + 5, move: 'hover', hx: 0, hy: (o.y ?? 0.5) * top(), hold: 1e9, habit: o.habit || 'strafe' });
-      e.r *= 1.6; e.taunt = taunt; e.onhalf = half; S.bossName = name; e.def = { ...e.def, army: e.def.army, name, title, score: 2500, death: null, split: null, drop: { scrap: 26, ...(loot || {}) } }; S.captain = e; return e;
+      e.r *= 1.6; e.wear = o.wear; e.taunt = taunt; e.onhalf = half; S.bossName = name; e.def = { ...e.def, army: e.def.army, name, title, score: 2500, death: null, split: null, drop: { scrap: 26, ...(loot || {}) } }; S.captain = e; return e;
     },
     /** the big machine of the army: comes in alone, gets its name on the board, and stays until one of you has had enough */
     *heavy(type, title, o = {}) {

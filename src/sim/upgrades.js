@@ -32,6 +32,16 @@ export const NODES = [
   // flying style: two early either/or choices that change how the plane wants to be flown
   Y('nerve', 2, 0, 6, [], { scrap: 60, resin: 16 }, 'Crop-Duster\'s Nerve', 'Near misses refill reactor, shield and special, and each adds 3% damage for three seconds, up to 24%. Fly close.', { fork: 'style', rival: 'rhythm' }), Y('rhythm', 2, 1, 6, [], { scrap: 60, caps: 16 }, 'Harvest Rhythm', 'Each kill in a chain adds 1% damage, up to 40%. A hit halves the chain. Stay clean.', { fork: 'style', rival: 'nerve' }),
   Y('prow', 3, 2, 6, ['nerve', 'rhythm'], { scrap: 130, resin: 60, uranium: 2 }, 'Combine Prow', 'A toothed prow. Ram things: you take a third, they take the harvest.', { fork: 'hands', rival: 'valve' }), Y('valve', 3, 3, 6, ['nerve', 'rhythm'], { scrap: 130, silica: 60, uranium: 2 }, 'Overflow Valve', 'While the shield is above four fifths, every gun fires 25% faster and costs a third less.', { fork: 'hands', rival: 'prow' }),
+  // nose art: one painting at a time, paid for in plain scrap
+  Y('shark', 2, 0, 7, [], { scrap: 240 }, 'Shark Mouth', 'Guns hit 30% harder on anything within a few plane lengths of the teeth.', { fork: 'art' }),
+  Y('clover', 2, 1, 7, [], { scrap: 280 }, 'Lucky Clover', 'A quarter more salvage from everything that drops any.', { fork: 'art' }),
+  Y('eight', 3, 2, 7, [], { scrap: 360 }, 'Eight Ball', 'Every eighth plant you shoot down goes off like a bomb.', { fork: 'art' }),
+  Y('checker', 3, 3, 7, [], { scrap: 360 }, 'Checkerboard', 'The special recharges in two thirds of the time.', { fork: 'art' }),
+  Y('stripes', 3, 0, 8, [], { scrap: 400 }, 'Invasion Stripes', 'Wingmen hit 40% harder. They like to be told apart.', { fork: 'art' }),
+  Y('flames', 3, 1, 8, [], { scrap: 400 }, 'Hot-Rod Flames', 'Whatever you set alight burns twice as long and half again as hot.', { fork: 'art' }),
+  Y('queen', 4, 2, 8, [], { scrap: 480 }, 'The Corn Queen', 'Every group you pick up patches the hull and fills the shield.', { fork: 'art' }),
+  Y('wolf', 4, 3, 8, [], { scrap: 560 }, 'Wolf Head', 'Officers and bosses stagger 40% sooner.', { fork: 'art' }),
+
 ];
 /** Stores: one crate from the hold, paid for in the stuff that piles up there. Lasts until the sector is won. */
 export const KIT = {
@@ -59,7 +69,7 @@ export const MAXLV = 6;
 /** a modification costs the gun's own exotics; owned as 'gun+a' / 'gun+b' */
 export function modCost(n) { const rs = (n.res || ['caps']).filter((r) => r !== 'uranium' && r !== 'scrap'); return { scrap: 40 + n.tier * 15, ...Object.fromEntries((rs.length ? rs : ['caps']).map((r) => [r, Math.round((45 + n.tier * 14) / Math.max(1, rs.length))])), uranium: 1 + n.tier }; }
 /** forks: two systems compete for one mount. Owning both lets you swap; only one works at a time. */
-export const forkOn = (lo, id) => { const n = NODE[id]; if (!lo.owned.includes(id)) return false; if (!n.fork) return true; return lo[n.fork] ? lo[n.fork] === id : !lo.owned.includes(n.rival) || id < n.rival; };
+export const forkOn = (lo, id) => { const n = NODE[id]; if (!lo.owned.includes(id)) return false; if (!n.fork) return true; return lo[n.fork] ? lo[n.fork] === id : n.fork === 'art' ? false : !lo.owned.includes(n.rival) || id < n.rival; };
 export { MODS };
 /** a shop that has already tuned one gun this far does the next one for less */
 export const knowHow = (n, to, lo) => !!lo && lo.owned.some((id) => id !== n.id && NODE[id]?.kind === 'weapon' && NODE[id].slot === n.slot && (lo.levels[id] || 1) >= to);
@@ -74,7 +84,7 @@ export function computeStats(lo) {
   return {
     energyMax: 60 + R * 22, energyRegen: 16.5 * [1.16, 1.44, 1.88, 2.3][R], shieldMax: Math.round((35 + [0, 16, 33, 52][Sh]) * (h('snap') ? 0.8 : 1)), shieldRegen: 3.4 + Sh * 1.9, shieldWait: h('snap') ? 0.5 : [2.6, 2.6, 2.3, 1.7][Sh],
     armorMax: 68 + [0, 22, 43, 67][A] + (h('glide') ? 12 : h('swept') ? -10 : 0) + (lo.sun === 'cut' ? 16 : 0), hit: h('swept') ? 0.32 : h('glide') ? 0.5 : 0.42, swept: h('swept'), glide: h('glide'), snap: h('snap'), mirror: h('mirror'), speed: 16.5 * [1, 1.12, 1.26, 1.4][E] * (lo.rear === 'backburn' ? 1.12 : 1) * (1 - A * 0.015) * (h('swept') ? 1.16 : h('glide') ? 0.9 : 1), dmg: (h('gun1') ? 1.08 : 1) * (lo.jars === 'salt' ? 1.05 : 1), rate: h('gun1') ? 0.9 : 1, magnet: 3.2 + (h('magnet1') ? 2.6 : 0) + (h('magnet2') ? 4.5 : 0),
-    loot: 1 + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.2 : 0), lead: h('gun1'), spcool: h('spcool'), breeder: h('breeder'), fast: h('fast'), nerve: h('nerve'), rhythm: h('rhythm'), prow: h('prow'), valve: h('valve'), thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.7 : 1), tiers: { R, Sh, A, E },
+    art: h(lo.art || 'shark') ? lo.art : null, loot: 1 + (h('clover') ? 0.25 : 0) + (h('magnet2') ? 0.15 : 0) + (h('geiger') ? 0.2 : 0), lead: h('gun1'), spcool: h('spcool'), breeder: h('breeder'), fast: h('fast'), nerve: h('nerve'), rhythm: h('rhythm'), prow: h('prow'), valve: h('valve'), thornmail: h('thornmail'), lastStand: h('laststand'), kitchen: h('kitchen'), geiger: h('geiger'), chain: 0, rescue: 0, spCd: (SPECIAL[lo.special]?.cd || 25) * (h('spcool') ? 0.7 : 1) * (h('checker') ? 0.67 : 1), tiers: { R, Sh, A, E },
   };
 }
 export function canUnlock(save, n) { // -> null if ok, else reason

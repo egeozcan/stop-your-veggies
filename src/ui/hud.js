@@ -6,6 +6,7 @@ import { FRONT, REAR, SIDE, SPECIAL, WEAK, DMG_NAMES } from '../sim/weapons.js';
 import { KIT } from '../sim/upgrades.js';
 import { DIFF } from '../sim/sim.js';
 import { clamp } from '../core/math.js';
+import { voice } from '../core/audio.js';
 export class Hud {
   constructor(root, app) { this.root = root; this.app = app; this.q = []; this.cur = null; this.v = {}; }
   build(S) {
@@ -37,7 +38,7 @@ export class Hud {
   toast(t, sub, warn) { const e = this.toastEl; if (!e) return; e.innerHTML = rich(t) + (sub ? `<small>${rich(sub)}</small>` : ''); e.className = 'toast' + (warn ? ' warn' : ''); void e.offsetWidth; e.classList.add('on'); }
   say(who, text, now) { if (now) { this.q.length = 0; this.cur = null; } if (this.q.length > 7) this.q.shift(); this.q.push([who, text, now ? 9 : 0]); }
   /** a story line waits for a lull, but not for long */
-  busy(S, dt) { const q = this.q[0]; if (q[2] > 5 || S.over || (S.eb.length < 14 && S.threat() < 6)) return false; q[2] += dt; return true; }
+  busy(S, dt) { const q = this.q[0]; if (q[2] > (['al', 'player', 'teddy', 'sallow', 'mother'].includes(q[0]) ? 9 : 5) || S.over || (S.eb.length < 14 && S.threat() < 6)) return false; q[2] += dt; return true; }
   update(S, dt) {
     const p = S.p, st = S.st, s = S.stats, sx = (e, v) => { e.style.transform = `scaleX(${v})`; }, sy = (e, v) => { e.style.transform = `scaleY(${v})`; }; const R = (v) => Math.round(clamp(v, 0, 1) * 200) / 200, a = R(p.armor / st.armorMax), sh = R(p.shield / st.shieldMax), en = R(p.energy / st.energyMax);
     this.set('a', a, (v) => { sy(this.gar, v); sx(this.bar, v); this.root.classList.toggle('low', v < 0.3); }); this.set('s', sh, (v) => { sy(this.gsh, v); sx(this.bsh, v); }); this.set('e', en, (v) => { sy(this.gen, v); sx(this.ben, v); });
@@ -45,6 +46,6 @@ export class Hud {
     if (this.spc) this.set('sp', Math.round((p.sp / p.spMax) * 100), (v) => { sx(this.spf, v / 100); sy(this.spf2, v / 100); this.spc.classList.toggle('rdy', v >= 100); this.spb.classList.toggle('rdy', v >= 100); });
     const b = S.boss || (S.captain && !S.captain.dead ? S.captain : S.heavy && !S.heavy.dead ? S.heavy : null); this.set('b', b && !b.dead ? b.id : 0, (v) => { this.bossEl.hidden = !v; this.root.classList.toggle('bossing', !!v); this.pb.hidden = !!(b && b.def.heavy); if (v) { this.bn.textContent = b.def.name; this.bt.textContent = b.def.title; } }); if (b) { this.set('bh', R(b.hp / b.max), (v) => sx(this.bb, v)); this.set('po', R((b.poise || 0) / (0.13 * (1 + 0.16 * (b.reels || 0)))), (v) => sx(this.pf, v)); this.set('br', b.reel > S.t ? 1 : b.inv && !b.entering ? 2 : b.shut ? 3 : 0, (v) => { this.bossEl.classList.toggle('br', v > 1); this.bossEl.classList.toggle('reel', v === 1); this.br.textContent = ['', 'Reeling! Let it have everything', 'Untouchable', 'Shut tight'][v]; }); }
     const G = S.goal && !(b && !b.dead) ? S.goal : null; this.set('go', G ? G.name : '', (v) => { this.goEl.hidden = !v; this.gn.textContent = v; }); if (G) { const [t, k, bad] = G.f(); this.set('gt', t, (v) => { this.gt.textContent = v; }); this.set('gk', R(k), (v) => sx(this.gb, v)); this.set('gx', !!bad, (v) => this.goEl.classList.toggle('bad', v)); }
-    if (this.cur) { this.cur.t -= dt; if (this.cur.t <= 0) { this.cur = null; this.radio.classList.remove('on'); this.root.classList.remove('talking', 'cram'); this.gap = 0.3; } } else if ((this.gap = (this.gap || 0) - dt) <= 0 && this.q.length && !this.busy(S, dt)) { const [w, t] = this.q.shift(), W = WHO[w] || WHO.radio; this.rimg.src = this.app.snaps.get('who:' + (WHO[w] ? w : 'radio')); this.rn.textContent = W.s; this.rn.style.color = W.c; this.rt.innerHTML = rich(t); this.radio.classList.add('on'); this.root.classList.add('talking'); this.fit(); (S.log = S.log || []).push([WHO[w] ? w : 'radio', t]); this.cur = { t: Math.max(2.8, 1.2 + t.length * 0.052) }; this.app.sfx('squelch'); }
+    if (this.cur) { this.cur.t -= dt; if (this.cur.t <= 0) { this.cur = null; this.radio.classList.remove('on'); this.root.classList.remove('talking', 'cram'); this.gap = 0.3; } } else if ((this.gap = (this.gap || 0) - dt) <= 0 && this.q.length && !this.busy(S, dt)) { const [w, t] = this.q.shift(), W = WHO[w] || WHO.radio; this.rimg.src = this.app.snaps.get('who:' + (WHO[w] ? w : 'radio')); this.rn.textContent = W.s; this.rn.style.color = W.c; this.rt.innerHTML = rich(t); this.radio.classList.add('on'); this.root.classList.add('talking'); this.fit(); (S.log = S.log || []).push([WHO[w] ? w : 'radio', t]); this.cur = { t: Math.max(3.2, 1.5 + t.length * 0.06) }; this.app.sfx('squelch'); voice(w, t); }
   }
 }

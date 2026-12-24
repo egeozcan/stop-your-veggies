@@ -21,7 +21,7 @@ export function grade(sim, diff, falls = 0) {
 const BONUS = [[90, 0.3], [76, 0.15]];
 /** the survivors of a sortie seed the next one: whatever did most of the killing stops working quite so well */
 export function breed(save, by) { const top = Object.entries(by || {}).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!top) return null; const B = (save.bred = save.bred || {}); for (const k of Object.keys(B)) if (k !== top && --B[k] <= 0) delete B[k]; B[top] = Math.min(3, (B[top] || 0) + 1); return top; }
-/** Bank a finished sortie. A lost sortie brings home two fifths; a replay of a cleared level finds the field half picked over. */
+/** Bank a finished sortie. A lost sortie brings home three fifths; a replay of a cleared level finds the field half picked over. */
 export function bank(save, sim, won) {
   const st = sim.stats, id = sim.level.id, falls = (save.falls ||= {})[id] || 0, G = grade(sim, save.diff, falls), plus = won ? (BONUS.find((b) => G.total >= b[0]) || [0, 0])[1] : 0, k = (won ? 1 + plus : 0.6) * (save.done[id] ? 0.6 : 1), got = {}; if (won) { delete save.falls[id]; breed(save, st.by); } else if (sim.over) save.falls[id] = falls + 1; for (const r of RES_KEYS) { const n = Math.floor((st.res[r] || 0) * k); if (n) { save.res[r] += n; got[r] = n; } }
   const b = (save.best[id] = save.best[id] || { crew: 0, score: 0, kill: 0, rank: null }); let crew = 0; if (won) { crew = Math.max(0, st.survivors - b.crew); b.crew = Math.max(b.crew, st.survivors); save.crew += crew; }

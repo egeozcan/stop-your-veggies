@@ -7,7 +7,7 @@ const U = Math.PI / 2;
 export const WEAK = {
   veg:    { blade: 1.43, kinetic: 1.22, fire: 1.11, rad: 0.79 },
   wood:   { fire: 1.54, blade: 1.36, kinetic: 0.83, shock: 0.62 },
-  thorn:  { frost: 1.68, kinetic: 1.22, rad: 1.11, fire: 0.57, blade: 0.79 },
+  thorn:  { frost: 1.68, kinetic: 1.22, rad: 1.11, shock: 0.83, fire: 0.57, blade: 0.79 },
   wet:    { shock: 1.72, frost: 1.32, fire: 0.57, kinetic: 0.83 },
   fungi:  { fire: 1.58, shock: 1.36, kinetic: 0.79, rad: 0.53 },
   flower: { blade: 1.65, rad: 1.43, frost: 1.25, kinetic: 0.87, fire: 0.79 },

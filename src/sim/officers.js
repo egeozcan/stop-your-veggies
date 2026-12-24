@@ -50,6 +50,18 @@ function* monte(e, S) {
     for (let t = 0; t < 8 && up(S, e) && all.some((q, i) => i && !q.dead); t += 0.25) yield 0.25; for (const q of all) if (q !== e && !q.dead) { q.hold = 0; q.age = 1; q.exit = 1; } e.habit = hb; e.spd = spd; e.hx = 0; yield 5;
   }
 }
+/** Nicky Gas: opens the mains under three streets out of five, then drops a match. Hurt him while the valve is open and it all comes back up the pipe */
+function* mains(e, S) {
+  let told = 0; yield 2.4;
+  while (up(S, e)) {
+    if (!told++) tell(S, 'Gas leak', 'Find a street with no gas in it. Or hit him hard while the valve is open'); const v = S.view, N = 5, w = v.hw / N, T = 1.9, order = [0, 1, 2, 3, 4].sort(() => S.r() - 0.5), mine = Math.min(4, Math.max(0, Math.floor((S.p.x + v.hw) / (w * 2)))); S.hush = Math.max(S.hush, T);
+    const lit = order.slice(0, e.half ? 4 : 3); if (!lit.includes(mine)) lit[0] = mine; const xs = lit.map((i) => -v.hw + (i * 2 + 1) * w), h0 = e.hp; e.gas = 1; S.sfx('warn', e.sx); for (const x of xs) S.emit('gas', { x, w: w * 0.92, t: T, from: [e.sx, e.sy] }); let back = 0;
+    for (let t = 0; t < T && up(S, e) && !back; t += 0.1) { yield 0.1; if (h0 - e.hp > e.max * 0.055) back = 1; } e.gas = 0; if (!up(S, e)) return;
+    if (back) { S.emit('backfire', { x: e.sx, y: e.sy }); S.sfx('boom2', e.sx); S.shake = 0.9; S.blast(e.sx, e.sy, 6, e.max * 0.01, 'fire'); e.stun = Math.max(e.stun || 0, 2.2); e.reel = S.t + 2.2; e.hp = Math.max(1, e.hp - e.max * 0.07); e.burn = 6 * S.hpMul; e.burnT = 2; for (let i = 0; i < 4; i++) S.drop('caps', 1, e.sx + S.r.range(-3, 3), e.sy); S.clearBullets(true); yield 4.5; continue; }
+    S.emit('ignite', { xs, w: w * 0.92 }); S.sfx('boom2'); S.shake = Math.max(S.shake, 0.8); for (let i = 0; i < 6 && up(S, e); i++) { if (!S.p.dead && xs.some((x) => Math.abs(S.p.x - x) < w * 0.86)) { S._by = e.type; S.damage(20 * S.dmgK, S.p.x, S.p.y - 1, e.type); break; } yield 0.12; }
+    yield 1.2; for (let i = 0; i < 5 && up(S, e); i++) { S.lob(e.sx, e.sy, S.p.x + S.r.range(-5, 5), S.p.y + S.r.range(-3, 3), 1.3, 1.7, 15, 'flame'); S.sfx('lob', e.sx); yield 0.4; } yield 2.4;
+  }
+}
 /** La Duchesse: requires you to dance. Outside the circle, on the beat, it hurts */
 function* waltz(e, S) {
   let told = 0; yield 3;
@@ -66,4 +78,4 @@ const COATS = [
 ];
 function* coats(e, S, L) { let i = S.r.int(0, 4); yield 2.5; while (up(S, e)) { const [army, name, act] = COATS[i++ % COATS.length]; e.def.army = army; e.coat = army; S.emit('coat', { e, army, name }); S.sfx('warn'); S.emit('blast', { x: e.sx, y: e.sy, R: 4, k: 'rad' }); yield 0.7; yield* act(e, S, L); yield 2.6; } }
 
-export const TRICKS = { onion: rings, birch: stamps, pear: ricochet, sundew: reel, stinkhorn: monte, orchid: waltz, graft: coats };
+export const TRICKS = { onion: rings, birch: stamps, pear: ricochet, sundew: reel, stinkhorn: monte, orchid: waltz, graft: coats, gas: mains };
