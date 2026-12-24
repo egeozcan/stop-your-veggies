@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "eslint src tools && node tools/bot.mjs --smoke"
+    "test": "eslint src tools && node tools/look.mjs && node tools/bot.mjs --smoke"
   },
   "dependencies": {
     "three": "^0.188.0"
