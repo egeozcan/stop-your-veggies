@@ -251,3 +251,7 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 /* the only thing on the panel the engineers did not put there */
 .photo{position:absolute;left:0;right:0;margin:auto;bottom:calc(20px + var(--sab));width:min(142px,72%);background:#efe6cf;padding:7px 7px 5px;transform:rotate(-3deg);box-shadow:0 5px 14px #000a;transition:opacity .35s}.photo img{width:100%;display:block;aspect-ratio:1;object-fit:cover;filter:sepia(.55) contrast(1.05)}.photo span{display:block;font:500 13px/1.15 var(--ft);color:#4a3a28;text-align:center;margin-top:4px}.photo::before{content:'';position:absolute;top:-8px;left:50%;width:46px;height:16px;margin-left:-23px;background:#d8c89a99;transform:rotate(2deg)}
 #hud.talking .photo,#hud.bossing .photo{opacity:0}
+@media (max-aspect-ratio:1/1) and (max-width:560px){.dash .paints{bottom:auto!important;top:auto!important;left:8px;right:8px;transform:translateY(calc(-100% - 92px));justify-content:center}}
+.spc.rdy span small{color:#ffe9c4}.spc span small{color:#c9bf9c}
+@media (min-width:1000px) and (min-height:760px){.card{zoom:1.12}.det{zoom:1.1}.con .sect span{font-size:17px}}
+.warnl.soft{color:#4a4428;border-left-color:#7a8a3a}

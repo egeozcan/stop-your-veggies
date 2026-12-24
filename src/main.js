@@ -13,7 +13,7 @@ import { measure, loadOf } from './sim/measure.js';
 import { Sim } from './sim/sim.js';
 import { FRONT, REAR, SIDE, COMBOS, WEAK, DMG_NAMES } from './sim/weapons.js';
 import { LEVEL, WORLDS, isOpen, tempo } from './sim/levels.js';
-import { computeStats, kitCost, afford, pay } from './sim/upgrades.js';
+import { computeStats, holdCost, afford, pay } from './sim/upgrades.js';
 import { briefing, BRIEF, DEBRIEF, debrief, SCENES, NOTES, CHOICE, JARS, SUN, askFor } from './story/story.js';
 import { Screens } from './ui/screens.js';
 import { Hud } from './ui/hud.js';
@@ -47,7 +47,7 @@ class App {
     const L = LEVEL[id], s = this.save; this.level = id; const first = !s.seen['b' + id]; if (BRIEF[id].l && (first || !s.done[id])) await this.ui.talk(briefing(id, s)); s.seen['b' + id] = 1; this.load(id); store(s); await this.launch(id);
   }
   /** take a crate from the stores: paid once, good until the sector is won */
-  load(id) { const s = this.save; if (!s.kit || s.kitFor === id) return; const c = kitCost(s.kit, +LEVEL[id].world?.[1] || 3); if (afford(s, c)) { pay(s, c); s.kitFor = id; } else s.kit = null; }
+  load(id) { const s = this.save; if (!s.kit || s.kitFor === id) return; const c = holdCost(s.kit, +LEVEL[id].world?.[1] || 3); if (afford(s, c)) { pay(s, c); s.kitFor = id; } else s.kit = null; }
   async launch(id, retry, cp) {
     const L = LEVEL[id], s = this.save, W = WORLDS.find((w) => w.id === L.world); sfx('launch'); this.ui.clear(); music(L.mus.replace('2', '')); if (settings.autoQ && this.wantQ) { settings.quality = this.wantQ; this.wantQ = null; saveSettings(); this.setQuality(); }
     await this.black(async () => { await this.stage.loadTextures(texFor(L.look.biome)); this.drop(); this.start(L, cp); }); this.hud.toast(L.name, W.place); if (!cp && !retry && !L.secret) { const a = W.army, F = FRONT[s.lo.front], w = (WEAK[a] || {})[F.type] || 1; if (w < 0.8) this.hud.say('al', `Captain, ${F.name} is about ${Math.round((1 - w) * 100)} per cent less effective here. I would have mentioned it sooner, but you looked busy.`); const bk = Object.entries(s.bred || {}).find(([, n]) => n > 1); if (bk && !s.seen.bredTold) { s.seen.bredTold = 1; this.hud.say('sallow', `Captain, the ones you miss go to seed, and the seed remembers what you shot at it. They are breeding against ${DMG_NAMES[bk[0]].toLowerCase()} guns. Change your habits and they will lose the knack.`); } } this.avg = 16; this.nf = 0;

@@ -2,6 +2,7 @@
 import { frontModel } from './models/raid.js';
 import * as THREE from 'three';
 import { REGALIA } from './models/regalia.js';
+import { MOUNT } from './models/mounts.js';
 import { Kit, plantMat, uni, tex } from './kit.js';
 import { VEG, WOOD } from './models/veg.js';
 import { THORN, WET, FUNGI } from './models/mid.js';
@@ -26,7 +27,7 @@ const VC = {}; for (const k in BK) { const c = new THREE.Color(BK[k].c); VC[k] =
 /** bosses lean back so that you can see who is shooting at you */
 const LEAN = { sheriff: -0.78, don: -0.72, noir: -0.5, queen: -0.42, madame: -0.3, mother: -0.35, warden: -0.3, jack: -0.35, cob: -0.12, zucc: 0, tannen: 0, fort: 0, cone: -0.3, century: -0.25, lotusq: -0.3, oak: -0.4, pine: -0.4 };
 const EDGE = { snow: 0x4a1c10, xmas: 0x4a1c10, salt: 0x3a140c, canyon: 0xfff2d0, dunes: 0x3a140c, tropic: 0x40200c }, EDGEK = { day: 0.85, noon: 0.9, neon: 0.8, night: 0.75, deep: 0.8, heart: 0.8, violet: 0.8 };
-const PB = { block: [1.15, 0.62, 0.55, 10, 2.1, 0.85], mirror: [1.3, 0.95, 0.35, 6, 2.0, 2.4], pulse: [0.12, 0.55, 1, 6, 1.55, 1.9], tracer: [0.62, 0.86, 1.1, 6, 1.35, 1.75], brass: [0.3, 1.05, 0.82, 6, 1.3, 1.7], sting: [0.6, 1.2, 0.22, 6, 1.25, 1.8], salt: [1.15, 1.15, 1.25, 6, 1.15, 1.5], saw: [0.62, 0.86, 1.0, 7, 1.12, 1], ice: [0.08, 0.46, 1.1, 10, 1.32, 1.7], gamma: [0.1, 0.95, 0.75, 9, 2.5, 1], rocket: [1, 0.5, 0.15, 11, 0.95, 2.2], crescent: [0.6, 1, 0.75, 8, 2.2, 1], mine: [0.35, 0.75, 1, 9, 1.5, 1], slug: [0.2, 0.72, 0.72, 6, 3.0, 1.9], bomb: [0.35, 0.8, 0.6, 11, 1.0, 1.4] };
+const PB = { block: [1.15, 0.62, 0.55, 10, 2.1, 0.85], mirror: [1.3, 0.95, 0.35, 6, 2.0, 2.4], pulse: [0.12, 0.55, 1, 6, 1.55, 1.9], tracer: [0.62, 0.86, 1.1, 6, 1.35, 1.75], brass: [0.3, 1.05, 0.82, 6, 1.3, 1.7], sting: [0.6, 1.2, 0.22, 6, 1.25, 1.8], salt: [1.15, 1.15, 1.25, 6, 1.15, 1.5], saw: [0.34, 0.56, 0.74, 7, 1.12, 1], ice: [0.08, 0.46, 1.1, 10, 1.32, 1.7], gamma: [0.1, 0.95, 0.75, 9, 2.5, 1], rocket: [1, 0.5, 0.15, 11, 0.95, 2.2], crescent: [0.6, 1, 0.75, 8, 2.2, 1], mine: [0.35, 0.75, 1, 9, 1.5, 1], slug: [0.2, 0.72, 0.72, 6, 3.0, 1.9], bomb: [0.35, 0.8, 0.6, 11, 1.0, 1.4] };
 
 /** salvage: a dim dark chip in the material's own colour and shape, so it never reads as a shot */
 const RCOL = { scrap: [0.78, 0.5, 0.12, 20], resin: [0.95, 0.5, 0.02, 21], caps: [1.0, 0.16, 0.05, 22], silica: [0.16, 0.36, 1.0, 23], spore: [0.0, 0.75, 0.55, 24], uranium: [0.4, 0.9, 0.05, 25] };
@@ -70,7 +71,7 @@ export class View {
     for (const l of m.layers) { const arr = []; for (let i = 0; i < l.n; i++) { const q = new THREE.Mesh(l.g, base); q.castShadow = true; q.receiveShadow = !!e.boss; g.add(q); arr.push(q); o.all.push(q); if (!low) edge(q); } o.L.push({ l, arr }); } this.st.scene.add(g); return o;
   }
   /** an officer's hat goes on once, when the rank is known */
-  dress(o, e) { const k = new Kit(31); REGALIA[e.type](k); const q = new THREE.Mesh(k.build(), this.mats.base), x = new THREE.Mesh(q.geometry, this.outM); q.castShadow = true; q.add(x); o.outs.push(x); o.all.push(q); o.g.add(q); o.reg = q; }
+  dress(o, e) { const k = new Kit(31); REGALIA[e.type](k); MOUNT[e.type]?.(k); const q = new THREE.Mesh(k.build(), this.mats.base), x = new THREE.Mesh(q.geometry, this.outM); q.castShadow = true; q.add(x); o.outs.push(x); o.all.push(q); o.g.add(q); o.reg = q; }
   rel(o) { if (o.reg) { o.g.remove(o.reg); o.reg.geometry.dispose(); o.all.splice(o.all.indexOf(o.reg), 1); o.outs.splice(o.outs.indexOf(o.reg.children[0]), 1); o.reg = null; } o.g.visible = false; (this.pool[o.key] = this.pool[o.key] || []).push(o); if (o.neck) o.neck.forEach((n) => (n.visible = false)); }
   setMat(o, m) { if (o.mat === m) return; o.mat = m; for (const x of o.outs) x.visible = m !== this.mats.ghost; for (const x of o.all) x.material = m === this.mats.base ? o.base : m; }
   syncEnemies(dt) {

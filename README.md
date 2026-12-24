@@ -16,7 +16,7 @@ The plants woke up and put us in rows. You fly the *Perennial*, a nuclear-powere
 - Some plants do not shoot at all: parasols open an umbrella over their friends, urchins string a live wire, dandelions blow you off your line, dying birches fall on you, sundews eat your salvage until you take it back
 - Every army also has one plant that moves like nothing else: beets skip, dogwood packs run you down from the side, poppies do the opposite of whatever you do
 - Keep hitting a boss and it staggers: a few seconds when everything gets through
-- One crate from the stores per sector, paid for in whatever has been piling up
+- Crates from the stores (one per sector, two after the Mire), paid for in whatever has been piling up
 - Five difficulties, two endings, two decisions on the way that change them, and a story told in briefings, radio chatter and recovered papers
 
 ## Controls
