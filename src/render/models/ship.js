@@ -36,6 +36,7 @@ slab(0.15, 2.3 * sw, 1.3 * ch, 0.8 * ch, 0.13, -0.01, cr, 0.4); slab(2.3 * sw, 2
   if (st.rhythm) k.mirror(() => { for (let i = 0; i < 5; i++) k.box(0.05, 0.03, 0.34, { c: 0xffd040, glow: 0.8, p: [1.62 + i * 0.13, 0.17, tip(1.62 + i * 0.13) - 0.25], r: [0, 0.2, 0] }); });
   if (A >= 2) k.box(0.62, 0.1, 0.7, { c: 0x5c646a, metal: 1, p: [0, 0.33, 0.08] });
   const md = lo.mods?.[lo.front]; if (md === 'a') k.mirror(() => { k.cyl(0.1, 0.1, 1.5, { c: 0xe0b020, metal: 1, r: [H, 0, 0], p: [0.36, 0.2, -0.95] }); k.torus(0.13, 0.04, { c: 0x2a2e30, metal: 1, p: [0.36, 0.2, -1.55] }); }); if (md === 'b') k.mirror(() => { k.cyl(0.24, 0.24, 0.62, { c: 0xc83a28, metal: 0.8, r: [H, 0, 0], p: [0.46, 0.2, -0.75], seg: 16 }); k.torus(0.24, 0.05, { c: 0xe8e0cc, metal: 0.8, p: [0.46, 0.2, -0.75] }); });
+  if (lo.ribbon) { const at = lo.ribbon === lo.front ? [0, 0.42, -0.95] : lo.ribbon === lo.rear ? [0, 0.42, 1.35] : null; if (at) k.group(() => rosette(k), { p: at, s: 1.1 }); if (lo.ribbon === lo.front) k.mirror(() => k.tube([[0.2, 0.16, -2.0], [0.42, 0.2, -1.1], [0.62, 0.2, -0.2]], (t) => 0.05 + t * 0.02, { c: 0xffc838, metal: 1, glow: 0.35, seg: 6 })); }
   front(k, lo, m, red); if ((lo.levels[lo.front] || 1) >= 5) bloom(k, lo.front, m, red); rear(k, lo, m, red); special(k, lo, m);
   const g = k.build(); g.scale(0.82, 0.82, 0.82); const jets = [[0, 1.55, 1.15], [-0.62, 0.85, 0.75], [0.62, 0.85, 0.75]]; if (E >= 1) jets.push([-1.05, 1.5, 0.7], [1.05, 1.5, 0.7]); return { g, jets: jets.map(([x, z, s]) => [x * 0.82, z * 0.82, s * (1 + E * 0.12)]), core: rc };
 }
@@ -67,8 +68,22 @@ function bloom(k, f, m, red) {
   if (f === 'frost') { k.ico(0.42, 0, { c: 0xb0ecff, glow: 2, p: [0, 0.1, -2.2], s: [0.7, 0.7, 2] }); k.mirror(() => { k.ico(0.26, 0, { c: 0xd0f4ff, glow: 1.4, p: [0.55, 0.06, -1.8], s: [0.6, 0.6, 2], r: [0, -0.35, 0] }); k.ico(0.2, 0, { c: 0xd0f4ff, glow: 1.2, p: [0.95, 0.04, -1.2], s: [0.6, 0.6, 2], r: [0, -0.6, 0] }); }); }
   if (f === 'gamma') k.mirror(() => { k.tube([[0.35, 0, -1.2], [0.8, 0.1, -1.0], [1.15, 0.12, -0.7]], () => 0.08, { c: G, metal: 0.8 }); k.ball(0.28, { c: 0x90ff40, glow: 2.8, p: [1.15, 0.12, -0.75] }); k.torus(0.34, 0.05, { c: G, metal: 0.8, r: [H, 0, 0], p: [1.15, 0.12, -0.75] }); });
 }
+const rosette = (k) => { k.ring(10, () => k.leaf(0.2, 0.13, { c: 0x2a58d8, c2: 0x78a8ff, norib: 1, ls: 2, ws: 2, r: [-0.1, 0, 0], glow: 0.25 }), { R: 0.1 }); k.cyl(0.13, 0.13, 0.06, { c: 0xffd040, metal: 1, glow: 0.5, seg: 14, p: [0, 0.05, 0] }); k.mirror(() => k.leaf(0.42, 0.11, { c: 0x2a58d8, c2: 0x78a8ff, norib: 1, ls: 3, ws: 2, p: [0.05, -0.02, 0.1], r: [-0.1, 0.25 + Math.PI, 0] })); };
+/** what a well tuned tail mount grows: rails and tanks at 3, a crown of its own at 5 */
+function grown(k, r, l, m, red) {
+  const C = { tail: 0xffb040, shears: 0xd0ffe0, backburn: 0xff7020, slug: 0x70c0ff, duster: 0xb0ff60, scythe: 0xffe080 }[r];
+  if (l >= 3) k.mirror(() => { k.tube([[0.3, 0.16, 0.9], [0.55, 0.2, 1.35], [0.62, 0.18, 1.95]], () => 0.07, { c: m, metal: 1, seg: 6 }); k.cyl(0.13, 0.13, 0.6, { c: red, metal: 0.7, p: [0.62, 0.2, 1.75], r: [H, 0, 0], seg: 10 }); });
+  if (l < 5) return;
+  k.mirror(() => k.ball(0.11, { c: C, glow: 2.2, p: [0.62, 0.2, 2.1] })); const g = 0x34383c;
+  if (r === 'tail') k.mirror(() => { k.ball(0.17, { c: m, metal: 1, p: [0.95, 0.2, 1.35] }); k.cyl(0.05, 0.05, 0.8, { c: g, metal: 1, p: [0.95, 0.2, 1.78], r: [H, 0, 0] }); });
+  if (r === 'shears') k.mirror(() => k.torus(0.62, 0.07, { c: 0xe8f0f4, metal: 1, glow: 0.2, arc: PI, r: [H, 0, -H], p: [2.05, 0.2, 0.6] }));
+  if (r === 'backburn') { k.lathe([[0.2, 0], [0.28, 0.4], [0.46, 0.95]], { c: 0xb03018, metal: 1, r: [H, 0, 0], p: [0, 0.16, 1.4], seg: 14 }); k.ball(0.24, { c: 0xffa040, glow: 2.8, p: [0, 0.16, 2.25] }); }
+  if (r === 'slug') k.mirror(() => { k.box(0.5, 0.26, 0.6, { c: 0x5a6248, metal: 0.8, p: [0.98, 0.05, 1.35] }); k.ball(0.18, { c: 0x70c0ff, glow: 1.4, p: [0.98, 0.14, 1.65] }); });
+  if (r === 'duster') k.mirror(() => { k.cyl(0.24, 0.24, 1.0, { c: 0xc8d040, metal: 0.6, p: [0.92, 0.26, 1.1], r: [H, 0, 0] }); k.cyl(0.05, 0.05, 1.2, { c: 0xc8ccd0, metal: 1, p: [2.6, -0.06, 0.95], r: [0, 0.42, H] }); });
+  if (r === 'scythe') k.torus(0.78, 0.05, { c: 0xffe080, metal: 1, glow: 0.6, r: [H, 0, 0], p: [0, -0.26, 0.4] });
+}
 export function rear(k, lo, m, red) {
-  const r = lo.rear, l = lo.levels[r] || 1; if (!r) return;
+  const r = lo.rear, l = lo.levels[r] || 1; if (!r) return; if (l >= 3) grown(k, r, l, m, red);
   if (r === 'tail') { k.ball(0.24, { c: m, metal: 1, p: [0, 0.2, 1.75] }); for (const x of [-0.1, 0.1]) k.cyl(0.05, 0.05, 0.7, { c: 0x1c2022, metal: 1, p: [x, 0.2, 2.1], r: [H, 0, 0] }); }
   if (r === 'shears') k.mirror(() => { k.box(0.4, 0.2, 0.5, { c: m, metal: 1, p: [1.5, 0.18, 0.5] }); k.torus(0.32, 0.05, { c: 0xd8e0e4, metal: 1, arc: PI, r: [H, 0, -H], p: [1.75, 0.2, 0.5] }); });
   if (r === 'backburn') k.mirror(() => { k.lathe([[0.16, 0], [0.2, 0.3], [0.32, 0.7]], { c: 0xb03018, metal: 1, r: [H, 0, 0], p: [0.3, 0.12, 1.4], seg: 14 }); k.ball(0.15, { c: 0xffa040, glow: 2.6, p: [0.3, 0.12, 2.0] }); });
@@ -87,4 +102,10 @@ export const SIDES = {
   stag(k) { k.ball(0.45, { c: 0x2a3a4a, c2: 0x5a7a90, metal: 0.8, s: [1, 0.7, 1.3] }); k.mirror(() => k.tube([[0.15, 0, -0.5], [0.45, 0, -0.85], [0.3, 0, -1.3]], (t) => 0.09 - t * 0.05, { c: 0x1a2430, metal: 0.8 })); Mz(k, 0, 0, -0.3, 0.9, 0.12); k.ball(0.1, { c: 0xffd040, glow: 2.4, p: [0, 0, -1.25] }); },
   honeybee(k) { k.lathe([[0, -0.5], [0.25, -0.3], [0.32, 0.05], [0.2, 0.35], [0, 0.45]], { c: 0xffc41e, r: [H, 0, 0], metal: 0.5, col: (c, v) => { if (Math.sin(v.y * 16) > 0.1) c.setHex(0x1c1814); } }); k.mirror(() => k.leaf(0.7, 0.3, { c: 0xd8f4ff, c2: 0xffffff, r: [0, 1.9, 0.25], p: [0, 0.2, 0], glow: 0.3, norib: 1 })); k.box(0.22, 0.05, 0.07, { c: 0xffffff, glow: 1.5, p: [0, 0.34, 0] }); k.box(0.07, 0.05, 0.22, { c: 0xffffff, glow: 1.5, p: [0, 0.34, 0] }); },
 };
-export function buildSide(id) { const k = new Kit(3); SIDES[id](k); return k.build(); }
+/** a wingman gets bigger with tuning: fins at 3, a halo and a pair of lamps at 5, and the ribbon if it wears it */
+export function buildSide(id, l = 1, ribbon = false) {
+  const k = new Kit(3); k.group(() => SIDES[id](k), { s: 1 + (l - 1) * 0.07 }); const C = { gnat: 0x70e0ff, wasp: 0xffb020, firefly: 0xffc040, mole: 0xc8d0d4, ladybug: 0xff5040, scarecrow: 0xe0c060, stag: 0xffd040, honeybee: 0xffffff }[id];
+  if (l >= 3) k.mirror(() => k.box(0.5, 0.05, 0.3, { c: 0x5c646a, metal: 1, p: [0.62, -0.06, 0.3], r: [0, -0.5, 0.25], bev: 0.01 }));
+  if (l >= 5) { k.torus(0.92, 0.045, { c: C, glow: 1.3, r: [H, 0, 0], p: [0, -0.1, 0], seg: 30 }); k.mirror(() => { k.cyl(0.06, 0.06, 0.7, { c: 0x34383c, metal: 1, r: [H, 0, 0], p: [0.55, -0.05, -0.55] }); k.ball(0.09, { c: C, glow: 2.4, p: [0.55, -0.05, -0.95] }); }); }
+  if (ribbon) k.group(() => rosette(k), { p: [0, 0.42, 0.2] }); return k.build();
+}

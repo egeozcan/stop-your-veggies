@@ -5,7 +5,7 @@ import { ACTS, graftOn } from './acts.js';
 import { landmarks } from './lands.js';
 import { entrance } from './entrances.js';
 import { TAU, clamp, lerp, sat, rng, angDiff, spline, damp } from '../core/math.js';
-import { KIT } from './upgrades.js';
+import { KIT, RIBBON } from './upgrades.js';
 import { ENEMIES, BK, MANNER } from './enemies.js';
 import { FRONT, REAR, SIDE, SPECIAL, WEAK } from './weapons.js';
 import { BOSSES } from './bosses.js';
@@ -17,8 +17,8 @@ import { computeStats } from './upgrades.js';
 export const DT = 1 / 60;
 export const DIFF = {
   seedling:    { name: 'Seedling',    hp: 0.82, dmg: 0.7, rate: 0.9, spd: 0.88, loot: 1.15, blurb: 'For people who overwater.' },
-  perennial:   { name: 'Perennial',   hp: 1,    dmg: 1.07, rate: 1.06, spd: 1,    loot: 1,    blurb: 'The intended fight.' },
-  hardy:       { name: 'Hardy',       hp: 1.16, dmg: 1.29, rate: 1.15, spd: 1.05, wrath: 1, loot: 1.1, blurb: 'They lead their shots, and the big ones shoot back as they go.' },
+  perennial:   { name: 'Perennial',   hp: 1,    dmg: 1.18, rate: 1.12, spd: 1.02,    loot: 1,    blurb: 'The intended fight.' },
+  hardy:       { name: 'Hardy',       hp: 1.16, dmg: 1.34, rate: 1.19, spd: 1.06, wrath: 1, loot: 1.1, blurb: 'They lead their shots, and the big ones shoot back as they go.' },
   invasive:    { name: 'Invasive',    hp: 1.24, dmg: 1.4, rate: 1.2, spd: 1.08, wrath: 2, loot: 1.2,  blurb: 'As Hardy, but three shots back, and tougher stems.' },
   monoculture: { name: 'Monoculture', hp: 1.33, dmg: 1.48,  rate: 1.28, spd: 1.13, wrath: 2, loot: 1.35, blurb: 'Nothing else survives here.' },
 };
@@ -30,7 +30,7 @@ const pathCache = new Map();
 const D2 = (e, k) => e.def.trait === k;
 /** Bosses: drawn and hit this much larger than their base model; damage beyond a steady pace is mostly shrugged off. */
 const HELP = { veg: 'radish', wood: 'samara', thorn: 'burr', wet: 'midge', fungi: 'sporeling', flower: 'bee', root: 'rootling', fruit: 'lemon' }, ARMY_N = ['', 'veg', 'wood', 'thorn', 'wet', 'fungi', 'flower', 'root'], LEAD = new Set(['pulse', 'brass', 'tracer', 'salt', 'sting', 'ice', 'gamma']), RES_K = new Set(['scrap', 'resin', 'caps', 'silica', 'spore', 'uranium']); /** how much of each kind of harm a generation of survivors learns to shrug off */
-export const BRED = 0.06; const TOUGH = 1.12, BIG = 1.4, SOFT = 0.1, RAY = 2.3;
+export const BRED = 0.06; const TOUGH = 1.12, BIG = 1.4, SOFT = 0.2, RAY = 2.3;
 export class Sim {
   constructor({ level, loadout, difficulty = 'perennial', seed = 1, view, from, tempo, crew = 100, kit, bred }) { this.crew = crew; this.trailP = []; tempo = this.tempo = tempo || { dmg: 1, hp: 1 };
     this.bred = bred || {}; this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } if (this.diff.wrath && +level.id[0] < 3) this.diff.wrath = +level.id[0] < 2 ? 0 : this.diff.wrath - 1; this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
@@ -135,7 +135,8 @@ export class Sim {
   }
   /** how long the fight is meant to last, and how far ahead of that you are: 1 on schedule, near 0 when a big gun is running away with it. Nobody dies before their second act */
   bossT(b) { const T = Math.max(36, (b.def.secs || 45) * 0.86); return b.def.gate ? T / b.def.phases.length : T; }
-  pace(b) { return clamp(1 - (1 - b.hp / b.max - (b.clk || 0) / this.bossT(b) - 0.06) * 8, 0.1, 1); }
+  // A better plane may run ahead of the fight, down to about three fifths of its length; past that the plant digs in.
+  pace(b) { return clamp(1 - (1 - b.hp / b.max - (b.clk || 0) / (this.bossT(b) * 0.6) - 0.05) * 8, 0.12, 1); }
   /** what is over and above goes into the bark: a piece comes off, smokes, and leaves salvage. Big guns are paid in parts */
   crack(b, n, src) {
     b.over = (b.over || 0) + n / b.max; if (b.over < 0.16 * (1 + 0.25 * (b.cracks?.length || 0)) || (b.cracks?.length || 0) >= 7) return; b.over = 0; const a = src ? Math.atan2(src.y - b.sy, src.x - b.sx) + this.r.range(-0.7, 0.7) : this.r() * TAU, R = b.r * this.r.range(0.45, 0.8), c = { x: Math.cos(a) * R, y: Math.sin(a) * R }; (b.cracks ||= []).push(c); b.stun = Math.max(b.stun || 0, 0.5);
@@ -269,11 +270,11 @@ export class Sim {
     const thr = this.lo.throttle | 0; p.shieldWait -= dt; if (p.shieldWait <= 0 && p.shield < st.shieldMax && thr < 2) { const juice = thr < 0 ? 1 : clamp(p.energy / (st.energyMax * 0.3), 0, 1), g = Math.min(st.shieldRegen * (thr < 0 ? 1.7 : 1) * juice * dt, st.shieldMax - p.shield); p.starve = juice < 0.35; const was = p.shield; p.shield += g; if (st.tiers.Sh > 1 && p.broke && p.shield > st.shieldMax - 0.01 && was < p.shield) { p.broke = 0; for (const b of this.eb) if (Math.hypot(b.x - p.x, b.y - p.y) < 5) { b.life = 0; this.emit('fizz', { x: b.x, y: b.y, k: b.k }); } this.emit('ringout', { x: p.x, y: p.y }); } p.energy = Math.max(0, p.energy - g * 0.5); } else p.starve = false;
     const full = st.valve && p.shield >= st.shieldMax - 0.5; p.valve = full; const frate = st.rate * (full ? 0.8 : 1) * (thr > 0 ? 0.77 : thr < 0 ? 1.13 : 1); if (p.red > 0) p.red -= dt; this._dm = st.dmg * (this.kit === 'brass' ? 1.12 : 1) * (st.fast && p.energy > st.energyMax * 0.7 ? 1.2 : 1) * (st.rhythm ? 1 + Math.min(this.stats.chain, 30) * 0.01 : 1); const pay = (c) => { if (p.energy < c && st.tiers.R === 3 && !(p.scramT > this.t)) { p.scramT = this.t + 15; p.energy = st.energyMax * 0.6; this.emit('trait', { k: 'scram' }); } if (p.energy < c) { p.dry = 0.3; return false; } p.energy -= c; return true; }; if (p.dry > 0) p.dry -= dt;
     if (p.jam > 0) p.jam -= dt; const F = FRONT[this.lo.front], fire = (inp.fire = inp.fire && !this.choice && !(p.jam > 0)), M = MODS[this.lo.front]?.[this.lo.mods?.[this.lo.front]] || {}, Mc = M.cost || 1, Mr = M.rate || 1; const l = this.lvl(this.lo.front); p.beam = 0;
-    if (F.beam) { if (fire && (p.beamOn ? p.energy > 1 : p.energy > 14)) { p.beamOn = true; pay(F.cost(l) * Mc * dt); const bd = F.beamDef(l); if (M.beam) { bd.w *= M.beam.w; bd.dps *= M.beam.dps; bd.dry = M.beam.dry || bd.dry; } bd.dps *= thr > 0 ? 1.3 : thr < 0 ? 0.9 : 1; this.playerBeam(bd, dt); } else p.beamOn = false; }
-    else { p.fireT -= dt; if (fire && p.fireT <= 0) { if (pay(F.cost(l) * Mc * (Mr > 1 ? 1 + (Mr - 1) * 0.7 : Mr))) { this._type = F.type; this._mod = M.shot; this._arc = M.arc; this._lv = l; F.fire(this, p, l); this._mod = this._arc = null; if (M.extra) M.extra(this, p, l); p.fireT = Math.max(0, p.fireT + F.rate(l) * Mr * frate); } else p.fireT = 0.08; } if (p.fireT < -0.1) p.fireT = 0; }
+    if (F.beam) { if (fire && (p.beamOn ? p.energy > 1 : p.energy > 14)) { p.beamOn = true; pay(F.cost(l) * Mc * dt); const bd = F.beamDef(l); if (M.beam) { bd.w *= M.beam.w; bd.dps *= M.beam.dps; bd.dry = M.beam.dry || bd.dry; } bd.dps *= (thr > 0 ? 1.3 : thr < 0 ? 0.9 : 1) * (this.lo.ribbon === this.lo.front ? RIBBON : 1); this.playerBeam(bd, dt); } else p.beamOn = false; }
+    else { p.fireT -= dt; if (fire && p.fireT <= 0) { if (pay(F.cost(l) * Mc * (Mr > 1 ? 1 + (Mr - 1) * 0.7 : Mr))) { const d0 = this._dm; if (this.lo.ribbon === this.lo.front) this._dm *= RIBBON; this._type = F.type; this._mod = M.shot; this._arc = M.arc; this._lv = l; F.fire(this, p, l); this._mod = this._arc = null; if (M.extra) M.extra(this, p, l); this._dm = d0; p.fireT = Math.max(0, p.fireT + F.rate(l) * Mr * frate); } else p.fireT = 0.08; } if (p.fireT < -0.1) p.fireT = 0; }
     if (st.glide) { p.tipT = (p.tipT || 0) - dt; if (fire && p.tipT <= 0) { p.tipT = 0.2 * frate; this._type = 'kinetic'; for (const q of [-1, 1]) this.shot('tracer', p.x + q * 2.35, p.y + 0.4, Math.PI / 2, 40, 2.6 + st.tiers.R * 0.9, {}); } }
-    const Rr = REAR[this.lo.rear]; if (Rr) { const rl = this.lvl(this.lo.rear); this._type = Rr.type; if (Rr.orbit) { if (pay(Rr.cost(rl) * dt)) this.playerOrbit(Rr.orbDef(rl), dt); else p.orbit = 0; } else { p.rearT -= dt; if (fire && p.rearT <= 0) { this._lv = rl; if (pay(Rr.cost(rl))) Rr.fire(this, p, rl); p.rearT = Math.max(0, p.rearT + Rr.rate(rl) * frate); } } }
-    for (const s of p.side) if (s) { const w = s.def.wide || 2.5; s.x = damp(s.x, p.x + s.s * w, 11, dt); s.y = damp(s.y, p.y - 0.5, 9, dt); s.t -= dt; const sl = this.lvl(s.id); this._type = s.def.type; this._lv = sl; if (s.t <= 0 && (fire || s.id === 'ladybug' || s.id === 'honeybee')) { if (p.energy > s.def.cost(sl)) { const ok = s.def.fire(this, s, sl); if (ok !== false) { p.energy -= s.def.cost(sl); s.t = s.def.rate(sl) * frate; } else s.t = 0.05; } } }
+    const Rr = REAR[this.lo.rear]; if (Rr) { const rl = this.lvl(this.lo.rear), d0 = this._dm; if (this.lo.ribbon === this.lo.rear) this._dm *= RIBBON; this._type = Rr.type; if (Rr.orbit) { if (pay(Rr.cost(rl) * dt)) this.playerOrbit(Rr.orbDef(rl), dt); else p.orbit = 0; } else { p.rearT -= dt; if (fire && p.rearT <= 0) { this._lv = rl; if (pay(Rr.cost(rl))) Rr.fire(this, p, rl); p.rearT = Math.max(0, p.rearT + Rr.rate(rl) * frate); } } this._dm = d0; }
+    for (const s of p.side) if (s) { const w = s.def.wide || 2.5; s.x = damp(s.x, p.x + s.s * w, 11, dt); s.y = damp(s.y, p.y - 0.5, 9, dt); s.t -= dt; const sl = this.lvl(s.id); this._type = s.def.type; this._lv = sl; if (s.t <= 0 && (fire || s.id === 'ladybug' || s.id === 'honeybee')) { if (p.energy > s.def.cost(sl)) { const d0 = this._dm; if (this.lo.ribbon === s.id) this._dm *= RIBBON; const ok = s.def.fire(this, s, sl); this._dm = d0; if (ok !== false) { p.energy -= s.def.cost(sl); s.t = s.def.rate(sl) * frate; } else s.t = 0.05; } } }
     p.sp = Math.min(p.spMax, p.sp + dt); if (inp.special && p.sp >= p.spMax && this.lo.special && !this.over) { p.sp = 0; p.spUsed = 1; this._type = 'fire'; SPECIAL[this.lo.special].use(this, p); if (st.tiers.R > 1) p.energy = Math.max(p.energy, Math.min(st.energyMax, p.energy + st.energyMax * 0.5)); }
     if (st.tiers.E > 1 && this.t > 3) { const v = Math.hypot(p.vx, p.vy); p.abT = (p.abT || 0) - dt; if (v > st.speed * 0.72 && p.abT <= 0) { p.abT = 0.07; this._type = 'fire'; this.shot('flame', p.x, p.y - 1.5, -Math.PI / 2 + this.r.range(-0.25, 0.25), 9, 3 + st.tiers.E * 1.4, { r: 0.45, grow: 2, life: 0.42, pierce: 99, burn: 4, tick: 0.14 }); } }
   }

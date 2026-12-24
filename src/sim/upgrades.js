@@ -82,6 +82,8 @@ export function barter(save, c) {
   let need = 0; for (const [k, v] of Object.entries(c)) { const d = v - (save.res[k] || 0); if (d > 0) need += d * (k === 'scrap' ? 1 : k === 'uranium' ? 12 : 3); } if (!need) return null;
   const give = {}; for (const [k, n] of ['scrap', 'resin', 'caps', 'silica', 'spore'].map((k) => [k, (save.res[k] || 0) - (c[k] || 0)]).sort((a, b) => b[1] - a[1])) { const q = Math.min(need, Math.max(0, n)); if (q) { give[k] = q; need -= q; } if (!need) return give; } return null;
 }
+/** the Blue Ribbon: one gun on the whole plane may wear it, and moving it costs the lot again */
+export const RIBBON = 1.25, ribbonCost = (n) => ({ scrap: 620, spore: 170, uranium: 18, ...(n.res?.find((r) => r !== 'spore' && r !== 'uranium') ? { [n.res.find((r) => r !== 'spore' && r !== 'uranium')]: 120 } : { caps: 120 }) });
 export const swap = (save, c, give) => { for (const [k, v] of Object.entries(give)) save.res[k] -= v; for (const [k, v] of Object.entries(c)) if ((save.res[k] || 0) < v) save.res[k] = v; };
 export const pay = (save, c) => { for (const [k, v] of Object.entries(c)) save.res[k] -= v; };
 /** how the reactor is run: a standing order from the workshop, free to change */
