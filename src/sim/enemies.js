@@ -23,6 +23,7 @@ const E = {};
 const add = (army, list) => { for (const [k, v] of Object.entries(list)) E[k] = { army, r: 1, score: 50, g: [], ...v }; };
 
 add('veg', {
+  combine:  { heavy: 1, hp: 1050, r: 2.5, score: 1200, drop: { scrap: 16, caps: 6, uranium: 0.5 }, g: [{ p: 'spray', n: 1, burst: 16, gap: 0.08, spread: 1.0, every: 5.4, first: 0.7, spd: 9.5, b: 'kernel' }, { p: 'aimed', n: 2, spread: 0.3, every: 2.7, first: 1.6, spd: 8, b: 'pea' }], name: 'Combine Harrowster' },
   beet:     { hp: 13, r: 0.95, score: 60, drop: { scrap: 0.7, caps: 0.3 }, move: 'skip', name: 'Skipping Beet' },
   radish:   { trait: 'scatter', hp: 7, r: 0.85, score: 30, drop: { scrap: 0.5 }, face: 'dir', name: 'Radish Interceptor' },
   carrot:   { hp: 14, r: 0.85, score: 60, drop: { scrap: 0.8 }, move: 'dive', face: 'dir', ram: 16, name: 'Carrot Missile' },
@@ -38,6 +39,8 @@ add('veg', {
   zucchini: { hp: 30, r: 1.2, score: 90, drop: { scrap: 1.4 }, face: 'dir', g: [{ p: 'face', n: 1, burst: 3, gap: 0.1, every: 1.8, first: 0.6, spd: 12, b: 'pea' }], name: 'Zucchini' },
 });
 add('wood', {
+  sawship:  { heavy: 1, hp: 820, r: 2.5, score: 1300, drop: { scrap: 14, resin: 10, uranium: 0.5 }, g: [{ p: 'lead', n: 1, burst: 3, gap: 0.3, every: 3.2, first: 1.2, spd: 8, b: 'big' }, { p: 'fan', n: 7, spread: 1.5, every: 2.6, first: 2, spd: 7.5, b: 'chip' }], name: 'Log Jam' },
+  sawblade: { hp: 34, r: 1.05, score: 90, drop: { scrap: 1 }, move: 'bounce', ram: 20, name: 'Loose Saw' },
   dogwood:  { hp: 15, r: 0.9, score: 70, drop: { scrap: 0.6, resin: 0.4 }, move: 'flank', face: 'dir', ram: 16, name: 'Dogwood Hound' },
   samara:   { trait: 'bomb', hp: 7, r: 0.8, score: 35, drop: { scrap: 0.4, resin: 0.25 }, spin: 9, name: 'Maple Samara' },
   leafbat:  { gait: 'flutter', hp: 4, r: 0.65, score: 20, drop: { resin: 0.18 }, face: 'dir', name: 'Leaf Swarm' },
@@ -50,6 +53,7 @@ add('wood', {
   birch:    { habit: 'stomp', hp: 150, r: 1.9, score: 380, drop: { resin: 4, scrap: 3 }, g: [{ p: 'helix', amp: 13, burst: 8, gap: 0.12, every: 2.6, first: 0.9, spd: 9, b: 'chip' }, { p: 'laser', every: 5, first: 2.6, warn: 0.9, dur: 0.7, w: 0.8, dmg: 20 }], name: 'Birch Artillery' },
 });
 add('thorn', {
+  ironhorse:{ heavy: 1, hp: 640, r: 2.4, score: 1400, face: 'dir', drop: { scrap: 14, silica: 10, uranium: 0.6 }, g: [{ p: 'aimed', n: 3, spread: 0.34, every: 1.9, first: 0.8, spd: 11, b: 'needle' }], name: 'The 4:15' },
   cholla:   { trait: 'stick', hp: 15, r: 0.9, score: 70, drop: { silica: 0.5, scrap: 0.4 }, move: 'leap', name: 'Jumping Cholla' },
   tumble:   { hp: 20, r: 1.15, score: 60, drop: { silica: 0.5, scrap: 0.5 }, move: 'bounce', roll: 1, name: 'Tumbleweed' },
   burr:     { gait: 'pounce', trait: 'stick', hp: 6, r: 0.7, score: 30, drop: { silica: 0.22 }, spin: 5, name: 'Burr' },
@@ -62,6 +66,7 @@ add('thorn', {
   aloe:     { habit: 'hide', hp: 170, r: 1.8, score: 360, drop: { silica: 4, scrap: 3 }, heal: { r: 7, hps: 9 }, g: [{ p: 'spiral', n: 4, every: 0.2, first: 0.8, step: -0.2, spd: 6.8, b: 'acid' }], name: 'Aloe Matron' },
 });
 add('wet', {
+  kelpsub:  { heavy: 1, habit: 'surface', hp: 760, r: 2.4, score: 1400, drop: { scrap: 14, spore: 6, silica: 6, uranium: 0.6 }, g: [{ p: 'mine', every: 2.6, first: 0.8, spd: 2.6, b: 'acid', fuse: { t: 1.5, n: 8, k: 'acid', spd: 6 } }, { p: 'aimed', n: 1, burst: 5, gap: 0.12, every: 2.3, first: 1.4, spd: 10, b: 'pea' }], name: 'Das Unterkraut' },
   duckweed: { hp: 13, r: 0.95, score: 55, drop: { spore: 0.25, silica: 0.2 }, move: 'raft', g: [{ p: 'down', n: 1, every: 5, first: 3, spd: 7, b: 'acid' }], name: 'Duckweed Raft' },
   nurse:    { hp: 95, r: 1.4, score: 260, drop: { spore: 2 }, spin: 0.6, g: [{ p: 'aimed', n: 1, every: 2.4, first: 1.6, spd: 7, b: 'acid' }], name: 'Water Lily Nurse' },
   midge:    { gait: 'dart', trait: 'leech', hp: 6, r: 0.6, score: 25, drop: { silica: 0.1, spore: 0.12 }, face: 'dir', name: 'Bladderwort Midge' },
@@ -75,6 +80,7 @@ add('wet', {
   urchin:   { habit: 'creep', hp: 45, r: 1.1, score: 130, drop: { silica: 1.4 }, spin: 1, death: { p: 'ring', n: 16, spd: 8, b: 'needle' }, name: 'Water Chestnut Mine' },
 });
 add('fungi', {
+  capcopter:{ heavy: 1, hp: 700, r: 2.4, score: 1500, drop: { scrap: 14, spore: 12, uranium: 0.6 }, g: [{ p: 'aimed', n: 1, burst: 14, gap: 0.075, every: 3.1, first: 0.9, spd: 12.5, b: 'tracer' }, { p: 'fan', n: 6, spread: 2.2, every: 3.4, first: 2.2, spd: 6, b: 'spore' }], name: 'Made Man\'s Chopper' },
   earthstar:{ hp: 13, r: 0.95, score: 70, drop: { spore: 0.5, scrap: 0.3 }, move: 'toss', spin: 4, name: 'Earthstar' },
   sporeling:{ gait: 'bob', trait: 'haunt', hp: 7, r: 0.7, score: 30, drop: { spore: 0.25 }, name: 'Sporeling' },
   puffball: { habit: 'float', hp: 34, r: 1.25, score: 110, drop: { spore: 1.2 }, death: { p: 'cloud', n: 12, spd: 5, b: 'spore' }, name: 'Puffball' },
@@ -86,6 +92,7 @@ add('fungi', {
   stinkhorn:{ habit: 'stalk', hp: 160, r: 1.7, score: 400, drop: { spore: 4, scrap: 3 }, g: [{ p: 'laser', every: 4.2, first: 1.4, warn: 0.9, dur: 1.2, w: 0.7, dmg: 18, sweep: 0.5 }, { p: 'spray', n: 2, burst: 7, gap: 0.12, spread: 2.2, every: 2.4, first: 0.8, spd: 7, b: 'spore' }], name: 'Stinkhorn Enforcer' },
 });
 add('flower', {
+  bouquet:  { heavy: 1, hp: 1200, r: 2.6, score: 1600, drop: { scrap: 14, resin: 12, uranium: 0.6 }, g: [{ p: 'hedge', every: 4.2, first: 1.6, spd: 6.5, b: 'petal' }, { p: 'aimed', n: 3, spread: 0.36, burst: 2, gap: 0.2, every: 2.4, first: 0.8, spd: 9.5, b: 'star' }], name: 'The Hydrangeable' },
   poppy:    { hp: 24, r: 1.05, score: 90, drop: { caps: 0.5, resin: 0.4 }, move: 'contra', g: [{ p: 'down', n: 1, every: 1.5, first: 0.8, spd: 7, b: 'petal' }], name: 'Contrary Poppy' },
   daisy:    { gait: 'waltz', trait: 'petal', hp: 9, r: 0.75, score: 35, drop: { resin: 0.12, caps: 0.12 }, spin: 5, name: 'Daisy Cutter' },
   bee:      { hp: 11, r: 0.75, score: 50, drop: { scrap: 0.8 }, face: 'dir', g: [{ p: 'face', n: 1, every: 1.5, first: 0.6, spd: 12, b: 'star' }], name: 'Press-ganged Bee' },

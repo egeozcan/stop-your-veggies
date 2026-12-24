@@ -108,6 +108,10 @@ export function makePhrases(S) {
       const e = S.spawn(type, { scale: 1.75, hpX: 9, ...rest, x: 0, y: top() + 5, move: 'hover', hx: 0, hy: (o.y ?? 0.5) * top(), hold: 1e9, habit: o.habit || 'strafe' });
       e.r *= 1.6; e.taunt = taunt; e.onhalf = half; S.bossName = name; e.def = { ...e.def, army: e.def.army, name, title, score: 2500, death: null, split: null, drop: { scrap: 26, ...(loot || {}) } }; S.captain = e; return e;
     },
+    /** the big machine of the army: comes in alone, gets its name on the board, and stays until one of you has had enough */
+    *heavy(type, title, o = {}) {
+      S.emit('banner', { a: S.kinds[type].name, b: title }); S.sfx('siren'); yield 0.8; const [e] = L.hold(type, [o.x || 0], { time: 22, enter: null, y: 0.6, scale: 1.2, ...o }); e.r *= 1.12; e.def = { ...e.def, title }; S.heavy = e; for (let i = 0; i < 48 && !e.dead && !e.gone && !S.ffwd; i++) yield 0.5; yield 1.2;
+    },
     boss(id) { S.emit('warnboss', { id }); S.sfx('siren'); const b = S.spawnBoss(id); S.bossName = b?.def?.name || S.boss?.def?.name; return b; },
     /** the Scarecrow comes past with her deck guns going and throws you something */
     airship(x = -0.35) { S.emit('banner', { a: 'The Scarecrow', b: 'Friendly guns' }); S.sfx('horn'); S.ally('airship', { x }); },

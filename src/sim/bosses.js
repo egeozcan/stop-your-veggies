@@ -67,7 +67,7 @@ export const BOSSES = {
       { until: 0, say: ['oak', 'Then burn... little match. Burn... brightly.'], *script(b, S) { S.squeeze(0); b.anim.hot = 1; let g = S.r.range(-0.5, 0.5) * S.view.hw; for (let k = 0; k < 14; k++) { g += Math.sin(k * 0.9) * 2.2; for (let x = -S.view.hw; x <= S.view.hw; x += 2.1) if (Math.abs(x - g) > 3.1) S.bullet('flame', x + (k % 2), S.view.top + 1, D, 8); yield 0.32; } S.sfx('roar'); for (let i = 0; i < 4; i++) { S.ring('seed', b.x, b.y, 16, 8, i * 0.1); yield 0.3; } yield 0.7; } },
     ] },
   /* ---- World 3 ---- */
-  century: { name: 'THE CENTURY PLANT', title: 'Blooms Once. Now.', who: 'cactus', army: 'thorn', secs: 42, hp: 4000, r: 2.8, holdY: 0.5, score: 3800, drop: { scrap: 50, silica: 28, uranium: 3 },
+  century: { name: 'THE CENTURY PLANT', title: 'Blooms Once. Now.', who: 'cactus', army: 'thorn', secs: 42, hp: 4000, r: 3.2, holdY: 0.5, score: 3800, drop: { scrap: 50, silica: 28, uranium: 3 },
     parts: [{ k: 'bud', x: 0, y: -2.7, r: 1.1, hp: 230, late: 1, drop: { silica: 5 } }],
     // it grows a flower stalk: cut the bud down in time and the plant reels; miss it and it blooms
     phases: [
@@ -122,7 +122,7 @@ export const BOSSES = {
     phases: [
       { until: 0.7, shielded: ['budL', 'budR'], *script(b, S) { for (let i = 0; i < 5; i++) { S.ring('star', b.x, b.y, 18, 6.2, i * 0.17); for (const q of b.parts) if (!q.dead) S.fan('petal', q.x, q.y, S.aim(q.x, q.y), 3, 0.3, 9); S.sfx('eshoot'); yield 0.55; } b.tx = S.r.range(-0.3, 0.3) * S.view.hw; for (const q of b.parts) if (!q.dead) S.laser(q, { a: D + (q.px < 0 ? 0.5 : -0.5), rot: q.px < 0 ? -0.28 : 0.28, w: 0.8, warn: 1, dur: 1.7, dmg: 20 }); yield 2.6; } },
       { until: 0.35, say: ['queen', 'Kneel. The sun does not ask twice.'], *script(b, S) { b.tx = 0; const s = S.r.sign(); for (let i = 0; i < 5; i++) S.laser(b, { a: (i / 5) * TAU + 0.2, rot: 0.36 * s, w: 0.8, warn: 1.1, dur: 5, dmg: 20 }); yield 1.2; for (let i = 0; i < 9; i++) { S.fan('star', b.x, b.y, aimP(b, S), 5, 0.6, 8.5); S.sfx('eshoot'); yield 0.55; } yield 0.9; S.spawn('rose', { x: 0, hx: -8, hy: S.view.top * 0.3, move: 'hover', hold: 8, free: true }); S.spawn('rose', { x: 0, hx: 8, hy: S.view.top * 0.3, move: 'hover', hold: 8, free: true }); yield 1; } },
-      { until: 0, say: ['queen', 'Then look at me. LOOK AT ME. And go blind.'], *script(b, S) { b.anim.hot = 1; b.tx = S.p.x * 0.5; for (let i = 0; i < 34; i++) { S.ring('star', b.x, b.y, 6, 8, i * 0.137); if (i % 5 === 0) S.ring('petal', b.x, b.y, 14, 5.5, i); if (i % 2) S.sfx('eshoot'); yield 0.1; } S.laser(b, { a: aimP(b, S), w: 3.2, warn: 1.25, dur: 1, dmg: 30 }); yield 2.5; } },
+      { until: 0, say: ['queen', 'Then look at me. LOOK AT ME. And go blind.'], *script(b, S) { b.anim.hot = 1; b.tx = S.p.x * 0.5; for (let i = 0; i < 30; i++) { S.ring('star', b.x, b.y, 5, 8.4, i * 0.164); if (i % 6 === 0) S.ring('petal', b.x, b.y, 12, 6, i); if (i % 2) S.sfx('eshoot'); yield 0.1; } S.laser(b, { a: aimP(b, S), w: 3.2, warn: 1.25, dur: 1, dmg: 30 }); yield 2.5; } },
     ] },
   /* ---- World 7 ---- */
   warden: { name: 'THE WARDEN', title: 'Keeper of the Beds', who: 'mother', army: 'root', secs: 52, hp: 4200, r: 2.9, holdY: 0.52, spd: 6, score: 6000, drop: { scrap: 90, uranium: 10 },

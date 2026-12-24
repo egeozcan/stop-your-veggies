@@ -12,6 +12,7 @@ The plants woke up and put us in rows. You fly the *Perennial*, a nuclear-powere
 - Weaknesses matter, and so do habits: the workshop measures your guns against the army you are about to meet, and every sortie won mostly with one kind of gun breeds plants that mind it less until you fly something else
 - One gun on the whole plane can wear the Blue Ribbon (25% more damage, once it is fully tuned), and moving it costs the lot again; a stronger plane also finishes bosses sooner
 - Every sortie is graded on what you killed, what you let hit you, your best chain and whether it took a second go; good grades bring home more salvage
+- Every army has one big machine of its own: a combine that takes your row and eats your salvage, a raft of logs that lets go of its saws, a locomotive on a track nobody laid, a submarine with someone else in it, a helicopter with a toadstool for a rotor, an airship made of hydrangeas (and bees)
 - Some plants do not shoot at all: parasols open an umbrella over their friends, urchins string a live wire, dandelions blow you off your line, dying birches fall on you, sundews eat your salvage until you take it back
 - Every army also has one plant that moves like nothing else: beets skip, dogwood packs run you down from the side, poppies do the opposite of whatever you do
 - Keep hitting a boss and it staggers: a few seconds when everything gets through

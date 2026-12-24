@@ -36,7 +36,7 @@ export class Sim {
     this.bred = bred || {}; this.level = level; this.r = rng(seed * 7919 + 13); this.diff = { ...DIFF[difficulty] }; { const D = this.diff, k = Math.min(1, 0.45 + 0.11 * Object.keys(LEVEL_ORDER).indexOf(level.id)); if (level.id in LEVEL_ORDER) for (const q of ['hp', 'dmg', 'rate', 'spd']) if (D[q] > 1) D[q] = 1 + (D[q] - 1) * k; } if (this.diff.wrath && +level.id[0] < 3) this.diff.wrath = +level.id[0] < 2 ? 0 : this.diff.wrath - 1; this.dmgK = this.diff.dmg * (level.dmg || 1) * tempo.dmg; this.lo = loadout;
     this.hurtBy = {}; this.view = view || { hw: 16, top: 14, bot: -14 }; this.cam = { x: 0, h: 36, y: -12 };
     this.terrain = makeTerrain(level.terrain); this.t = 0; this.scroll = 0; this.speed = level.speed || 6.5; this.speedT = this.speed0 = this.speed;
-    this.enemies = []; this.pb = []; this.eb = []; this.picks = []; this.ebeams = []; this.lobs = []; this.arcs = []; this.allies = []; this.sq = this.sqT = 0; this.hush = 0; this.balloons = []; this.events = [];
+    this.kinds = ENEMIES; this.heavy = null; this.enemies = []; this.pb = []; this.eb = []; this.picks = []; this.ebeams = []; this.lobs = []; this.arcs = []; this.allies = []; this.sq = this.sqT = 0; this.hush = 0; this.balloons = []; this.events = [];
     this.pid = 0; this.wave = null; this.slowT = 0; this.over = null; this.endT = 0; this.boss = null; this.shake = 0;
     this.stats = { score: 0, kills: 0, spawned: 0, res: {}, survivors: 0, notes: [], by: {}, dmgTaken: 0, chain: 0, best: 0, bossT: 0, secrets: [] }; this.chainT = 0;
     this.st = computeStats(loadout); const st = this.st; { const K = kit && KIT[kit]; if (K) K.fit(st); this.kit = kit || null; } if (loadout.throttle > 0) { st.shieldMax = Math.round(st.shieldMax * 0.75); st.energyRegen *= 1.25; }
@@ -120,8 +120,9 @@ export class Sim {
     const w = (WEAK[e.def.army] || {})[type] || 1; dmg *= w * (1 - BRED * (this.bred[type] || 0));
     if (e.frozen > 0) dmg *= 1.5; if (e.rad > 0) dmg *= 1.12; if (e.weak > this.t) dmg *= 2.6;
     if (e.inv) { if (this.r() < 0.2) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); return; }
+    if (e.def.heavy) dmg *= clamp(1 - (1 - e.hp / e.max - e.age / 13 - 0.08) * 4, 0.25, 1); // thick plate: a big gun finishes it sooner, never at once
     if (e.def.shutter && e.open < 0.4) { dmg *= 0.15; if (this.r() < 0.4) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); }
-    const B = e.boss || e === this.captain ? e : e.parent; if (B && B === e) { if (B.shut) { dmg *= 0.12; B.soak = (B.soak || 0) + dmg; if (this.r() < 0.3) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); } const ok = Math.min(dmg, Math.max(0, B.guard)); B.guard -= ok; if (!B.shut) this.shove(B, (dmg - ok) * 0.9 + dmg * (type === 'kinetic' ? 0.4 : 0.08)); const over = dmg - ok; if (B.boss && over > 0) this.crack(B, over, src); dmg = ok + over * (B.boss ? (B.reel > this.t ? 0.4 : w > 1.25 ? 0.2 : SOFT) * this.pace(B) : B.reel > this.t ? 0.2 : w > 1.25 ? 0.09 : 0.05); }
+    const B = e.boss || e === this.captain ? e : e.parent; if (B && B === e) { if (B.shut) { dmg *= 0.12; B.soak = (B.soak || 0) + dmg; if (this.r() < 0.3) this.emit('ping', { x: src ? src.x : e.sx, y: src ? src.y : e.sy }); } const ok = Math.min(dmg, Math.max(0, B.guard)); B.guard -= ok; if (!B.shut) this.shove(B, (dmg - ok) * 0.9 + dmg * (type === 'kinetic' ? 0.4 : 0.08)); const over = dmg - ok; if (B.boss && over > 0) this.crack(B, over, src); dmg = ok * (B.boss ? this.tire(B) : 1) + over * (B.boss ? (B.reel > this.t ? 0.4 : w > 1.25 ? 0.3 : SOFT) * this.pace(B) : B.reel > this.t ? 0.2 : w > 1.25 ? 0.09 : 0.05); }
     if (e.hp > 0) this.stats.by[type] = (this.stats.by[type] || 0) + Math.min(e.hp, dmg); e.hp -= dmg; e.flash = 0.07; e.weakHit = w > 1.05; if (e.parent) { e.parent.hp -= dmg * 0.35; e.parent.flash2 = 0.05; }
     if (e.layer && e.hp < (e.max * (e.layer - 1)) / e.def.layers && e.hp > 0) { e.layer--; e.r *= 0.86; this.ring('juice', e.sx, e.sy, 8, 6.5, this.r() * 6); this.emit('peel', { e }); }
     if (e.leaving) { e.hp = Math.max(1, e.hp); return; } if (e.hp <= 0 && e.boss && e.flee) { e.hp = 1; return; }
@@ -135,8 +136,10 @@ export class Sim {
   }
   /** how long the fight is meant to last, and how far ahead of that you are: 1 on schedule, near 0 when a big gun is running away with it. Nobody dies before their second act */
   bossT(b) { const T = Math.max(36, (b.def.secs || 45) * 0.86); return b.def.gate ? T / b.def.phases.length : T; }
-  // A better plane may run ahead of the fight, down to about three fifths of its length; past that the plant digs in.
-  pace(b) { return clamp(1 - (1 - b.hp / b.max - (b.clk || 0) / (this.bossT(b) * 0.6) - 0.05) * 8, 0.12, 1); }
+  // A better plane may run ahead of the fight, down to about two fifths of its length; past that the plant digs in.
+  pace(b) { return clamp(1 - (1 - b.hp / b.max - (b.clk || 0) / (this.bossT(b) * 0.4) - 0.06) * 4, 0.22, 1); }
+  // ...and a plane that has hung on well past closing time finds the bark getting softer.
+  tire(b) { return 1 + clamp((b.hp / b.max - 1 + (b.clk || 0) / (this.bossT(b) * 1.15)) * 2.2 - 0.1, 0, 1.6); }
   /** what is over and above goes into the bark: a piece comes off, smokes, and leaves salvage. Big guns are paid in parts */
   crack(b, n, src) {
     b.over = (b.over || 0) + n / b.max; if (b.over < 0.16 * (1 + 0.25 * (b.cracks?.length || 0)) || (b.cracks?.length || 0) >= 7) return; b.over = 0; const a = src ? Math.atan2(src.y - b.sy, src.x - b.sx) + this.r.range(-0.7, 0.7) : this.r() * TAU, R = b.r * this.r.range(0.45, 0.8), c = { x: Math.cos(a) * R, y: Math.sin(a) * R }; (b.cracks ||= []).push(c); b.stun = Math.max(b.stun || 0, 0.5);
@@ -321,7 +324,7 @@ export class Sim {
   /** enter, work a station according to temperament, leave */
   hover(e, dt, habit) {
     const v = this.view, p = this.p, a = e.age, W = v.hw - 1.3, hb = e.habit || habit, T = e.hold || 9; let tx = e.hx, ty = e.hy, k = 1, stay = a < T;
-    if (!e.sos && e.def.hp >= 60 && e.hp < e.max * 0.36 && a > 1 && a < T - 1 && e !== this.captain && !this.quiet) { // badly hurt: half of them fall back behind the others, the rest shout for help
+    if (!e.sos && !e.def.heavy && e.def.hp >= 60 && e.hp < e.max * 0.36 && a > 1 && a < T - 1 && e !== this.captain && !this.quiet) { // badly hurt: half of them fall back behind the others, the rest shout for help
       e.sos = 1; if ((e.id & 1) || this.sosT > this.t) { e.back = 1; e.hx = clamp(-e.hx || W * 0.6, -W, W); e.hy = v.top * 0.86; this.emit('fallback', { e }); } else { this.sosT = this.t + 7; this.emit('sos', { e }); this.sfx('warn', e.x); const K = HELP[e.def.army]; if (K) for (let i = 0; i < 4; i++) this.after(0.6 + i * 0.16, () => { if (!this.over && !this.boss) this.spawn(K, { x: Math.sign(e.x || 1) * (v.hw + 1.5), y: v.top * 0.75 - i, move: 'chase', turn: 1.5, spd: 11, va: e.x > 0 ? Math.PI : 0, life: 4, free: true }); }); }
     }
     if (e.back) { e.x = damp(e.x, e.hx, 1.4, dt); e.y = damp(e.y, e.hy, 1.8, dt); if (a > T) e.y += 9 * dt; return; }
