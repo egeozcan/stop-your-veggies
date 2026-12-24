@@ -15,7 +15,7 @@ const ARMS = {
   lean: [[[0.32, 1.12, 0.1], [0.26, 0.94, 0.34]], [[-0.32, 1.12, 0.1], [-0.26, 0.94, 0.34]]], work: [[[0.28, 1.12, 0.12], [0.1, 1.08, 0.38]], [[-0.3, 1.2, 0.14], [-0.12, 1.2, 0.4]]],
   hug: [[[0.27, 1.2, 0.2], [0.09, 1.24, 0.42]], [[-0.27, 1.14, 0.2], [-0.07, 1.1, 0.42]]], lap: [[[0.27, 1.12, 0.12], [0.13, 0.98, 0.36]], [[-0.27, 1.12, 0.12], [-0.13, 0.98, 0.36]]],
 };
-const POSE = { stand: ['rest', 'hip', 'fold', 'shade', 'chest', 'rest', 'point'], up: ['wave', 'cheer', 'fist', 'cheer', 'wave'], hug: ['hug'], sit: ['lap'], lean: ['lean'], work: ['work'], point: ['point'], fold: ['fold'], hip: ['hip'] };
+const POSE = { stand: ['rest', 'hip', 'fold', 'shade', 'chest', 'rest', 'point'], up: ['wave', 'cheer', 'fist', 'cheer', 'wave'], hug: ['hug'], sit: ['lap'], lean: ['lean'], work: ['work'], kneel: ['lap'], point: ['point'], fold: ['fold'], hip: ['hip'] };
 /** a real hand: palm, four fingers and a thumb. d is where the forearm points, n where the palm faces, curl how closed it is */
 export function hand(k, p, d, n, s, curl = 0.35, c = 0xe0ac84, size = 1, seg = 5, up = 0) {
   const Y = new THREE.Vector3(...d).normalize(), Z = new THREE.Vector3(...n); Z.addScaledVector(Y, -Z.dot(Y)); if (Z.lengthSq() < 1e-4) Z.set(0, 0, 1).addScaledVector(Y, -Y.z); Z.normalize(); const X = new THREE.Vector3().crossVectors(Y, Z), e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
@@ -36,14 +36,14 @@ const CAST = {
 export const cast = (k, who, o = {}) => person(k, { wren: 16, tiller: 12, sister: 8, teddy: 0, sallow: 5 }[who], { ...CAST[who], who, ...o });
 export function person(k, i = 0, o = {}) {
   k.people = 1; const skin = o.skin ?? SKIN[(i * 5 + 1 + (i >> 2)) % 6], woman = o.woman ?? (o.shirt == null && i % 2 === 1), kid = o.kid ?? (o.shirt == null && !o.buried && i % 9 === 6), old = i % 7 === 5 && o.hair == null, hair = o.hair ?? (old ? 0xc8c4bc : HAIR[[0, 1, 2, 3, 0, 5, 1, 2][(i * 3 + (i >> 3)) % 8]]), shirt = o.shirt ?? CLOTH[(i * 5 + 2) % 8], leg = o.leg ?? LEG[(i * 2) % 5], pose = o.pose || 'stand', lo = (o.seg || 8) < 8, sg = lo ? 6 : 10;
-  const girth = o.shirt != null ? 1 : [1, 0.94, 1.16, 1.02, 0.9, 1.08][i % 6] * (woman ? 0.93 : 1), tall = (kid ? 0.7 : 1) * [1, 1.04, 0.95, 0.98, 1.05][(i * 3) % 5], sit = pose === 'sit', drop = sit ? 0.42 : 0, dress = woman && !sit && !o.who && (i >> 1) % 3 !== 2, style = woman ? ['bob', 'bun', 'scarf', 'long'][(i >> 1) % 4] : kid ? 'short' : ['short', 'cap', 'short', 'bald', 'short'][(i >> 1) % 5];
-  const arms = ARMS[POSE[pose][(i * 3 + (i >> 2)) % POSE[pose].length]], shift = pose === 'stand' && !o.buried ? (i % 3 - 1) * 0.035 : 0, turn = sit ? 0 : ((i * 7) % 5 - 2) * 0.16, nod = pose === 'up' ? -0.16 : pose === 'hug' ? 0.2 : ((i * 5) % 3 - 1) * 0.07, shoe = i % 3 ? 0x2a1c14 : 0x4a3020;
+  const girth = o.shirt != null ? 1 : [1, 0.94, 1.16, 1.02, 0.9, 1.08][i % 6] * (woman ? 0.93 : 1), tall = (kid ? 0.7 : 1) * [1, 1.04, 0.95, 0.98, 1.05][(i * 3) % 5], kneel = pose === 'kneel', sit = pose === 'sit' || kneel, drop = sit ? 0.42 : 0, dress = woman && !sit && !o.who && (i >> 1) % 3 !== 2, style = woman ? ['bob', 'bun', 'scarf', 'long'][(i >> 1) % 4] : kid ? 'short' : ['short', 'cap', 'short', 'bald', 'short'][(i >> 1) % 5];
+  const arms = o.arms || ARMS[POSE[pose][(i * 3 + (i >> 2)) % POSE[pose].length]], shift = pose === 'stand' && !o.buried ? (i % 3 - 1) * 0.035 : 0, turn = o.turn ?? (sit ? 0 : ((i * 7) % 5 - 2) * 0.16), nod = o.nod ?? (pose === 'up' ? -0.16 : pose === 'hug' ? 0.2 : ((i * 5) % 3 - 1) * 0.07), shoe = i % 3 ? 0x2a1c14 : 0x4a3020;
   k.group(() => {
     // legs
     if (!o.buried) for (const s of [1, -1]) {
-      const fw = sit ? 0 : s * shift * 2.2, J = sit ? [[s * 0.1, 0.5, -0.02], [s * 0.13, 0.52, 0.4], [s * 0.13, 0.08, 0.42]] : [[s * 0.09 + shift, 0.9, 0], [s * 0.115 + shift * 0.5, 0.5, 0.03 + Math.max(0, fw)], [s * 0.12, 0.09, -0.01 + fw * 0.5]];
+      const fw = sit ? 0 : s * shift * 2.2, J = kneel && s < 0 ? [[-0.1, 0.5, 0], [-0.12, 0.09, 0.1], [-0.12, 0.09, -0.34]] : sit ? [[s * 0.1, 0.5, -0.02], [s * 0.13, 0.52, 0.4], [s * 0.13, 0.08, 0.42]] : [[s * 0.09 + shift, 0.9, 0], [s * 0.115 + shift * 0.5, 0.5, 0.03 + Math.max(0, fw)], [s * 0.12, 0.09, -0.01 + fw * 0.5]];
       if (dress) k.tube(J, (t) => 0.062 - t * 0.022, { c: mul(skin, 0.94), seg: sg, ls: 6 }); else k.tube(J, (t) => (0.092 - 0.03 * t) * girth, { c: leg, seg: sg, ls: 7 });
-      k.ball(0.075, { c: shoe, seg: 8, p: [J[2][0] + s * 0.012, 0.05, J[2][2] + 0.06], s: [0.72, 0.62, 1.55] });
+      if (kneel && s < 0) k.ball(0.075, { c: shoe, seg: 8, p: [-0.12, 0.09, -0.4], s: [0.72, 1.4, 0.7] }); else k.ball(0.075, { c: shoe, seg: 8, p: [J[2][0] + s * 0.012, 0.05, J[2][2] + 0.06], s: [0.72, 0.62, 1.55] });
     }
     k.group(() => {
       const coat = o.who === 'sallow' || (!woman && i % 6 === 4 && !lo && o.shirt == null), dk = mul(shirt, 0.72);
@@ -96,7 +96,7 @@ export function buildAirship(k) {
   // the trapeze the plane hooks on to
   k.mirror(() => k.tube([[0.9, -7.6, 1.5], [0.7, -9.2, 1.5], [0.7, -10.2, 1.5]], 0.09, { c: dk, metal: 1 })); k.cyl(0.1, 0.1, 1.6, { c: 0xe0b020, metal: 1, r: [0, 0, H], p: [0, -10.2, 1.5] });
   // figurehead: the scarecrow himself
-  k.group(() => { k.box(7.5, 0.3, 0.3, { c: wood, bark: 1 }); k.box(0.34, 4.6, 0.34, { c: wood, bark: 1, p: [0, -0.8, 0] }); k.box(1.9, 2.0, 0.9, { c: 0x3060a0, p: [0, -0.7, 0], bev: 0.3 }); k.box(1.95, 0.7, 0.95, { c: 0xa03828, p: [0, -1.8, 0], bev: 0.2 }); k.mirror(() => { k.tube([[0.9, 0, 0], [2.2, 0.05, 0], [3.3, 0, 0]], 0.42, { c: 0x3060a0 }); k.ring(7, () => k.leaf(0.9, 0.14, { c: 0xe8c868, r: [0, 0, 0] }), {}); k.parts.splice(-7).forEach((g, i) => { g.rotateX((i - 3) * 0.2); g.rotateY(H); g.translate(3.3, 0, 0); k.parts.push(g); }); }); k.ball(0.85, { c: 0xd8b880, p: [0, 1.15, 0], bark: 0.6 }); k.mirror(() => k.ball(0.13, { c: 0x1a1410, p: [0.3, 1.3, -0.75] })); k.lathe([[1.7, 0], [0.95, 0.12], [0.75, 1.2], [0, 1.35]], { c: 0x6a4a2c, p: [0, 1.75, 0], bark: 0.6 }); }, { p: [0, 1.2, -20.2], r: [0.25, 0, 0], s: 1.0 });
+  k.group(() => { k.box(7.5, 0.3, 0.3, { c: wood, bark: 1 }); k.box(0.34, 4.6, 0.34, { c: wood, bark: 1, p: [0, -0.8, 0] }); k.box(1.9, 2.0, 0.9, { c: 0x3060a0, p: [0, -0.7, 0], bev: 0.3 }); k.box(1.95, 0.7, 0.95, { c: 0xa03828, p: [0, -1.8, 0], bev: 0.2 }); k.mirror(() => { k.tube([[0.9, 0, 0], [2.2, 0.05, 0], [3.3, 0, 0]], 0.42, { c: 0x3060a0 }); k.ring(7, () => k.leaf(0.9, 0.14, { c: 0xe8c868, r: [0, 0, 0] }), {}); k.parts.splice(-7).forEach((g, i) => { g.rotateX((i - 3) * 0.2); g.rotateY(H); g.translate(3.3, 0, 0); k.parts.push(g); }); }); k.ball(0.85, { c: 0xd8b880, p: [0, 1.15, 0], bark: 0.6 }); k.mirror(() => k.ball(0.13, { c: 0x1a1410, p: [0.3, 1.3, -0.75] })); k.lathe([[1.7, 0], [0.95, 0.12], [0.75, 1.2], [0, 1.35]], { c: 0x6a4a2c, p: [0, 1.5, 0], bark: 0.6 }); }, { p: [0, 1.2, -20.2], r: [0.25, 0, 0], s: 1.0 });
 }
 
 /** the Second Helping: forty feet of trawler, bow toward -z */
