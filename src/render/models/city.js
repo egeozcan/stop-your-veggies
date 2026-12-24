@@ -31,8 +31,8 @@ function tenement(k, w, l, h, brick, o = {}) {
 const GLYPH = { A: 'eafaa', B: 'cacac', C: 'e888e', D: 'caaac', E: 'e8e8e', F: 'e8e88', G: 'e8aae', H: 'aaeaa', I: 'e444e', K: 'aacaa', L: '8888e', M: 'aeeaa', N: 'eaaaa', O: 'eaaae', P: 'eae88', R: 'eacaa', S: 'e8e2e', T: 'e4444', W: 'aaeea', X: 'aa4aa', Y: 'aa444' };
 /** letters in tubing, three cells by five */
 const letter = (k, ch, x, y, z, u, o) => { const g = GLYPH[ch]; if (g) for (let r = 0; r < 5; r++) { const b = parseInt(g[r], 16); for (let q = 0; q < 3; q++) if (b & (8 >> q)) k.box(u * 1.04, u * 1.04, u * 0.5, { bev: 0.01, ...o, p: [x + (q - 1) * u, y + (2 - r) * u, z] }); } };
-const words = (k, s, x, y, z, u, o) => [...s].forEach((c, i) => letter(k, c, x + (i - (s.length - 1) / 2) * u * 4, y, z, u, o));
-function neonSign(k, x, y, z, w, h, c) { const W = ['EAT', 'BAR', 'INN', 'DELI', 'LOAM', 'ROOMS'][Math.round(Math.abs(x * 7 + y * 3 + c)) % 6], u = Math.min((w * 0.8) / 3, (h * 0.92) / (W.length * 5.9)); k.box(w, h, 0.16, { c: 0x1a1420, bev: 0.03, p: [x, y, z] }); [...W].forEach((q, i) => letter(k, q, x, y + (W.length - 1) * u * 2.95 - i * u * 5.9, z + 0.12, u, { c, glow: 1.9 })); }
+export const words = (k, s, x, y, z, u, o) => [...s].forEach((c, i) => letter(k, c, x + (i - (s.length - 1) / 2) * u * 4, y, z, u, o));
+function neonSign(k, x, y, z, w, h, c) { const W = ['EAT', 'BAR', 'INN', 'DELI', 'LOAM', 'ROOMS'][Math.round(Math.abs(x * 7 + y * 3 + c)) % 6], u = Math.min((w * 0.8) / 3, (h * 0.92) / (W.length * 5.9)); k.box(w, h, 0.16, { c: 0x1a1420, bev: 0.03, p: [x, y, z] }); [...W].forEach((q, i) => letter(k, q, x, y + (W.length - 1) * u * 2.95 - i * u * 5.9, z + 0.12, u, { c, glow: 1.0 })); }
 export const CITY = {
   /* brick walk-ups, 4.7 x 4.4 */
   walkA(k) { tenement(k, 4.6, 4.3, 5.4, 0x9a4a34, { esc: 1, tank: 1, lit: 0.4, roof: 0x7a8a84 }); shelves(k, 2.2, 2.2, 0.6, 7, 0.55); },

@@ -40,6 +40,7 @@ add('veg', {
 });
 add('wood', {
   sawship:  { heavy: 1, hp: 820, r: 2.5, score: 1300, drop: { scrap: 14, resin: 10, uranium: 0.5 }, g: [{ p: 'lead', n: 1, burst: 3, gap: 0.3, every: 3.2, first: 1.2, spd: 8, b: 'big' }, { p: 'fan', n: 7, spread: 1.5, every: 2.6, first: 2, spd: 7.5, b: 'chip' }], name: 'Log Jam' },
+  treefort: { heavy: 1, hp: 900, r: 2.6, score: 1500, drop: { scrap: 16, resin: 14, uranium: 0.6 }, g: [{ p: 'lob', n: 3, every: 2.9, first: 1.4, spread: 6, t: 1.3, rad: 2, dmg: 15, b: 'seed' }], name: 'Fort No Men' },
   sawblade: { hp: 34, r: 1.05, score: 90, drop: { scrap: 1 }, move: 'bounce', ram: 20, name: 'Loose Saw' },
   dogwood:  { hp: 15, r: 0.9, score: 70, drop: { scrap: 0.6, resin: 0.4 }, move: 'flank', face: 'dir', ram: 16, name: 'Dogwood Hound' },
   samara:   { trait: 'bomb', hp: 7, r: 0.8, score: 35, drop: { scrap: 0.4, resin: 0.25 }, spin: 9, name: 'Maple Samara' },
@@ -56,6 +57,7 @@ add('thorn', {
   barricade: { hp: 400, r: 1.6, score: 300, drop: { scrap: 3, silica: 1 }, wallish: 1, ram: 20, name: 'Railroad Barricade' },
   nitro:    { hp: 9999, r: 1.35, score: 0, drop: {}, roll: true, ram: 16, name: 'Nitro' },
   ironhorse:{ heavy: 1, hp: 640, r: 2.4, score: 1400, face: 'dir', drop: { scrap: 14, silica: 10, uranium: 0.6 }, g: [{ p: 'aimed', n: 3, spread: 0.34, every: 1.9, first: 0.8, spd: 11, b: 'needle' }], name: 'The 4:15' },
+  stage:    { heavy: 1, hp: 720, r: 2.4, score: 1600, face: 'dir', drop: { scrap: 16, silica: 14, uranium: 0.6 }, g: [{ p: 'aimed', n: 5, spread: 0.7, every: 2.1, first: 1.0, spd: 9.5, b: 'seed' }], name: 'The Overland Stage' },
   cholla:   { trait: 'stick', hp: 15, r: 0.9, score: 70, drop: { silica: 0.5, scrap: 0.4 }, move: 'leap', name: 'Jumping Cholla' },
   tumble:   { hp: 20, r: 1.15, score: 60, drop: { silica: 0.5, scrap: 0.5 }, move: 'bounce', roll: 1, name: 'Tumbleweed' },
   burr:     { gait: 'pounce', trait: 'stick', hp: 6, r: 0.7, score: 30, drop: { silica: 0.22 }, spin: 5, name: 'Burr' },
@@ -86,6 +88,7 @@ add('fungi', {
   hypha:    { hp: 8, r: 1.2, score: 30, drop: {}, wallish: 1, ram: 14, name: 'Connection' },
   mycheart: { hp: 330, r: 1.5, score: 700, drop: { spore: 2, scrap: 2 }, wallish: 1, ram: 18, name: 'Taproot of the Family' },
   capcopter:{ heavy: 1, hp: 700, r: 2.4, score: 1500, drop: { scrap: 14, spore: 12, uranium: 0.6 }, g: [{ p: 'aimed', n: 1, burst: 14, gap: 0.075, every: 3.1, first: 0.9, spd: 12.5, b: 'tracer' }, { p: 'fan', n: 6, spread: 2.2, every: 3.4, first: 2.2, spd: 6, b: 'spore' }], name: 'Made Man\'s Chopper' },
+  houseband:{ heavy: 1, hp: 820, r: 2.6, score: 1700, drop: { scrap: 16, spore: 16, uranium: 0.6 }, g: [], name: 'Enoki Cokes & His Band' },
   earthstar:{ hp: 13, r: 0.95, score: 70, drop: { spore: 0.5, scrap: 0.3 }, move: 'toss', spin: 4, name: 'Earthstar' },
   sporeling:{ gait: 'bob', trait: 'haunt', hp: 7, r: 0.7, score: 30, drop: { spore: 0.25 }, name: 'Sporeling' },
   puffball: { habit: 'float', hp: 34, r: 1.25, score: 110, drop: { spore: 1.2 }, death: { p: 'cloud', n: 12, spd: 5, b: 'spore' }, name: 'Puffball' },
@@ -98,6 +101,7 @@ add('fungi', {
 });
 add('flower', {
   bouquet:  { heavy: 1, hp: 1200, r: 2.6, score: 1600, drop: { scrap: 14, resin: 12, uranium: 0.6 }, g: [{ p: 'hedge', every: 4.2, first: 1.6, spd: 6.5, b: 'petal' }, { p: 'aimed', n: 3, spread: 0.36, burst: 2, gap: 0.2, every: 2.4, first: 0.8, spd: 9.5, b: 'star' }], name: 'The Hydrangeable' },
+  clock:    { heavy: 1, hp: 1150, r: 2.7, score: 1800, drop: { scrap: 16, resin: 14, uranium: 0.6 }, g: [{ p: 'aimed', n: 3, spread: 0.4, every: 2.6, first: 1.2, spd: 8.5, b: 'star' }], name: 'The Floral Clock' },
   poppy:    { hp: 24, r: 1.05, score: 90, drop: { caps: 0.5, resin: 0.4 }, move: 'contra', g: [{ p: 'down', n: 1, every: 1.5, first: 0.8, spd: 7, b: 'petal' }], name: 'Contrary Poppy' },
   daisy:    { gait: 'waltz', trait: 'petal', hp: 9, r: 0.75, score: 35, drop: { resin: 0.12, caps: 0.12 }, spin: 5, name: 'Daisy Cutter' },
   bee:      { hp: 11, r: 0.75, score: 50, drop: { scrap: 0.8 }, face: 'dir', g: [{ p: 'face', n: 1, every: 1.5, first: 0.6, spd: 12, b: 'star' }], name: 'Press-ganged Bee' },

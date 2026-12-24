@@ -38,6 +38,28 @@ export const ACTS = {
   bouquet: { step(S, e) {
     const k = e.hp < e.max * 0.33 ? 2 : e.hp < e.max * 0.66 ? 1 : 0; if (k > (e.st || 0)) { e.st = k; act(S, e, 'posy'); S.ring('petal', e.sx, e.sy, 16, 6.5, 0.2); S.sfx('squish', e.sx); S.emit('torn', { e }); for (let i = 0; i < 6; i++) S.after(i * 0.12, () => { if (!e.dead && !S.over) S.spawn('bee', { x: e.sx, y: e.sy, move: 'chase', turn: 1.7, spd: 10, va: (i / 6) * 6.283, life: 5, free: true }); }); }
   } },
+  /** the sign says NO MEN and there is still paint. Three chutes of five open; stand in one of the others */
+  treefort: { step(S, e) {
+    e.strafe = 2; const n = Math.floor(e.age / 5); if (e.age % 5 < 1.6 || e.pn === n) return; e.pn = n; act(S, e, 'paint'); S.sfx('warn', e.sx); const W = S.view.hw - 1.4, L = [0, 1, 2, 3, 4], me = Math.min(4, Math.max(0, Math.round(((S.p.x + W) / (2 * W)) * 4))); L.splice((me + (S.r() < 0.5 ? 1 : 4)) % 5, 1); { const o = L.filter((q) => q !== me); L.splice(L.indexOf(o[S.r.int(0, o.length - 1)]), 1); }
+    for (const q of L) { const x = -W + (q / 4) * 2 * W; S.emit('lane', { x, w: 2, t: 1.2 }); for (let i = 0; i < 9; i++) S.after(1.2 + i * 0.09, () => { if (!e.dead && !S.over) for (const s of [-1, 0, 1]) S.bullet('juice', x + s * 1.05 + (i % 2) * 0.4, S.view.top + 1, -Math.PI / 2, 15, { life: 4 }); }); } S.after(1.2, () => { if (!e.dead) { S.shake = Math.max(S.shake, 0.3); S.sfx('lob', 0); } });
+  } },
+  /** always a mile late and never the same road twice. Every other run it takes yours */
+  stage: { step(S, e) {
+    const v = S.view, T = 3.5, n = Math.floor(e.age / T), q = e.age % T; e.strafe = 0; e.spd = 25; if (n !== e.run) { e.run = n; e.sd = n ? -e.sd : S.p.x > e.x ? -1 : 1; e.ry = n % 2 ? clamp(S.p.y + 1, v.bot * 0.6, v.top * 0.55) : v.top * S.r.range(0.35, 0.72); e.mail = 0; if (n) { S.emit('row', { y: e.ry, h: e.r, t: 0.9 }); S.sfx('warn', e.x); act(S, e, 'stage'); } }
+    e.hy = e.ry; e.hx = q < 1 ? -e.sd * (v.hw + 4.5) : e.sd * (v.hw + 4.5); if (q < 1 || Math.abs(e.sx) > v.hw - 1) return; const m = Math.floor(q / 0.14); if (m !== e.mail) { e.mail = m; for (const s of [-1, 1]) S.bullet('needle', e.sx, e.sy + s * 1.4, s * Math.PI / 2, 7.5, { life: 5 }); }
+  } },
+  /** four beats to the bar. Shoot the brass out of it and the drummer rushes */
+  houseband: { step(S, e, d) {
+    const k = e.hp < e.max * 0.33 ? 2 : e.hp < e.max * 0.66 ? 1 : 0; if (k > (e.st || 0)) { e.st = k; S.ring('spore', e.sx, e.sy, 18, 7, 0.1); S.sfx('squish', e.sx); S.emit('torn', { e }); } e.strafe = S.view.hw * 0.4; e.strafeW = 0.5;
+    e.bt = (e.bt ?? 0.5) - d; if (e.bt > 0) return; e.bt += [0.4, 0.35, 0.27][k]; const b = (e.bn = (e.bn ?? -1) + 1), q = b % 8, U = S.aim(e.sx, e.sy); e.kick = 1; if (b === 4) act(S, e, 'band'); S._by = e.type; S.sfx('eshoot', e.sx);
+    if (q === 0 || q === 4) S.ring('spore', e.sx, e.sy, 12, 6.5, q ? 0.26 : 0); else if (q === 2 || q === 6) S.fan('void', e.sx, e.sy - 1, U, 5, 1.1, 8); else if (k < 2 && (b >> 3) % 2) S.fan('tracer', e.sx + 1.7, e.sy - 1.6, U, 2, 0.12, 13); else if (k < 1) for (let i = 0; i < 3; i++) S.after(i * 0.09, () => { if (!e.dead && !S.over) S.bullet('petal', e.sx - 1.8, e.sy - 1.6, U + Math.sin(b * 1.3 + i * 0.5) * 0.9, 8.5); });
+  } },
+  /** strikes every eight seconds, with both hands */
+  clock: { step(S, e, d) {
+    e.strafe = 0; e.hx = 0; e.hy = S.view.top * 0.5; e.hand = e.hand || [Math.PI / 2, Math.PI / 2]; const n = Math.floor(e.age / 7.4), q = e.age % 7.4; for (let i = 0; i < 2; i++) { const z = e.lz?.[i]; if (z && S.ebeams.includes(z)) e.hand[i] = z.a; else e.hand[i] -= d * (i ? 1.6 : 0.3); }
+    if (q > 1.8 && e.hn !== n) { e.hn = n; act(S, e, 'clock'); S.sfx('horn', e.sx); const s = n % 2 ? 1 : -1, a = S.aim(e.sx, e.sy); S._by = e.type; e.lz = [S.laser(e, { a: a - s * 0.9, rot: s * 0.32, w: 0.9, warn: 1.1, dur: 3, dmg: 18 }), S.laser(e, { a: a + s * 1.5, rot: -s * 0.85, w: 0.6, warn: 1.1, dur: 3, dmg: 18 })]; }
+    if (q > 6.2 && e.ch !== n) { e.ch = n; for (let i = 0; i < Math.min(4, n + 2); i++) S.after(i * 0.42, () => { if (e.dead || S.over) return; S.ring('petal', e.sx, e.sy, 12, 6, i * 0.13); S.sfx('ping', e.sx); }); }
+  } },
   /** holds an umbrella over its friends: everything but fire stops at the cap until the cap is shot through */
   parasol: { step(S, e) {
     if (e.can === undefined) { e.can = e.canM = 80 * S.hpMul; } if (e.can <= 0) return;
